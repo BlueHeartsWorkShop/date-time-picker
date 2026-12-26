@@ -1,0 +1,45 @@
+{
+  "name": "@blueheart0/date-time-picker-svelte",
+  "version": "0.1.0",
+  "description": "Svelte store and action for date-time picking.",
+  "type": "module",
+  "license": "MIT",
+  "author": "blueheart0 (https://github.com/blueheart0)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blueheart0/date-time-picker.git",
+    "directory": "packages/svelte"
+  },
+  "keywords": [
+    "date-time-picker",
+    "datepicker",
+    "timepicker",
+    "svelte"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@blueheart0/date-time-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^4.0.0 || ^5.0.0"
+  }
+}

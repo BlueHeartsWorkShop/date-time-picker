@@ -25,6 +25,7 @@
 | 경로                                                       | 역할                                                                                                                                                      |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/index.ts`                                             | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트)                                                                                   |
+| `packages/{core,wc,vue,svelte}/`                           | pnpm 워크스페이스 `0.1.0` 패키지(의존성 없는 core와 어댑터). core의 달력·시간 로직은 `src/lib`의 사본이므로 함께 수정                                     |
 | `src/utils.ts`                                             | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지)                                                                                             |
 | `src/lib/date-construction.ts`                             | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate`                                                                                                         |
 | `src/styles/lib.css`, `theme.css`                          | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용                    |

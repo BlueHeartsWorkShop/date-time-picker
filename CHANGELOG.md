@@ -2,6 +2,23 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Calendar Quick-Jump Grid (`quickJump`)**: `Calendar`, `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, and `DateTimeMultiplePicker` support `quickJump` to drill up `day -> month -> year (12-year decade grid)` across all 15 calendar systems with RTL and `Escape` navigation.
+- **Mobile Wheel Time Picker (`timePickerStyle="wheel"`)**: Scroll-snap wheel columns with center selection band, scroll/click/keyboard selection, and direct numeric input on `TimePickerPanel`, `TimePicker`, `DateTimePicker`, and `DateTimeRangePicker`.
+- **Single Picker Preset Sidebar & Helper**: `presetLayout="row" | "sidebar"` and localized `createDefaultDateTimePresets(locale)`.
+- **Standalone `TimePicker`**: Dedicated time-only picker with popover/dialog/auto modes, `forwardRef`, `timePickerStyle`, `presets`, `clearable`, and native HTML form validation (`registry.json` item `time-picker`).
+- **Multiple Date Selection (`DateTimeMultiplePicker` & `DateTimeMultiplePickerPanel`)**: Multi-date calendar with `minSelected`/`maxSelected`, removable date chips, optional shared `showTime`, `quickJump`, and repeated hidden inputs (`registry.json` item `date-time-multiple-picker`).
+- **Forms Integration Guides**: Bilingual Storybook MDX guide and interactive demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod validation.
+- **Zero-Dependency Core & Multi-Framework Workspace Packages**:
+  - `packages/core` (`@blueheart0/date-time-core`): Zero-dependency 15-calendar, DST wall-clock, constraint engine, and framework-agnostic `DateTimeController`.
+  - `packages/wc` (`@blueheart0/date-time-picker-wc`): SSR-safe `<dtp-date-time-picker>` & `<dtp-time-picker>` Web Components.
+  - `packages/vue` (`@blueheart0/date-time-picker-vue`): Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
+  - `packages/svelte` (`@blueheart0/date-time-picker-svelte`): Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
+- **Quality & CI Infrastructure**: Biome (`pnpm run lint`), Vitest v8 coverage thresholds (`pnpm run test:coverage`), `size-limit` bundle guards (`pnpm run size`), `pnpm run check:release`, `public/llms.txt`, weekly `mutation.yml`, and CI multi-timezone (`UTC`, `America/Los_Angeles`) + React 18 runtime verification jobs.
+
 ## [1.7.1] - 2026-12-26
 
 ### Added

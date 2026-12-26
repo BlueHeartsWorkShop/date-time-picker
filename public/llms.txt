@@ -1,6 +1,6 @@
 # @blueheart0/date-time-picker
 
-> Modern shadcn/ui-based DateTimePicker component library for React 18 & 19, built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
+> Modern shadcn/ui-based DateTimePicker component library for React 18 & 19 (plus zero-dependency core and Web Components, Vue 3, and Svelte workspace adapters), built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
 
 - Live Docs (EN): https://blueheart0.github.io/date-time-picker/
 - Live Docs (KO): https://blueheart0.github.io/date-time-picker/ko/
@@ -28,15 +28,27 @@ npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-
 
 ## Main Components
 
-- `DateTimePicker` — Single date & time picker with popover or dialog mode, `forwardRef`, native `<input>` form validation (`name`, `required`, `form`), `presets`, `excludeDisabled`, `disabled`, `min`/`max`, `timeZone`, `calendar`, `motion`, `theme`, `variant`, `density`.
+- `DateTimePicker` — Single date & time picker with popover/dialog/auto mode, `forwardRef`, native `<input>` form validation (`name`, `required`), `quickJump` (Month/Year/Decade grid), `timePickerStyle="list" | "wheel"`, `presets` + `presetLayout="row" | "sidebar"`, `createDefaultDateTimePresets()`, `disabled`, `minDate`/`maxDate`, `timeZone`, `calendar`, `motion`, `theme`, `variant`, `density`.
 - `DateTimePickerPanel` — Inline calendar + time picker panel.
-- `DateTimeRangePicker` — Start/end date-time range picker with presets, live hover preview, and constraint validation.
+- `DateTimeRangePicker` / `DateTimeRangePickerPanel` — Start/end date-time range picker with presets, live hover preview, `excludeDisabled`, `quickJump`, `timePickerStyle`, and constraint validation.
+- `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` — Multi-date picker with `minSelected`/`maxSelected`, optional shared `showTime`, removable date chips, `quickJump`, and repeated hidden form inputs.
+- `TimePicker` — Standalone time-only picker with popover/dialog/auto modes, `forwardRef`, `timePickerStyle="list" | "wheel"`, `presets`, `clearable`, and native form validation.
+- `TimePickerPanel` — Standalone scrollable / scroll-snap wheel time column selector (12h/24h, optional seconds, step intervals).
 - `DateTimeField` — Keyboard-first segmented date & time input supporting all 15 calendar systems and single-key draft typing.
-- `TimePickerPanel` — Standalone scrollable / wheel time column selector (12h/24h, optional seconds, step intervals).
+
+## Workspace Multi-Framework Packages
+
+- `packages/core` (`@blueheart0/date-time-core`) — Zero-dependency pure domain engine (15 calendar systems, DST wall-clock, constraints, `DateTimeController`).
+- `packages/wc` (`@blueheart0/date-time-picker-wc`) — SSR-safe Web Components (`<dtp-date-time-picker>`, `<dtp-time-picker>`, `defineDateTimePickerElements()`).
+- `packages/vue` (`@blueheart0/date-time-picker-vue`) — Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
+- `packages/svelte` (`@blueheart0/date-time-picker-svelte`) — Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
 
 ## Key Capabilities
 
 - **15 Calendar Systems**: `gregory`, `buddhist`, `hebrew`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `persian`, `ethioaa`, `ethiopic`, `coptic`, `chinese`, `dangi`, `indian`, `japanese`, `roc` via native `Intl` (zero extra runtime dependencies).
+- **Quick-Jump Calendar Views**: `quickJump` cycles `day` -> `month` -> `year` (12-year decade grid) across all 15 calendar systems with `Escape` return and RTL support.
+- **Mobile Wheel Time Picker**: `timePickerStyle="wheel"` scroll-snap columns with center band, click/scroll/keyboard selection, and direct numeric input.
+- **Forms Integration**: Official Storybook guides & demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod schema validation.
 - **Global i18n & RTL**: Automatic `dir`, CLDR weekends, localized digits/numerals, logical CSS spacing.
 - **DST-Safe & Timezone-Aware**: Wall-clock separation (`WallDate`), DST gap/fold handling, independent of host TZ.
 - **Theming & Motion**: 10 theme presets, 5 variants, OKLCH `--dtp-*` CSS variables, 4 motion presets (`none`, `subtle`, `default`, `spring`) with `prefers-reduced-motion`.
@@ -46,5 +58,7 @@ npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-
 
 - `https://blueheart0.github.io/date-time-picker/r/date-time-picker.json`
 - `https://blueheart0.github.io/date-time-picker/r/date-time-range-picker.json`
+- `https://blueheart0.github.io/date-time-picker/r/date-time-multiple-picker.json`
+- `https://blueheart0.github.io/date-time-picker/r/time-picker.json`
 - `https://blueheart0.github.io/date-time-picker/r/date-time-field.json`
 - `https://blueheart0.github.io/date-time-picker/r/time-picker-panel.json`

@@ -1,0 +1,288 @@
+import {
+  type CalendarNumerals,
+  type CalendarSystem,
+  DateTimeController,
+  type DateTimeControllerOptions,
+  type DateTimeControllerState,
+  type DateTimeGranularity,
+  generateHourOptions,
+  generateMinuteOptions,
+  getDisplayHour,
+  getMeridiem,
+  type HourCycle,
+  type LocaleInput,
+  type Meridiem,
+  padTwoDigits
+} from "@blueheart0/date-time-core";
+import {
+  computed,
+  defineComponent,
+  getCurrentScope,
+  h,
+  onScopeDispose,
+  type PropType,
+  shallowRef,
+  type VNode,
+  watch
+} from "vue";
+
+/**
+ * Headless composable. Pass a getter to keep options reactive; a `value` key in them is
+ * treated as controlled.
+ */
+export function useDateTimePicker(
+  options: DateTimeControllerOptions | (() => DateTimeControllerOptions) = {}
+) {
+  const resolveOptions = (): DateTimeControllerOptions =>
+    typeof options === "function" ? options() : options;
+  const controller = new DateTimeController(resolveOptions());
+  const state = shallowRef<DateTimeControllerState>(controller.getState());
+  // Options are not part of the state, so views depend on this counter too.
+  const version = shallowRef(0);
+  let revision = 0;
+  const unsubscribe = controller.subscribe((next) => {
+    state.value = next;
+    version.value = ++revision;
+  });
+
+  // Re-sync a controlled value only when the host actually changes it.
+  let hostValue = resolveOptions().value?.getTime();
+  watch(
+    () => ({ ...resolveOptions() }),
+    (next) => {
+      const { value, ...rest } = next;
+      controller.setOptions(rest);
+      if ("value" in next && value?.getTime() !== hostValue) {
+        hostValue = value?.getTime();
+        controller.setValue(value ?? null);
+      }
+    },
+    { flush: "sync" }
+  );
+
+  if (getCurrentScope()) onScopeDispose(unsubscribe);
+
+  const track = <T>(read: () => T) =>
+    computed(() => {
+      void version.value;
+      return read();
+    });
+
+  return {
+    controller,
+    state,
+    value: computed(() => state.value.value),
+    formatted: track(() => controller.formatValue()),
+    grid: track(() => controller.getCalendarGrid()),
+    setValue: (value: Date | null) => controller.setValue(value),
+    selectDate: (day: Date) => controller.selectDate(day),
+    setHour: (hour: number, meridiem?: Meridiem) => controller.setHour(hour, meridiem),
+    setMinute: (minute: number) => controller.setMinute(minute),
+    setSecond: (second: number) => controller.setSecond(second),
+    toggleMeridiem: (target?: Meridiem) => controller.toggleMeridiem(target),
+    setMonth: (date: Date) => controller.setMonth(date),
+    stepMonth: (delta: number) => controller.stepMonth(delta),
+    clear: () => controller.clear(),
+    confirm: () => controller.confirm(),
+    reset: () => controller.reset()
+  };
+}
+
+const pickerProps = {
+  modelValue: { type: null as unknown as PropType<Date | null>, default: null },
+  locale: { type: [String, Object] as PropType<LocaleInput> },
+  calendar: { type: String as PropType<CalendarSystem> },
+  numerals: { type: String as PropType<CalendarNumerals> },
+  hourCycle: { type: Number as PropType<HourCycle> },
+  timeZone: { type: String },
+  granularity: { type: String as PropType<DateTimeGranularity> },
+  minuteStep: { type: Number },
+  secondStep: { type: Number },
+  minDate: { type: Date },
+  maxDate: { type: Date },
+  disablePast: { type: Boolean },
+  disableFuture: { type: Boolean },
+  disabledDate: { type: Function as PropType<(day: Date) => boolean> },
+  disabledTime: { type: Function as PropType<(date: Date) => boolean> },
+  disabled: { type: Boolean }
+};
+
+function createPicker(name: string, withCalendar: boolean) {
+  return defineComponent({
+    name,
+    props: pickerProps,
+    emits: {
+      "update:modelValue": (_value: Date | null) => true,
+      change: (_value: Date | null) => true
+    },
+    setup(props, { emit }) {
+      const onChange = (value: Date | null) => {
+        emit("update:modelValue", value);
+        emit("change", value);
+      };
+      const picker = useDateTimePicker(() => {
+        const { modelValue, ...rest } = props;
+        return { ...rest, value: modelValue, onChange };
+      });
+      const { controller } = picker;
+
+      const button = (
+        label: string,
+        text: string,
+        onClick: () => void,
+        extra: Record<string, unknown> = {}
+      ) =>
+        h(
+          "button",
+          { type: "button", "aria-label": label, disabled: props.disabled, onClick, ...extra },
+          text
+        );
+
+      const renderCalendar = (): VNode[] => {
+        const grid = picker.grid.value;
+        return [
+          h("div", { "data-dtp-part": "header" }, [
+            button("Previous month", "‹", () => controller.stepMonth(-1)),
+            h("span", { "data-dtp-part": "caption", "aria-live": "polite" }, grid.caption),
+            button("Next month", "›", () => controller.stepMonth(1))
+          ]),
+          h("table", { "data-dtp-part": "grid", "aria-label": grid.caption }, [
+            h("thead", [
+              h(
+                "tr",
+                grid.weekdays.map((weekday) => h("th", { scope: "col" }, weekday))
+              )
+            ]),
+            h(
+              "tbody",
+              grid.weeks.map((week) =>
+                h(
+                  "tr",
+                  week.map((day) =>
+                    h("td", { key: day.date.getTime() }, [
+                      day.inMonth
+                        ? button(day.ariaLabel, day.label, () => controller.selectDate(day.date), {
+                            disabled: day.disabled,
+                            "aria-pressed": String(day.selected),
+                            "aria-current": day.today ? "date" : undefined,
+                            "data-weekend": day.weekend ? "" : undefined
+                          })
+                        : null
+                    ])
+                  )
+                )
+              )
+            )
+          ])
+        ];
+      };
+
+      const select = (
+        label: string,
+        options: [string, string][],
+        read: () => string,
+        onPick: (value: string) => void
+      ) => {
+        const selected = read();
+        return h(
+          "select",
+          {
+            "aria-label": label,
+            disabled: props.disabled,
+            value: selected,
+            onChange: (event: Event) => {
+              const target = event.target as HTMLSelectElement;
+              if (target.value !== "") onPick(target.value);
+              // A rejected time leaves the state untouched, so restore the control.
+              target.value = read();
+            }
+          },
+          [
+            selected === "" ? h("option", { value: "" }, "--") : null,
+            ...options.map(([value, text]) =>
+              h("option", { value, selected: value === selected }, text)
+            )
+          ]
+        );
+      };
+
+      /** Current clock field as select text, or `""` without a value. */
+      const field = (read: (wall: Date) => number | string) => () =>
+        controller.getState().draft === null ? "" : String(read(controller.getWallTime()));
+
+      const clock = (
+        label: string,
+        values: number[],
+        read: (wall: Date) => number,
+        onPick: (value: number) => void
+      ) => {
+        const current = read(controller.getWallTime());
+        const all = values.includes(current) ? values : [...values, current].sort((a, b) => a - b);
+        return select(
+          label,
+          all.map((value) => [String(value), padTwoDigits(value)]),
+          field(read),
+          (value) => onPick(Number(value))
+        );
+      };
+
+      const renderTime = () => {
+        const hourCycle = props.hourCycle ?? 12;
+        return h("div", { "data-dtp-part": "time", dir: "ltr" }, [
+          clock(
+            "Hour",
+            generateHourOptions(hourCycle),
+            (wall) => getDisplayHour(wall, hourCycle),
+            (value) => controller.setHour(value)
+          ),
+          clock(
+            "Minute",
+            generateMinuteOptions(props.minuteStep),
+            (wall) => wall.getMinutes(),
+            (value) => controller.setMinute(value)
+          ),
+          props.granularity === "second"
+            ? clock(
+                "Second",
+                generateMinuteOptions(props.secondStep),
+                (wall) => wall.getSeconds(),
+                (value) => controller.setSecond(value)
+              )
+            : null,
+          hourCycle === 12
+            ? select(
+                "AM/PM",
+                [
+                  ["AM", "AM"],
+                  ["PM", "PM"]
+                ],
+                field(getMeridiem),
+                (value) => controller.toggleMeridiem(value as Meridiem)
+              )
+            : null,
+          button("Clear", "×", () => controller.clear())
+        ]);
+      };
+
+      return () => {
+        // Reading `grid` subscribes the render to state and option changes.
+        void picker.grid.value;
+        return h(
+          "div",
+          {
+            "data-dtp-root": "",
+            role: "group",
+            "aria-label": withCalendar ? "Date and time" : "Time"
+          },
+          [
+            ...(withCalendar ? renderCalendar() : []),
+            withCalendar && props.granularity === "day" ? null : renderTime()
+          ]
+        );
+      };
+    }
+  });
+}
+
+export const DateTimePicker = createPicker("DateTimePicker", true);
+export const TimePicker = createPicker("TimePicker", false);

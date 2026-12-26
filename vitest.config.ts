@@ -6,7 +6,12 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./src")
+      "@": path.resolve(import.meta.dirname, "./src"),
+      // Tests run against package sources, so no prior package build is needed.
+      "@blueheart0/date-time-core": path.resolve(
+        import.meta.dirname,
+        "./packages/core/src/index.ts"
+      )
     }
   },
   test: {

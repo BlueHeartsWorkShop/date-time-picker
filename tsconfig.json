@@ -15,7 +15,8 @@
     "isolatedModules": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@blueheart0/date-time-core": ["./packages/core/src/index.ts"]
     }
   },
   "include": [
@@ -28,5 +29,6 @@
     "vitest.config.ts",
     "vitest.domain.config.ts",
     ".storybook/**/*"
-  ]
+  ],
+  "exclude": ["packages", "node_modules"]
 }

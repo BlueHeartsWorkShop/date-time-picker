@@ -131,7 +131,8 @@
     "typescript": "~5.9.3",
     "vite": "^8.4.4",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.13"
   },
   "scripts": {
     "dev": "vite",
@@ -139,6 +140,8 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
+    "build:packages": "pnpm --filter './packages/*' build",
+    "typecheck:packages": "pnpm --filter './packages/*' typecheck",
     "build:registry": "node scripts/build-registry.mjs",
     "check:registry": "node scripts/build-registry.mjs --check",
     "build:lib": "vite build --config vite.lib.config.ts && node -e \"import('node:fs').then(fs => { fs.copyFileSync('dist/index.d.ts', 'dist/index.d.cts'); fs.copyFileSync('dist/utils.d.ts', 'dist/utils.d.cts'); })\"",
