@@ -2,15 +2,15 @@
 
 [![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
 [![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
-[![CI](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml)
+[![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 Accessible date and time picker component library for **React 18 / 19**, built with **shadcn/ui** (`new-york`), **Tailwind CSS v4**, **Radix UI**, **react-day-picker v10**, and **date-fns v4**.
 
-**[Website & Live Demo](https://blueheart0.github.io/date-time-picker/)** ·
-[Docs](https://blueheart0.github.io/date-time-picker/docs/api/) ·
-[Theming](https://blueheart0.github.io/date-time-picker/docs/theming/) ·
-[Storybook](https://blueheart0.github.io/date-time-picker/storybook/) ·
+**[Website & Live Demo](https://blueheartsworkshop.github.io/date-time-picker/)** ·
+[Docs](https://blueheartsworkshop.github.io/date-time-picker/docs/api/) ·
+[Theming](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/) ·
+[Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
 [한국어](./README.ko.md)
 
 ## Why date-time-picker?
@@ -32,7 +32,7 @@ npm install @blueheart0/date-time-picker
 Or copy the source directly into your project via the **shadcn CLI registry**:
 
 ```bash
-npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-picker.json
+npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json
 ```
 
 `react` and `react-dom` (`^18.0.0 || ^19.0.0`) are required as `peerDependencies`.
@@ -230,12 +230,12 @@ v1.6.0 polish:
 
 ## Documentation
 
-- [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
-- [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
-- [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (15 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
-- [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
-- [shadcn Registry](https://blueheart0.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
+- [Component API](https://blueheartsworkshop.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
+- [Theming & Dark mode](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
+- [Customizing styles](https://blueheartsworkshop.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
+- [Testing & Architecture](https://blueheartsworkshop.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (15 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
+- [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
+- [shadcn Registry](https://blueheartsworkshop.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
 - [Changelog](./CHANGELOG.md)
 
 ## Development

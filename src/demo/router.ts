@@ -10,7 +10,7 @@ export const BASE = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-export const REPO_URL = "https://github.com/blueheart0/date-time-picker";
+export const REPO_URL = "https://github.com/BlueHeartsWorkShop/date-time-picker";
 export const NPM_URL = "https://www.npmjs.com/package/@blueheart0/date-time-picker";
 export const STORYBOOK_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_STORYBOOK_URL ?? "http://localhost:6006")

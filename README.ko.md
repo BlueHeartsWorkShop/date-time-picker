@@ -2,15 +2,15 @@
 
 [![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
 [![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
-[![CI](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml)
+[![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 **shadcn/ui** (`new-york`) · **Tailwind CSS v4** · **Radix UI** · **react-day-picker v10** · **date-fns v4** 기반의 접근성 높은 **React 18 / 19** 날짜·시간 선택 컴포넌트 라이브러리입니다.
 
-**[웹사이트와 라이브 데모](https://blueheart0.github.io/date-time-picker/ko/)** ·
-[문서](https://blueheart0.github.io/date-time-picker/ko/docs/api/) ·
-[테마 가이드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) ·
-[Storybook](https://blueheart0.github.io/date-time-picker/storybook/) ·
+**[웹사이트와 라이브 데모](https://blueheartsworkshop.github.io/date-time-picker/ko/)** ·
+[문서](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/api/) ·
+[테마 가이드](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/theming/) ·
+[Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
 [English](./README.md)
 
 ## 빠른 시작
@@ -22,7 +22,7 @@ npm install @blueheart0/date-time-picker
 또는 **shadcn CLI 레지스트리**로 소스를 프로젝트에 직접 설치할 수도 있습니다.
 
 ```bash
-npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-picker.json
+npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json
 ```
 
 `react` 및 `react-dom` (`^18.0.0 || ^19.0.0`)이 `peerDependencies`로 필요합니다.
@@ -220,12 +220,12 @@ v1.6.0 마감 효과:
 
 ## 문서
 
-- [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
-- [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
-- [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(15건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
-- [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
-- [shadcn 레지스트리](https://blueheart0.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
+- [컴포넌트 API](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
+- [테마와 다크 모드](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
+- [스타일 커스터마이징](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
+- [테스트와 품질 검증](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(15건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
+- [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
+- [shadcn 레지스트리](https://blueheartsworkshop.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
 - [변경 이력](./CHANGELOG.ko.md)
 
 ## 개발 및 검증 스크립트

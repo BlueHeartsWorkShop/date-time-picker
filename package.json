@@ -5,13 +5,13 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://blueheart0.github.io/date-time-picker/",
+  "homepage": "https://blueheartsworkshop.github.io/date-time-picker/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/blueheart0/date-time-picker.git"
+    "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git"
   },
   "bugs": {
-    "url": "https://github.com/blueheart0/date-time-picker/issues"
+    "url": "https://github.com/BlueHeartsWorkShop/date-time-picker/issues"
   },
   "license": "MIT",
   "author": "blueheart0 (https://github.com/blueheart0)",

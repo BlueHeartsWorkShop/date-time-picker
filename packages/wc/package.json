@@ -10,7 +10,7 @@
   "author": "blueheart0 (https://github.com/blueheart0)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/blueheart0/date-time-picker.git",
+    "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git",
     "directory": "packages/wc"
   },
   "keywords": [

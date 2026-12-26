@@ -2,10 +2,10 @@
 
 > Modern shadcn/ui-based DateTimePicker component library for React 18 & 19 (plus zero-dependency core and Web Components, Vue 3, and Svelte workspace adapters), built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
 
-- Live Docs (EN): https://blueheart0.github.io/date-time-picker/
-- Live Docs (KO): https://blueheart0.github.io/date-time-picker/ko/
-- Storybook: https://blueheart0.github.io/date-time-picker/storybook/
-- GitHub: https://github.com/blueheart0/date-time-picker
+- Live Docs (EN): https://blueheartsworkshop.github.io/date-time-picker/
+- Live Docs (KO): https://blueheartsworkshop.github.io/date-time-picker/ko/
+- Storybook: https://blueheartsworkshop.github.io/date-time-picker/storybook/
+- GitHub: https://github.com/BlueHeartsWorkShop/date-time-picker
 - npm: https://www.npmjs.com/package/@blueheart0/date-time-picker
 
 ## Install
@@ -17,7 +17,7 @@ pnpm add @blueheart0/date-time-picker
 Or install via shadcn CLI custom registry:
 
 ```bash
-npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-picker.json
+npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json
 ```
 
 ## Entrypoints
@@ -56,9 +56,9 @@ npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-
 
 ## shadcn Registry Items
 
-- `https://blueheart0.github.io/date-time-picker/r/date-time-picker.json`
-- `https://blueheart0.github.io/date-time-picker/r/date-time-range-picker.json`
-- `https://blueheart0.github.io/date-time-picker/r/date-time-multiple-picker.json`
-- `https://blueheart0.github.io/date-time-picker/r/time-picker.json`
-- `https://blueheart0.github.io/date-time-picker/r/date-time-field.json`
-- `https://blueheart0.github.io/date-time-picker/r/time-picker-panel.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/date-time-range-picker.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/date-time-multiple-picker.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/time-picker.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/date-time-field.json`
+- `https://blueheartsworkshop.github.io/date-time-picker/r/time-picker-panel.json`

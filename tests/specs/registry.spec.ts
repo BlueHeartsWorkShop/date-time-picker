@@ -37,7 +37,7 @@ describe("shadcn CLI registry.json artifacts", () => {
   it("declares valid shadcn registry metadata and core items", () => {
     expect(manifest.$schema).toBe("https://ui.shadcn.com/schema/registry.json");
     expect(manifest.name).toBe("@blueheart0/date-time-picker");
-    expect(manifest.homepage).toBe("https://blueheart0.github.io/date-time-picker/");
+    expect(manifest.homepage).toBe("https://blueheartsworkshop.github.io/date-time-picker/");
 
     const names = manifest.items.map((item) => item.name);
     expect(names).toEqual(
