@@ -53,11 +53,11 @@ jobs:
       - name: Check package exports & types
         run: pnpm run check:packages
 
-      - name: Type check workspace packages
-        run: pnpm run typecheck:packages
-
       - name: Build workspace packages
         run: pnpm run build:packages
+
+      - name: Type check workspace packages
+        run: pnpm run typecheck:packages
 
       - name: SSR import smoke check for workspace packages
         run: node -e "Promise.all(['./packages/core/dist/index.js','./packages/wc/dist/index.js','./packages/vue/dist/index.js','./packages/svelte/dist/index.js'].map((p)=>import(p))).then(()=>console.log('SSR_OK'))"
@@ -112,7 +112,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Swap to React 18 runtime
-        run: pnpm add --no-save react@18.3.1 react-dom@18.3.1
+        run: pnpm add -D -w --no-lockfile react@18.3.1 react-dom@18.3.1
 
       - name: Run tests on React 18
         run: pnpm run test:run
