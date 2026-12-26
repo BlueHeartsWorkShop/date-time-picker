@@ -5,7 +5,7 @@
 ## 1. 프로젝트 현황
 
 - **패키지명 / 버전**: `@blueheart0/date-time-picker@1.8.0` (`quickJump`, `timePickerStyle="wheel"`, `presetLayout="sidebar"`, `TimePicker`, `DateTimeMultiplePicker`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `public/llms.txt`, 멀티 프레임워크 워크스페이스 패키지 `core`/`wc`/`vue`/`svelte`, 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
-- **저장소**: `https://github.com/BlueHeartsWorkShop/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
+- **저장소**: `https://github.com/BlueHeartsWorkShop/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `main`)
 - **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.8.0` (`v1.8.0`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheartsworkshop.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
@@ -77,11 +77,11 @@ pnpm run test:mutation         # 도메인 + UI 전체 뮤테이션 테스트
    - `.storybook/preview.css`의 `.sbdocs.sbdocs-content` 문서용 표/리스트 스타일은 반드시 `:not(.docs-story *):not(.docblock-argstable)` 스코프로 격리해 `<Canvas>` 내 `react-day-picker` 달력(`table.rdp-month_grid`)이 깨지지 않게 유지하세요.
 6. **국제화·RTL 규칙**: 간격·위치는 CSS 논리 속성(`ps-*`, `pe-*`, `start-*`, `end-*`)을 사용하고, `dir`은 트리거와 Radix 포털 양쪽에 전달하세요. 숫자 시간 입력·컬럼·`DateTimeField` 세그먼트는 `dir="ltr"`을 유지합니다. 데모 플레이그라운드의 기본 상태는 `gregory`·사이트 언어 로케일이어야 하며 `demo-*` `data-testid`는 E2E가 사용합니다.
 7. **차기 npm 배포 절차**:
-   - `package.json` 버전 범프 및 `CHANGELOG.md` / `CHANGELOG.ko.md` 갱신 후 `master`에 푸시
+   - `package.json` 버전 범프 및 `CHANGELOG.md` / `CHANGELOG.ko.md` 갱신 후 `main`에 푸시
    - GitHub Actions 수동 디스패치 실행 (`environment: npm`에 `NPM_TOKEN` 등록 완료):
 
      ```bash
-     gh workflow run release.yml -R blueheart0/date-time-picker --ref master -f publish=true
+     gh workflow run release.yml -R BlueHeartsWorkShop/date-time-picker --ref main -f publish=true
      ```
 
 8. **버전 변경 시 공개 자료 동기화**: 버전을 올릴 때마다 커밋과 배포 전에 공개 문서와 예제 전체, Storybook MDX·스토리, GitHub Pages 데모·문서, shadcn 레지스트리 원본·생성물, 한·영 CHANGELOG를 점검하고 해당 버전의 실제 동작과 일치하도록 갱신합니다.
