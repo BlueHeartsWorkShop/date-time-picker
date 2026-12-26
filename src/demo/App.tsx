@@ -1,20 +1,20 @@
-import * as React from "react";
 import { addDays, format, isWeekend, subDays } from "date-fns";
 import { enUS, ko } from "date-fns/locale";
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
+import * as React from "react";
 import {
+  type CalendarSystem,
   DateTimePicker,
-  DateTimePickerPanel,
-  DateTimeRangePicker,
   type DateTimePickerDayShape,
   type DateTimePickerHeaderVariant,
   type DateTimePickerMotion,
   type DateTimePickerOrientation,
+  DateTimePickerPanel,
   type DateTimePickerRadius,
   type DateTimePickerSize,
   type DateTimePickerTheme,
   type DateTimePickerVariant,
-  type CalendarSystem
+  DateTimeRangePicker
 } from "@/components/date-time-picker";
 import { Button } from "@/components/ui/button";
 import { CalendarDayButton } from "@/components/ui/calendar";
@@ -25,27 +25,27 @@ import {
   CALENDAR_KEYS,
   DEFAULT_INTL_SETTINGS,
   DEMO_LOCALES,
-  DIRECTION_KEYS,
-  INTL_PRESETS,
-  LOCALE_KEYS,
-  NUMERAL_KEYS,
-  isSameIntlSettings,
   type DemoDirection,
   type DemoIntlSettings,
   type DemoLocaleKey,
-  type DemoNumerals
+  type DemoNumerals,
+  DIRECTION_KEYS,
+  INTL_PRESETS,
+  isSameIntlSettings,
+  LOCALE_KEYS,
+  NUMERAL_KEYS
 } from "./intl";
 import {
   DOC_SLUGS,
-  NPM_URL,
-  REPO_URL,
-  STORYBOOK_URL,
-  href,
-  parseRoute,
-  routePath,
   type DocSlug,
+  href,
   type Lang,
-  type Route
+  NPM_URL,
+  parseRoute,
+  REPO_URL,
+  type Route,
+  routePath,
+  STORYBOOK_URL
 } from "./router";
 
 type Scheme = "light" | "system" | "dark";
@@ -149,18 +149,10 @@ export function InlineSchedulePanel() {
 
 const INSTALL_CMD = "npm install @blueheart0/date-time-picker";
 
-const MOTION_OPTIONS: readonly DateTimePickerMotion[] = [
-  "default",
-  "spring",
-  "subtle",
-  "none"
-];
+const MOTION_OPTIONS: readonly DateTimePickerMotion[] = ["default", "spring", "subtle", "none"];
 
-function CustomEventDayButton(
-  props: React.ComponentProps<typeof CalendarDayButton>
-) {
-  const hasEvent =
-    props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
+function CustomEventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
+  const hasEvent = props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
 
   return (
     <div className="relative flex size-full items-center justify-center">
@@ -222,11 +214,7 @@ function CodeBlock({
             <code>{code}</code>
           </pre>
           <button type="button" className="code-copy-btn" onClick={handleCopy}>
-            {copied ? (
-              <CheckIcon className="size-3.5" />
-            ) : (
-              <CopyIcon className="size-3.5" />
-            )}
+            {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
             <span>{copied ? copiedLabel : copyLabel}</span>
           </button>
         </div>
@@ -239,11 +227,7 @@ function CodeBlock({
       <div className="code-block-header">
         <span>{title ?? "tsx"}</span>
         <button type="button" className="code-copy-btn" onClick={handleCopy}>
-          {copied ? (
-            <CheckIcon className="size-3.5" />
-          ) : (
-            <CopyIcon className="size-3.5" />
-          )}
+          {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
           <span>{copied ? copiedLabel : copyLabel}</span>
         </button>
       </div>
@@ -280,7 +264,7 @@ function NavLink({
       data-active={active ? "true" : undefined}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      onClick={event => {
+      onClick={(event) => {
         if (
           external ||
           !isInternalHref(to) ||
@@ -323,9 +307,9 @@ function DemoSelect<T extends string>({
         id={testId}
         data-testid={testId}
         value={value}
-        onChange={event => onChange(event.target.value as T)}
+        onChange={(event) => onChange(event.target.value as T)}
       >
-        {options.map(option => (
+        {options.map((option) => (
           <option key={option} value={option}>
             {optionLabel ? optionLabel(option) : option}
           </option>
@@ -335,13 +319,7 @@ function DemoSelect<T extends string>({
   );
 }
 
-function HomePage({
-  lang,
-  onNavigate
-}: {
-  lang: Lang;
-  onNavigate: (to: string) => void;
-}) {
+function HomePage({ lang, onNavigate }: { lang: Lang; onNavigate: (to: string) => void }) {
   const t = strings(lang);
   const activeLocale = lang === "ko" ? ko : enUS;
 
@@ -349,16 +327,11 @@ function HomePage({
   const [hourCycle, setHourCycle] = React.useState<HourCycle>(12);
   const [minuteStep, setMinuteStep] = React.useState<number>(5);
   const [theme, setTheme] = React.useState<DateTimePickerTheme>("ocean");
-  const [studioVariant, setStudioVariant] =
-    React.useState<DateTimePickerVariant>("default");
-  const [studioHeader, setStudioHeader] =
-    React.useState<DateTimePickerHeaderVariant>("solid");
-  const [studioDayShape, setStudioDayShape] =
-    React.useState<DateTimePickerDayShape>("rounded");
-  const [studioSize, setStudioSize] =
-    React.useState<DateTimePickerSize>("md");
-  const [studioRadius, setStudioRadius] =
-    React.useState<DateTimePickerRadius>("md");
+  const [studioVariant, setStudioVariant] = React.useState<DateTimePickerVariant>("default");
+  const [studioHeader, setStudioHeader] = React.useState<DateTimePickerHeaderVariant>("solid");
+  const [studioDayShape, setStudioDayShape] = React.useState<DateTimePickerDayShape>("rounded");
+  const [studioSize, setStudioSize] = React.useState<DateTimePickerSize>("md");
+  const [studioRadius, setStudioRadius] = React.useState<DateTimePickerRadius>("md");
   const [studioOrientation, setStudioOrientation] =
     React.useState<DateTimePickerOrientation>("horizontal");
   const [customAccent, setCustomAccent] = React.useState<string>("");
@@ -370,11 +343,9 @@ function HomePage({
   const [editableTrigger, setEditableTrigger] = React.useState(false);
   const [motion, setMotion] = React.useState<DateTimePickerMotion>("default");
   const [snippetTab, setSnippetTab] = React.useState<SnippetTab>("popover");
-  const [intl, setIntl] = React.useState<DemoIntlSettings>(
-    DEFAULT_INTL_SETTINGS
-  );
+  const [intl, setIntl] = React.useState<DemoIntlSettings>(DEFAULT_INTL_SETTINGS);
   const updateIntl = (patch: Partial<DemoIntlSettings>) =>
-    setIntl(previous => ({ ...previous, ...patch }));
+    setIntl((previous) => ({ ...previous, ...patch }));
 
   // Playground pickers only; the Theme Studio keeps following the site language.
   const intlProps = {
@@ -418,12 +389,8 @@ function HomePage({
     [useConstraints]
   );
 
-  const disabledDate = useConstraints
-    ? (date: Date) => isWeekend(date)
-    : undefined;
-  const customComponents = useCustomDay
-    ? { DayButton: CustomEventDayButton }
-    : undefined;
+  const disabledDate = useConstraints ? (date: Date) => isWeekend(date) : undefined;
+  const customComponents = useCustomDay ? { DayButton: CustomEventDayButton } : undefined;
   const density = compact ? "compact" : "default";
 
   const activeSnippet = SNIPPETS[snippetTab];
@@ -438,7 +405,7 @@ function HomePage({
           : t.demo.hintInline;
 
   const selectedThemeMeta =
-    THEME_OPTIONS.find(option => option.id === theme) ?? THEME_OPTIONS[0]!;
+    THEME_OPTIONS.find((option) => option.id === theme) ?? THEME_OPTIONS[0]!;
   const studioStyle = customAccent
     ? ({ "--dtp-accent": customAccent } as React.CSSProperties)
     : undefined;
@@ -475,7 +442,7 @@ function HomePage({
           <Button asChild>
             <a
               href={href(lang, "docs/api/")}
-              onClick={event => {
+              onClick={(event) => {
                 event.preventDefault();
                 onNavigate(href(lang, "docs/api/"));
               }}
@@ -484,13 +451,7 @@ function HomePage({
             </a>
           </Button>
           <Button asChild variant="outline">
-            <a
-              href={
-                lang === "ko"
-                  ? `${STORYBOOK_URL}?globals=locale:ko`
-                  : STORYBOOK_URL
-              }
-            >
+            <a href={lang === "ko" ? `${STORYBOOK_URL}?globals=locale:ko` : STORYBOOK_URL}>
               {t.hero.storybook}
               <ExternalLinkIcon className="size-3.5" />
             </a>
@@ -535,11 +496,7 @@ function HomePage({
             ))}
           </div>
 
-          <div
-            className="control-chip-group"
-            role="group"
-            aria-label="Hour cycle"
-          >
+          <div className="control-chip-group" role="group" aria-label="Hour cycle">
             <button
               type="button"
               className="control-chip"
@@ -558,12 +515,8 @@ function HomePage({
             </button>
           </div>
 
-          <div
-            className="control-chip-group"
-            role="group"
-            aria-label="Minute step"
-          >
-            {[1, 5, 15].map(step => (
+          <div className="control-chip-group" role="group" aria-label="Minute step">
+            {[1, 5, 15].map((step) => (
               <button
                 key={step}
                 type="button"
@@ -578,12 +531,8 @@ function HomePage({
 
           <span className="hero-demo-spacer" />
 
-          <div
-            className="control-chip-group"
-            role="group"
-            aria-label={t.demo.themeLabel}
-          >
-            {THEME_OPTIONS.map(option => (
+          <div className="control-chip-group" role="group" aria-label={t.demo.themeLabel}>
+            {THEME_OPTIONS.map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -608,7 +557,7 @@ function HomePage({
               <input
                 type="checkbox"
                 checked={compact}
-                onChange={event => setCompact(event.target.checked)}
+                onChange={(event) => setCompact(event.target.checked)}
               />
               {t.demo.compact}
             </label>
@@ -616,7 +565,7 @@ function HomePage({
               <input
                 type="checkbox"
                 checked={clearable}
-                onChange={event => setClearable(event.target.checked)}
+                onChange={(event) => setClearable(event.target.checked)}
               />
               {t.demo.clearable}
             </label>
@@ -624,7 +573,7 @@ function HomePage({
               <input
                 type="checkbox"
                 checked={useConstraints}
-                onChange={event => setUseConstraints(event.target.checked)}
+                onChange={(event) => setUseConstraints(event.target.checked)}
               />
               {t.demo.constraints}
             </label>
@@ -632,7 +581,7 @@ function HomePage({
               <input
                 type="checkbox"
                 checked={useCustomDay}
-                onChange={event => setUseCustomDay(event.target.checked)}
+                onChange={(event) => setUseCustomDay(event.target.checked)}
               />
               {t.demo.customDay}
             </label>
@@ -640,7 +589,7 @@ function HomePage({
               <input
                 type="checkbox"
                 checked={showSeconds}
-                onChange={event => setShowSeconds(event.target.checked)}
+                onChange={(event) => setShowSeconds(event.target.checked)}
               />
               {lang === "ko" ? "초(s)" : "Seconds"}
             </label>
@@ -649,7 +598,7 @@ function HomePage({
                 <input
                   type="checkbox"
                   checked={editableTrigger}
-                  onChange={event => setEditableTrigger(event.target.checked)}
+                  onChange={(event) => setEditableTrigger(event.target.checked)}
                 />
                 {lang === "ko" ? "인라인 입력" : "Editable Field"}
               </label>
@@ -659,7 +608,7 @@ function HomePage({
               label={t.demo.motionLabel}
               value={motion}
               options={MOTION_OPTIONS}
-              optionLabel={option => t.demo.motionOptions[option]}
+              optionLabel={(option) => t.demo.motionOptions[option]}
               onChange={setMotion}
             />
           </div>
@@ -669,12 +618,8 @@ function HomePage({
               <p className="demo-intl-title">{t.intl.title}</p>
               <p className="demo-intl-lead">{t.intl.lead}</p>
             </div>
-            <div
-              className="control-chip-group"
-              role="group"
-              aria-label={t.intl.presetsLabel}
-            >
-              {INTL_PRESETS.map(preset => (
+            <div className="control-chip-group" role="group" aria-label={t.intl.presetsLabel}>
+              {INTL_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
@@ -693,37 +638,35 @@ function HomePage({
                 label={t.intl.locale}
                 value={intl.locale}
                 options={LOCALE_KEYS}
-                onChange={locale => updateIntl({ locale })}
+                onChange={(locale) => updateIntl({ locale })}
               />
               <DemoSelect<CalendarSystem>
                 testId="demo-calendar-select"
                 label={t.intl.calendar}
                 value={intl.calendar}
                 options={CALENDAR_KEYS}
-                onChange={calendar => updateIntl({ calendar })}
+                onChange={(calendar) => updateIntl({ calendar })}
               />
               <DemoSelect<DemoDirection>
                 testId="demo-dir-select"
                 label={t.intl.direction}
                 value={intl.dir}
                 options={DIRECTION_KEYS}
-                onChange={dir => updateIntl({ dir })}
+                onChange={(dir) => updateIntl({ dir })}
               />
               <DemoSelect<DemoNumerals>
                 testId="demo-numerals-select"
                 label={t.intl.numerals}
                 value={intl.numerals}
                 options={NUMERAL_KEYS}
-                onChange={numerals => updateIntl({ numerals })}
+                onChange={(numerals) => updateIntl({ numerals })}
               />
               <label className="toggle-label">
                 <input
                   type="checkbox"
                   data-testid="demo-week-number-toggle"
                   checked={intl.weekNumbers}
-                  onChange={event =>
-                    updateIntl({ weekNumbers: event.target.checked })
-                  }
+                  onChange={(event) => updateIntl({ weekNumbers: event.target.checked })}
                 />
                 {t.intl.weekNumbers}
               </label>
@@ -777,11 +720,7 @@ function HomePage({
 
             {demoMode === "external" && (
               <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setExternalOpen(true)}
-                >
+                <Button type="button" variant="secondary" onClick={() => setExternalOpen(true)}>
                   {t.demo.openExternal}
                 </Button>
                 <DateTimePicker
@@ -853,7 +792,7 @@ function HomePage({
                   },
                   {
                     label: lang === "ko" ? "다음 7일" : "Next 7d",
-                    value: now => ({ from: now, to: addDays(now, 7) })
+                    value: (now) => ({ from: now, to: addDays(now, 7) })
                   }
                 ]}
               />
@@ -889,11 +828,7 @@ function HomePage({
         </div>
 
         <div className="quick-controls">
-          <div
-            className="control-chip-group"
-            role="group"
-            aria-label={t.quick.tabLabel}
-          >
+          <div className="control-chip-group" role="group" aria-label={t.quick.tabLabel}>
             {(
               [
                 ["popover", t.quick.tabPopover],
@@ -914,19 +849,11 @@ function HomePage({
           </div>
 
           <div className="quick-links">
-            <NavLink
-              to={href(lang, "docs/api/")}
-              onNavigate={onNavigate}
-              className="inline-link"
-            >
+            <NavLink to={href(lang, "docs/api/")} onNavigate={onNavigate} className="inline-link">
               {t.quick.docsLink}
             </NavLink>
             <a
-              href={
-                lang === "ko"
-                  ? `${STORYBOOK_URL}?globals=locale:ko`
-                  : STORYBOOK_URL
-              }
+              href={lang === "ko" ? `${STORYBOOK_URL}?globals=locale:ko` : STORYBOOK_URL}
               className="inline-link"
             >
               {t.quick.storybookLink}
@@ -959,12 +886,8 @@ function HomePage({
         </div>
 
         <div className="quick-controls">
-          <div
-            className="control-chip-group"
-            role="group"
-            aria-label={t.demo.themeLabel}
-          >
-            {THEME_OPTIONS.map(option => (
+          <div className="control-chip-group" role="group" aria-label={t.demo.themeLabel}>
+            {THEME_OPTIONS.map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -1005,31 +928,21 @@ function HomePage({
 
         <div className="quick-controls flex-col items-start gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="control-chip-group flex-wrap"
-              role="group"
-              aria-label="Variant"
-            >
-              {(["default", "minimal", "soft", "outline", "glass"] as const).map(
-                v => (
-                  <button
-                    key={v}
-                    type="button"
-                    className="control-chip"
-                    aria-pressed={studioVariant === v}
-                    onClick={() => setStudioVariant(v)}
-                  >
-                    {v}
-                  </button>
-                )
-              )}
+            <div className="control-chip-group flex-wrap" role="group" aria-label="Variant">
+              {(["default", "minimal", "soft", "outline", "glass"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioVariant === v}
+                  onClick={() => setStudioVariant(v)}
+                >
+                  {v}
+                </button>
+              ))}
             </div>
-            <div
-              className="control-chip-group"
-              role="group"
-              aria-label="Header variant"
-            >
-              {(["solid", "subtle", "none"] as const).map(h => (
+            <div className="control-chip-group" role="group" aria-label="Header variant">
+              {(["solid", "subtle", "none"] as const).map((h) => (
                 <button
                   key={h}
                   type="button"
@@ -1041,12 +954,8 @@ function HomePage({
                 </button>
               ))}
             </div>
-            <div
-              className="control-chip-group"
-              role="group"
-              aria-label="Day shape"
-            >
-              {(["rounded", "circle", "square"] as const).map(d => (
+            <div className="control-chip-group" role="group" aria-label="Day shape">
+              {(["rounded", "circle", "square"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
@@ -1059,7 +968,7 @@ function HomePage({
               ))}
             </div>
             <div className="control-chip-group" role="group" aria-label="Size">
-              {(["sm", "md", "lg"] as const).map(s => (
+              {(["sm", "md", "lg"] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
@@ -1071,12 +980,8 @@ function HomePage({
                 </button>
               ))}
             </div>
-            <div
-              className="control-chip-group"
-              role="group"
-              aria-label="Radius"
-            >
-              {(["none", "sm", "md", "lg", "xl"] as const).map(r => (
+            <div className="control-chip-group" role="group" aria-label="Radius">
+              {(["none", "sm", "md", "lg", "xl"] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
@@ -1088,12 +993,8 @@ function HomePage({
                 </button>
               ))}
             </div>
-            <div
-              className="control-chip-group"
-              role="group"
-              aria-label="Orientation"
-            >
-              {(["horizontal", "vertical"] as const).map(o => (
+            <div className="control-chip-group" role="group" aria-label="Orientation">
+              {(["horizontal", "vertical"] as const).map((o) => (
                 <button
                   key={o}
                   type="button"
@@ -1111,7 +1012,7 @@ function HomePage({
                 type="color"
                 aria-label="Custom accent color"
                 value={customAccent || selectedThemeMeta.swatch}
-                onChange={e => setCustomAccent(e.target.value)}
+                onChange={(e) => setCustomAccent(e.target.value)}
                 className="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0"
               />
               {customAccent && (
@@ -1187,12 +1088,9 @@ function HomePage({
           {t.docs.title}
         </h2>
         <ul className="doc-links">
-          {DOC_SLUGS.map(slug => (
+          {DOC_SLUGS.map((slug) => (
             <li key={slug}>
-              <NavLink
-                to={href(lang, `docs/${slug}/`)}
-                onNavigate={onNavigate}
-              >
+              <NavLink to={href(lang, `docs/${slug}/`)} onNavigate={onNavigate}>
                 {t.docs.navTitle[slug]}
               </NavLink>
               <p>{t.docs.desc[slug]}</p>
@@ -1233,7 +1131,7 @@ function DocPage({
           className="doc-nav-toggle"
           aria-expanded={navOpen}
           aria-controls="doc-nav-panel"
-          onClick={() => setNavOpen(prev => !prev)}
+          onClick={() => setNavOpen((prev) => !prev)}
         >
           <span>{navOpen ? t.docs.menuClose : t.docs.menuOpen}</span>
           <span aria-hidden="true">{navOpen ? "▴" : "▾"}</span>
@@ -1241,7 +1139,7 @@ function DocPage({
         <div id="doc-nav-panel" className="doc-nav-panel" data-open={navOpen}>
           <p className="doc-nav-group-title">{t.docs.guide}</p>
           <ul className="doc-nav-list">
-            {DOC_SLUGS.map(item => (
+            {DOC_SLUGS.map((item) => (
               <li key={item}>
                 <NavLink
                   to={href(lang, `docs/${item}/`)}
@@ -1263,7 +1161,7 @@ function DocPage({
           <p>{content.summary}</p>
         </header>
 
-        {content.sections.map(section => (
+        {content.sections.map((section) => (
           <section key={section.id} id={section.id} className="doc-section">
             <h2>{section.heading}</h2>
             {section.blocks.map((block, index) => {
@@ -1301,7 +1199,7 @@ function DocPage({
                   <table className="doc-table">
                     <thead>
                       <tr>
-                        {block.headers.map(header => (
+                        {block.headers.map((header) => (
                           <th key={header}>{header}</th>
                         ))}
                       </tr>
@@ -1353,12 +1251,7 @@ function DocPage({
           </nav>
         )}
 
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="doc-edit-link"
-        >
+        <a href={REPO_URL} target="_blank" rel="noreferrer" className="doc-edit-link">
           {t.docs.edit}
         </a>
       </article>
@@ -1366,13 +1259,7 @@ function DocPage({
   );
 }
 
-function NotFound({
-  lang,
-  onNavigate
-}: {
-  lang: Lang;
-  onNavigate: (to: string) => void;
-}) {
+function NotFound({ lang, onNavigate }: { lang: Lang; onNavigate: (to: string) => void }) {
   const t = strings(lang);
   return (
     <main className="home">
@@ -1383,7 +1270,7 @@ function NotFound({
           <Button asChild>
             <a
               href={href(lang)}
-              onClick={event => {
+              onClick={(event) => {
                 event.preventDefault();
                 onNavigate(href(lang));
               }}
@@ -1398,9 +1285,7 @@ function NotFound({
 }
 
 export default function App() {
-  const [route, setRoute] = React.useState<Route>(() =>
-    parseRoute(window.location.pathname)
-  );
+  const [route, setRoute] = React.useState<Route>(() => parseRoute(window.location.pathname));
   const [scheme, setScheme] = React.useState<Scheme>(() => {
     try {
       const saved = window.localStorage.getItem("dtp-scheme");
@@ -1422,8 +1307,7 @@ export default function App() {
   React.useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const isDark =
-        scheme === "dark" || (scheme === "system" && media.matches);
+      const isDark = scheme === "dark" || (scheme === "system" && media.matches);
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     };
@@ -1456,19 +1340,14 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const sbHref =
-    route.lang === "ko" ? `${STORYBOOK_URL}?globals=locale:ko` : STORYBOOK_URL;
+  const sbHref = route.lang === "ko" ? `${STORYBOOK_URL}?globals=locale:ko` : STORYBOOK_URL;
 
   return (
     <div className="site-shell" lang={route.lang}>
       <header className="site-topnav">
         <div className="site-topnav-inner">
           <nav className="site-nav-left" aria-label="Primary">
-            <NavLink
-              to={href(route.lang)}
-              onNavigate={handleNavigate}
-              className="site-brand"
-            >
+            <NavLink to={href(route.lang)} onNavigate={handleNavigate} className="site-brand">
               date-time-picker
             </NavLink>
             <NavLink
@@ -1484,8 +1363,7 @@ export default function App() {
               onNavigate={handleNavigate}
               className="site-nav-link"
               active={
-                route.page === "doc" &&
-                (route.slug === "theming" || route.slug === "customizing")
+                route.page === "doc" && (route.slug === "theming" || route.slug === "customizing")
               }
             >
               {t.nav.theming}
@@ -1493,31 +1371,17 @@ export default function App() {
             <a href={sbHref} className="site-nav-link">
               {t.nav.storybook}
             </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="site-nav-link"
-            >
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="site-nav-link">
               {t.nav.github}
             </a>
-            <a
-              href={NPM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="site-nav-link"
-            >
+            <a href={NPM_URL} target="_blank" rel="noreferrer" className="site-nav-link">
               {t.nav.npm}
             </a>
           </nav>
 
           <div className="site-nav-right">
-            <div
-              className="site-scheme-group"
-              role="group"
-              aria-label={t.scheme.label}
-            >
-              {(["light", "system", "dark"] as const).map(item => (
+            <div className="site-scheme-group" role="group" aria-label={t.scheme.label}>
+              {(["light", "system", "dark"] as const).map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -1529,11 +1393,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div
-              className="site-scheme-group"
-              role="group"
-              aria-label={t.nav.langLabel}
-            >
+            <div className="site-scheme-group" role="group" aria-label={t.nav.langLabel}>
               <button
                 type="button"
                 className="site-scheme-btn"
@@ -1555,19 +1415,11 @@ export default function App() {
         </div>
       </header>
 
-      {route.page === "home" && (
-        <HomePage lang={route.lang} onNavigate={handleNavigate} />
-      )}
+      {route.page === "home" && <HomePage lang={route.lang} onNavigate={handleNavigate} />}
       {route.page === "doc" && (
-        <DocPage
-          lang={route.lang}
-          slug={route.slug}
-          onNavigate={handleNavigate}
-        />
+        <DocPage lang={route.lang} slug={route.slug} onNavigate={handleNavigate} />
       )}
-      {route.page === "not-found" && (
-        <NotFound lang={route.lang} onNavigate={handleNavigate} />
-      )}
+      {route.page === "not-found" && <NotFound lang={route.lang} onNavigate={handleNavigate} />}
 
       <footer className="site-footer">
         <div className="site-footer-inner">

@@ -1,12 +1,9 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { addDays, format } from "date-fns";
+import * as React from "react";
 import type { DateTimeRange } from "@/lib/date-time";
 import { bi, useStoryDateFnsLocale } from "@/stories/i18n";
-import {
-  DateTimeRangePicker,
-  type DateTimeRangePickerProps
-} from "./date-time-range-picker";
+import { DateTimeRangePicker, type DateTimeRangePickerProps } from "./date-time-range-picker";
 
 function ControlledRangePicker(
   props: Omit<DateTimeRangePickerProps, "value" | "onChange"> & {
@@ -76,7 +73,7 @@ export const DefaultRange: Story = {
           },
           {
             label: "Next 7 days",
-            value: now => ({ from: now, to: addDays(now, 7) })
+            value: (now) => ({ from: now, to: addDays(now, 7) })
           }
         ]}
         nowProvider={() => base}
@@ -102,7 +99,7 @@ export const ExcludeDisabled: Story = {
         from: new Date(2026, 4, 11, 9, 0),
         to: new Date(2026, 4, 15, 18, 0)
       }}
-      disabledDate={date => date.getDay() === 0 || date.getDay() === 6}
+      disabledDate={(date) => date.getDay() === 0 || date.getDay() === 6}
       excludeDisabled
     />
   )

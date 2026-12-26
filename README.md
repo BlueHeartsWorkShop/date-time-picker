@@ -66,16 +66,16 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
   <label htmlFor="appointment">Appointment</label>
   <DateTimePicker id="appointment" name="appointment" required editableTrigger />
   <button type="submit">Save</button>
-</form>
+</form>;
 ```
 
 ### Ranges without disabled days (v1.7.1)
 
 ```tsx
 <DateTimeRangePicker
-  disabledDate={date => date.getDay() === 0}
+  disabledDate={(date) => date.getDay() === 0}
   excludeDisabled // also reject ranges that span a disabled day
-/>
+/>;
 ```
 
 ### Externally controlled dialog (`hideTrigger`)
@@ -88,7 +88,7 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
   onOpenChange={setOpen}
   value={value}
   onChange={setValue}
-/>
+/>;
 ```
 
 ## Internationalization (v1.4.0)
@@ -117,29 +117,29 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 ### Built-in label languages (18)
 
-| Code | Language | Code | Language | Code | Language |
-| --- | --- | --- | --- | --- | --- |
-| `ko` | Korean | `fr` | French | `he` | Hebrew |
-| `en` | English | `de` | German | `fa` | Persian |
-| `ja` | Japanese | `pt` | Portuguese | `th` | Thai |
-| `zh-CN` | Chinese (Simplified) | `it` | Italian | `vi` | Vietnamese |
-| `zh-TW` | Chinese (Traditional) | `ru` | Russian | `tr` | Turkish |
-| `es` | Spanish | `ar` | Arabic | `hi` | Hindi |
+| Code    | Language              | Code | Language   | Code | Language   |
+| ------- | --------------------- | ---- | ---------- | ---- | ---------- |
+| `ko`    | Korean                | `fr` | French     | `he` | Hebrew     |
+| `en`    | English               | `de` | German     | `fa` | Persian    |
+| `ja`    | Japanese              | `pt` | Portuguese | `th` | Thai       |
+| `zh-CN` | Chinese (Simplified)  | `it` | Italian    | `vi` | Vietnamese |
+| `zh-TW` | Chinese (Traditional) | `ru` | Russian    | `tr` | Turkish    |
+| `es`    | Spanish               | `ar` | Arabic     | `hi` | Hindi      |
 
 Other locales fall back to English labels. Any string can be overridden with `labels`.
 
 ### Calendar systems (15, zero extra dependencies)
 
-| `calendar` | Name | `calendar` | Name |
-| --- | --- | --- | --- |
-| `gregory` (default) | Gregorian | `islamic-civil` | Islamic civil |
-| `buddhist` | Thai Buddhist | `hebrew` | Hebrew |
-| `japanese` | Japanese era | `chinese` | Chinese lunisolar |
-| `roc` | Minguo (Taiwan) | `dangi` | Korean lunisolar |
-| `persian` | Solar Hijri | `indian` | Indian National (Saka) |
-| `islamic-umalqura` | Umm al-Qura | `ethiopic` | Ethiopic |
-| `islamic-tbla` | Islamic tabular (astronomical) | `coptic` | Coptic |
-| `islamic-rgsa` | Islamic (Saudi sighting) | | |
+| `calendar`          | Name                           | `calendar`      | Name                   |
+| ------------------- | ------------------------------ | --------------- | ---------------------- |
+| `gregory` (default) | Gregorian                      | `islamic-civil` | Islamic civil          |
+| `buddhist`          | Thai Buddhist                  | `hebrew`        | Hebrew                 |
+| `japanese`          | Japanese era                   | `chinese`       | Chinese lunisolar      |
+| `roc`               | Minguo (Taiwan)                | `dangi`         | Korean lunisolar       |
+| `persian`           | Solar Hijri                    | `indian`        | Indian National (Saka) |
+| `islamic-umalqura`  | Umm al-Qura                    | `ethiopic`      | Ethiopic               |
+| `islamic-tbla`      | Islamic tabular (astronomical) | `coptic`        | Coptic                 |
+| `islamic-rgsa`      | Islamic (Saudi sighting)       |                 |                        |
 
 ### Arabic-world and numeral support (v1.4.1)
 
@@ -151,14 +151,14 @@ Other locales fall back to English labels. Any string can be overridden with `la
 
 ### Related props
 
-| Prop | Default | Description |
-| --- | --- | --- |
-| `calendar` | `"gregory"` | Calendar system for the picker and the date segments of `DateTimeField` / `editableTrigger` |
-| `numerals` | unset | Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) |
-| `showWeekNumber` / `ISOWeek` | `false` | Week number column; ISO 8601 (Monday start) weeks |
-| `weekendDays` | from locale | Days (`0` = Sunday) marked with `data-weekend` |
-| `dir` | from locale | `"ltr"` or `"rtl"` |
-| `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale |
+| Prop                         | Default     | Description                                                                                 |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `calendar`                   | `"gregory"` | Calendar system for the picker and the date segments of `DateTimeField` / `editableTrigger` |
+| `numerals`                   | unset       | Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...)                    |
+| `showWeekNumber` / `ISOWeek` | `false`     | Week number column; ISO 8601 (Monday start) weeks                                           |
+| `weekendDays`                | from locale | Days (`0` = Sunday) marked with `data-weekend`                                              |
+| `dir`                        | from locale | `"ltr"` or `"rtl"`                                                                          |
+| `dateOrder`                  | `"ymd"`     | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale                      |
 
 Since v1.7.0, `DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `"gregory"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Since v1.7.1, typed digits stay a draft until the segment is full or you press `Enter`, move away, or blur; `Escape` cancels. Values are native `Date` objects. Calendars use the runtime's `Intl` (ICU) data.
 
@@ -185,12 +185,12 @@ The package root exports `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `g
 />
 ```
 
-| `motion` | Duration | Behavior |
-| --- | --- | --- |
-| `"default"` | 180ms | Fade, scale, and slide with a smooth ease-out curve |
-| `"spring"` | 260ms | `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback |
-| `"subtle"` | 130ms | Shorter `ease-out` motion with less scale and no overlay slide |
-| `"none"` | 0ms | No animations or transitions inside the picker |
+| `motion`    | Duration | Behavior                                                                              |
+| ----------- | -------- | ------------------------------------------------------------------------------------- |
+| `"default"` | 180ms    | Fade, scale, and slide with a smooth ease-out curve                                   |
+| `"spring"`  | 260ms    | `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback |
+| `"subtle"`  | 130ms    | Shorter `ease-out` motion with less scale and no overlay slide                        |
+| `"none"`    | 0ms      | No animations or transitions inside the picker                                        |
 
 - Keyframe animations move only opacity and transform properties; calendar months slide in the direction of travel, mirrored in RTL.
 - Inline `--dtp-motion-duration` and `--dtp-motion-ease` override `default`, `spring`, and `subtle`. The `spring` `linear()` curve ignores `--dtp-motion-ease`.

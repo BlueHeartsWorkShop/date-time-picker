@@ -1,6 +1,6 @@
-import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,7 +16,9 @@ import {
   generateSecondOptions,
   getDisplayHour,
   getMeridiem,
+  type HourCycle,
   isTimeDisabled,
+  type Meridiem,
   normalizeToGranularity,
   padTwoDigits,
   parseTimeSegmentInput,
@@ -24,17 +26,15 @@ import {
   setMinutesValue,
   setSecondsValue,
   stepTimeSegment,
-  toggleMeridiem,
-  type HourCycle,
-  type Meridiem
+  toggleMeridiem
 } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
 import {
-  dateTimePickerStyles as styles,
+  type DateTimePickerClassNames,
+  type DateTimePickerMotion,
   dtpMotionClassMap,
   resolveDefaultLabels,
-  type DateTimePickerClassNames,
-  type DateTimePickerMotion
+  dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
 
 export interface TimePickerPanelLabels {
@@ -154,20 +154,15 @@ export function TimePickerPanel({
     let behavior: ScrollBehavior | undefined;
     if (hasMountedRef.current) {
       const reduceMotion =
-        motion === "none" ||
-        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        motion === "none" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
       behavior = reduceMotion ? "auto" : "smooth";
     }
     hasMountedRef.current = true;
 
     const scrollSelected = (container: HTMLDivElement | null) => {
-      const selected = container?.querySelector<HTMLElement>(
-        '[data-selected="true"]'
-      );
+      const selected = container?.querySelector<HTMLElement>('[data-selected="true"]');
       if (selected && typeof selected.scrollIntoView === "function") {
-        selected.scrollIntoView(
-          behavior ? { block: "nearest", behavior } : { block: "nearest" }
-        );
+        selected.scrollIntoView(behavior ? { block: "nearest", behavior } : { block: "nearest" });
       }
     };
     scrollSelected(hourListRef.current);
@@ -180,33 +175,20 @@ export function TimePickerPanel({
     // `motion` is read at scroll time only; changing it must not scroll.
   }, [currentDisplayHour, currentMinute, currentSecond, hideMinutes, showSeconds]);
 
-  const hourOptions = React.useMemo(
-    () => generateHourOptions(hourCycle),
-    [hourCycle]
-  );
-  const minuteOptions = React.useMemo(
-    () => generateMinuteOptions(minuteStep),
-    [minuteStep]
-  );
-  const secondOptions = React.useMemo(
-    () => generateSecondOptions(secondStep),
-    [secondStep]
-  );
+  const hourOptions = React.useMemo(() => generateHourOptions(hourCycle), [hourCycle]);
+  const minuteOptions = React.useMemo(() => generateMinuteOptions(minuteStep), [minuteStep]);
+  const secondOptions = React.useMemo(() => generateSecondOptions(secondStep), [secondStep]);
 
-  const meridiemCandidate = (target: Meridiem) =>
-    toggleMeridiem(value, target, preserveSeconds);
+  const meridiemCandidate = (target: Meridiem) => toggleMeridiem(value, target, preserveSeconds);
   const amDisabled = hourCycle === 12 && isOptionDisabled(meridiemCandidate("AM"));
   const pmDisabled = hourCycle === 12 && isOptionDisabled(meridiemCandidate("PM"));
 
   // Alternates so CSS restarts the shake on consecutive rejections.
   const [shakeTick, setShakeTick] = React.useState<0 | 1>();
-  const shake = () => setShakeTick(previous => (previous === 0 ? 1 : 0));
+  const shake = () => setShakeTick((previous) => (previous === 0 ? 1 : 0));
 
   // `reportClamp`: also shake when min/max replaces a typed or stepped value.
-  const emitIfAllowed = (
-    candidate: Date,
-    reportClamp = false
-  ): Date | null => {
+  const emitIfAllowed = (candidate: Date, reportClamp = false): Date | null => {
     const clamped = clampDateTime(candidate, minDate, maxDate, granularity);
     if (disabled || isTimeDisabled(clamped, constraints)) {
       shake();
@@ -214,8 +196,7 @@ export function TimePickerPanel({
     }
     if (
       reportClamp &&
-      clamped.getTime() !==
-        normalizeToGranularity(candidate, granularity).getTime()
+      clamped.getTime() !== normalizeToGranularity(candidate, granularity).getTime()
     ) {
       shake();
     }
@@ -225,24 +206,15 @@ export function TimePickerPanel({
 
   // A first digit that can still grow ("1" of "10") is not a finished entry.
   const isCompleteEntry = (raw: string, max: number) =>
-    raw.trim().length >= 2 ||
-    Number(normalizeLocalizedDigits(raw)) * 10 > max;
+    raw.trim().length >= 2 || Number(normalizeLocalizedDigits(raw)) * 10 > max;
 
-  const handleHourInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleHourInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     setHourDraft(raw);
     const parsed = parseTimeSegmentInput(raw, "hour", hourCycle);
     if (parsed !== null) {
       emitIfAllowed(
-        setHourInCycle(
-          value,
-          parsed,
-          hourCycle,
-          currentMeridiem,
-          preserveSeconds
-        ),
+        setHourInCycle(value, parsed, hourCycle, currentMeridiem, preserveSeconds),
         isCompleteEntry(raw, hourCycle === 24 ? 23 : 12)
       );
       if (raw.trim().length >= 2 && !hideMinutes) {
@@ -252,17 +224,12 @@ export function TimePickerPanel({
     }
   };
 
-  const handleMinuteInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleMinuteInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     setMinuteDraft(raw);
     const parsed = parseTimeSegmentInput(raw, "minute", hourCycle);
     if (parsed !== null) {
-      emitIfAllowed(
-        setMinutesValue(value, parsed, preserveSeconds),
-        isCompleteEntry(raw, 59)
-      );
+      emitIfAllowed(setMinutesValue(value, parsed, preserveSeconds), isCompleteEntry(raw, 59));
       if (raw.trim().length >= 2 && showSeconds) {
         secondInputRef.current?.focus();
         secondInputRef.current?.select();
@@ -270,17 +237,12 @@ export function TimePickerPanel({
     }
   };
 
-  const handleSecondInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleSecondInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     setSecondDraft(raw);
     const parsed = parseTimeSegmentInput(raw, "second", hourCycle);
     if (parsed !== null) {
-      emitIfAllowed(
-        setSecondsValue(value, parsed),
-        isCompleteEntry(raw, 59)
-      );
+      emitIfAllowed(setSecondsValue(value, parsed), isCompleteEntry(raw, 59));
     }
   };
 
@@ -305,8 +267,7 @@ export function TimePickerPanel({
     }
 
     const input = event.currentTarget;
-    const isAllSelected =
-      input.selectionStart === 0 && input.selectionEnd === input.value.length;
+    const isAllSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length;
     const atEnd = isAllSelected || input.selectionStart === input.value.length;
     const atStart = isAllSelected || input.selectionStart === 0;
 
@@ -388,7 +349,7 @@ export function TimePickerPanel({
                 hourFocusedRef.current = false;
                 setHourDraft(null);
               }}
-              onKeyDown={event => handleSegmentKeyDown("hour", event)}
+              onKeyDown={(event) => handleSegmentKeyDown("hour", event)}
               className={inputClass}
             />
           </div>
@@ -415,7 +376,7 @@ export function TimePickerPanel({
                     minuteFocusedRef.current = false;
                     setMinuteDraft(null);
                   }}
-                  onKeyDown={event => handleSegmentKeyDown("minute", event)}
+                  onKeyDown={(event) => handleSegmentKeyDown("minute", event)}
                   className={inputClass}
                 />
               </div>
@@ -444,7 +405,7 @@ export function TimePickerPanel({
                     secondFocusedRef.current = false;
                     setSecondDraft(null);
                   }}
-                  onKeyDown={event => handleSegmentKeyDown("second", event)}
+                  onKeyDown={(event) => handleSegmentKeyDown("second", event)}
                   className={inputClass}
                 />
               </div>
@@ -511,10 +472,14 @@ export function TimePickerPanel({
               aria-label={`${hourLabel} ${listSuffix}`}
               className={styles.timeList}
             >
-              {hourOptions.map(hour => {
+              {hourOptions.map((hour) => {
                 const isSelected = hour === currentDisplayHour;
                 const candidate = setHourInCycle(
-                  value, hour, hourCycle, currentMeridiem, preserveSeconds
+                  value,
+                  hour,
+                  hourCycle,
+                  currentMeridiem,
+                  preserveSeconds
                 );
                 return (
                   <Button
@@ -552,7 +517,7 @@ export function TimePickerPanel({
                 aria-label={`${minuteLabel} ${listSuffix}`}
                 className={styles.timeList}
               >
-                {minuteOptions.map(minute => {
+                {minuteOptions.map((minute) => {
                   const isSelected = minute === currentMinute;
                   const candidate = setMinutesValue(value, minute, preserveSeconds);
                   return (
@@ -566,10 +531,7 @@ export function TimePickerPanel({
                       aria-pressed={isSelected}
                       aria-label={`${padTwoDigits(minute)}${minuteLabel}`}
                       onClick={() => emitIfAllowed(candidate)}
-                      className={cn(
-                        styles.timeOptionButton,
-                        classNames?.timeOption
-                      )}
+                      className={cn(styles.timeOptionButton, classNames?.timeOption)}
                     >
                       {padTwoDigits(minute)}
                     </Button>
@@ -595,7 +557,7 @@ export function TimePickerPanel({
                 aria-label={`${secondLabel} ${listSuffix}`}
                 className={styles.timeList}
               >
-                {secondOptions.map(second => {
+                {secondOptions.map((second) => {
                   const isSelected = second === currentSecond;
                   const candidate = setSecondsValue(value, second);
                   return (
@@ -609,10 +571,7 @@ export function TimePickerPanel({
                       aria-label={`${padTwoDigits(second)}${secondLabel}`}
                       disabled={isOptionDisabled(candidate)}
                       onClick={() => emitIfAllowed(candidate)}
-                      className={cn(
-                        styles.timeOptionButton,
-                        classNames?.timeOption
-                      )}
+                      className={cn(styles.timeOptionButton, classNames?.timeOption)}
                     >
                       {padTwoDigits(second)}
                     </Button>

@@ -1,27 +1,60 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import { DateTimePickerPanel } from "@/components/date-time-picker";
 import { Bi, bi, useStoryDateFnsLocale } from "./i18n";
 
 const SIZE_VARS = {
   "--dtp-radius": ["0.625rem", { en: "Shared corner radius.", ko: "공통 모서리 반경." }],
   "--dtp-cell-size": ["2rem", { en: "Calendar day cell size.", ko: "달력 날짜 셀 크기." }],
-  "--dtp-time-height": ["13.5rem", { en: "Time scroll column height.", ko: "시간 스크롤 목록 높이." }],
+  "--dtp-time-height": [
+    "13.5rem",
+    { en: "Time scroll column height.", ko: "시간 스크롤 목록 높이." }
+  ],
   "--dtp-trigger-height": ["2.25rem", { en: "Trigger button height.", ko: "트리거 버튼 높이." }],
   "--dtp-trigger-width": ["280px", { en: "Maximum trigger width.", ko: "트리거 최대 너비." }]
 } as const;
 
 const COLOR_VARS = {
-  "--dtp-accent": ["oklch(0.205 0 0)", { en: "Header, selected day, active slot, and Confirm button.", ko: "헤더, 선택 날짜, 활성 시간, 확인 버튼 색상." }],
-  "--dtp-accent-fg": ["oklch(0.985 0 0)", { en: "Text on `--dtp-accent`.", ko: "`--dtp-accent` 위의 텍스트 색상." }],
-  "--dtp-surface": ["oklch(1 0 0)", { en: "Panel and overlay surface color.", ko: "패널 및 오버레이 표면 배경색." }],
+  "--dtp-accent": [
+    "oklch(0.205 0 0)",
+    {
+      en: "Header, selected day, active slot, and Confirm button.",
+      ko: "헤더, 선택 날짜, 활성 시간, 확인 버튼 색상."
+    }
+  ],
+  "--dtp-accent-fg": [
+    "oklch(0.985 0 0)",
+    { en: "Text on `--dtp-accent`.", ko: "`--dtp-accent` 위의 텍스트 색상." }
+  ],
+  "--dtp-surface": [
+    "oklch(1 0 0)",
+    { en: "Panel and overlay surface color.", ko: "패널 및 오버레이 표면 배경색." }
+  ],
   "--dtp-fg": ["oklch(0.145 0 0)", { en: "Primary text color.", ko: "기본 텍스트 색상." }],
-  "--dtp-muted": ["oklch(0.97 0 0)", { en: "Subtle control and footer tint.", ko: "보조 컨트롤 및 푸터 배경색." }],
-  "--dtp-muted-fg": ["oklch(0.556 0 0)", { en: "Secondary labels and placeholders.", ko: "보조 라벨 및 placeholder 색상." }],
-  "--dtp-border": ["oklch(0.922 0 0)", { en: "Border and divider color.", ko: "테두리 및 구분선 색상." }],
-  "--dtp-hover-bg": ["oklch(0.97 0 0)", { en: "Hover highlight surface.", ko: "호버 강조 배경색." }],
-  "--dtp-hover-fg": ["oklch(0.205 0 0)", { en: "Hover highlight text.", ko: "호버 강조 텍스트 색상." }],
-  "--dtp-ring": ["oklch(0.708 0 0)", { en: "Keyboard focus ring color.", ko: "키보드 포커스 링 색상." }]
+  "--dtp-muted": [
+    "oklch(0.97 0 0)",
+    { en: "Subtle control and footer tint.", ko: "보조 컨트롤 및 푸터 배경색." }
+  ],
+  "--dtp-muted-fg": [
+    "oklch(0.556 0 0)",
+    { en: "Secondary labels and placeholders.", ko: "보조 라벨 및 placeholder 색상." }
+  ],
+  "--dtp-border": [
+    "oklch(0.922 0 0)",
+    { en: "Border and divider color.", ko: "테두리 및 구분선 색상." }
+  ],
+  "--dtp-hover-bg": [
+    "oklch(0.97 0 0)",
+    { en: "Hover highlight surface.", ko: "호버 강조 배경색." }
+  ],
+  "--dtp-hover-fg": [
+    "oklch(0.205 0 0)",
+    { en: "Hover highlight text.", ko: "호버 강조 텍스트 색상." }
+  ],
+  "--dtp-ring": [
+    "oklch(0.708 0 0)",
+    { en: "Keyboard focus ring color.", ko: "키보드 포커스 링 색상." }
+  ]
 } as const;
 
 type VarKey = keyof typeof SIZE_VARS | keyof typeof COLOR_VARS;
@@ -31,9 +64,7 @@ type Args = { [K in VarKey]?: string } & {
 
 function VariableDemo({ density, ...vars }: Args) {
   const locale = useStoryDateFnsLocale();
-  const [value, setValue] = React.useState(
-    () => new Date(2026, 4, 15, 14, 30, 0, 0)
-  );
+  const [value, setValue] = React.useState(() => new Date(2026, 4, 15, 14, 30, 0, 0));
   const inlineStyle = Object.fromEntries(
     Object.entries(vars).filter(([, v]) => Boolean(v))
   ) as React.CSSProperties;
@@ -106,7 +137,7 @@ const meta: Meta<Args> = {
     ...sizeArgTypes,
     ...colorArgTypes
   },
-  render: args => <VariableDemo {...args} />
+  render: (args) => <VariableDemo {...args} />
 };
 
 export default meta;
@@ -140,12 +171,8 @@ export const WarmAmber: Story = {
 
 function SideBySideDemo() {
   const locale = useStoryDateFnsLocale();
-  const [lightVal, setLightVal] = React.useState(
-    () => new Date(2026, 4, 15, 9, 30, 0, 0)
-  );
-  const [darkVal, setDarkVal] = React.useState(
-    () => new Date(2026, 4, 15, 21, 15, 0, 0)
-  );
+  const [lightVal, setLightVal] = React.useState(() => new Date(2026, 4, 15, 9, 30, 0, 0));
+  const [darkVal, setDarkVal] = React.useState(() => new Date(2026, 4, 15, 21, 15, 0, 0));
 
   return (
     <div className="sb-pair-grid">

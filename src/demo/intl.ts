@@ -1,18 +1,5 @@
 import type { Locale } from "date-fns";
-import {
-  arEG,
-  arMA,
-  arSA,
-  de,
-  enUS,
-  faIR,
-  fr,
-  he,
-  ja,
-  ko,
-  th,
-  zhCN
-} from "date-fns/locale";
+import { arEG, arMA, arSA, de, enUS, faIR, fr, he, ja, ko, th, zhCN } from "date-fns/locale";
 import type { CalendarNumerals, CalendarSystem, TextDirection } from "@/index";
 
 export const DEMO_LOCALES = {
@@ -97,13 +84,7 @@ export const DEFAULT_INTL_SETTINGS: DemoIntlSettings = {
 };
 
 export type DemoPresetId =
-  | "default"
-  | "arabic"
-  | "persian"
-  | "japanese"
-  | "thai"
-  | "dangi"
-  | "german";
+  "default" | "arabic" | "persian" | "japanese" | "thai" | "dangi" | "german";
 
 export const INTL_PRESETS: readonly {
   id: DemoPresetId;
@@ -155,10 +136,7 @@ export const INTL_PRESETS: readonly {
   }
 ];
 
-export function isSameIntlSettings(
-  left: DemoIntlSettings,
-  right: DemoIntlSettings
-): boolean {
+export function isSameIntlSettings(left: DemoIntlSettings, right: DemoIntlSettings): boolean {
   return (
     left.locale === right.locale &&
     left.calendar === right.calendar &&

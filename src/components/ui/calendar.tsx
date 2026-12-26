@@ -1,28 +1,24 @@
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon
-} from "lucide-react";
-import {
   DateLib,
-  DayPicker,
-  getDefaultClassNames,
   type DayButton,
-  type Formatters
+  DayPicker,
+  type Formatters,
+  getDefaultClassNames
 } from "react-day-picker";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   buildCalendarLocaleTag,
+  type CalendarNumerals,
+  type CalendarSystem,
   createCalendarDateLibOverrides,
   createCalendarFormatters,
   getLocaleWeekendDays,
-  type CalendarNumerals,
-  type CalendarSystem,
   type TextDirection
 } from "@/lib/calendar-systems";
 import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
 
 const WeekendDaysContext = React.createContext<readonly number[]>([0, 6]);
 
@@ -56,12 +52,10 @@ function CalendarMonthGrid({
   return (
     <table
       data-slot="calendar-month-grid"
-      data-month-transition={
-        transition ? `${transition.dir}-${transition.parity}` : undefined
-      }
+      data-month-transition={transition ? `${transition.dir}-${transition.parity}` : undefined}
       className={className}
       {...gridProps}
-      onMouseLeave={event => {
+      onMouseLeave={(event) => {
         onMouseLeave?.(event);
         onDayHover?.(null);
       }}
@@ -70,17 +64,12 @@ function CalendarMonthGrid({
 }
 
 function isSameGregorianMonth(left: Date, right: Date) {
-  return (
-    left.getFullYear() === right.getFullYear() &&
-    left.getMonth() === right.getMonth()
-  );
+  return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth();
 }
 
 // `DayPickerProps` is a discriminated union on `mode`; a plain `Omit` would
 // collapse it and drop mode-specific props such as `selected` and `onSelect`.
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
-  ? Omit<T, K>
-  : never;
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 function Calendar({
   className,
@@ -114,15 +103,15 @@ function Calendar({
   const usesWallDates = (props.month ?? props.defaultMonth ?? props.today) instanceof WallDate;
   const mergedDateLib = React.useMemo(() => {
     const overrides = createCalendarDateLibOverrides(calendar, localeCode);
-    const newDate = (year: number, month: number, day: number) => usesWallDates
-      ? new WallDate(createUtcDate(year, month, day).getTime())
-      : createLocalDate(year, month, day);
+    const newDate = (year: number, month: number, day: number) =>
+      usesWallDates
+        ? new WallDate(createUtcDate(year, month, day).getTime())
+        : createLocalDate(year, month, day);
     return { ...(props.timeZone ? {} : { newDate }), ...overrides, ...dateLib };
   }, [calendar, localeCode, dateLib, props.timeZone, usesWallDates]);
 
   const isSameMonth = mergedDateLib?.isSameMonth ?? isSameGregorianMonth;
-  const [monthTransition, setMonthTransition] =
-    React.useState<MonthTransition | null>(null);
+  const [monthTransition, setMonthTransition] = React.useState<MonthTransition | null>(null);
   const prevMonthRef = React.useRef<Date>(
     props.month ?? props.defaultMonth ?? props.today ?? new Date()
   );
@@ -134,7 +123,7 @@ function Calendar({
       return;
     }
     const direction = next > previous ? "forward" : "backward";
-    setMonthTransition(current => ({
+    setMonthTransition((current) => ({
       dir: direction,
       parity: current?.parity === 0 ? 1 : 0
     }));
@@ -160,11 +149,7 @@ function Calendar({
     if (!calendar || calendar === "gregory") {
       return undefined;
     }
-    const tag = buildCalendarLocaleTag(
-      localeCode ?? "en-US",
-      calendar,
-      numerals
-    );
+    const tag = buildCalendarLocaleTag(localeCode ?? "en-US", calendar, numerals);
     const timeZone = usesWallDates ? "UTC" : props.timeZone;
     const dayFormat = new Intl.DateTimeFormat(tag, { dateStyle: "full", timeZone });
     const monthFormat = new Intl.DateTimeFormat(tag, {
@@ -177,10 +162,7 @@ function Calendar({
         ? new Intl.RelativeTimeFormat(tag, { numeric: "auto" }).format(0, "day")
         : "Today";
     return {
-      labelDayButton: (
-        date: Date,
-        modifiers: { today?: boolean; selected?: boolean }
-      ) => {
+      labelDayButton: (date: Date, modifiers: { today?: boolean; selected?: boolean }) => {
         const label = dayFormat.format(date);
         return modifiers.today ? `${todayWord}, ${label}` : label;
       },
@@ -206,165 +188,149 @@ function Calendar({
   }, [localeCode, props.timeZone, usesWallDates]);
 
   return (
-    <WeekendDaysContext.Provider
-      value={weekendDays ?? getLocaleWeekendDays(props.locale)}
-    >
-    <MonthTransitionContext.Provider value={monthTransition}>
-    <RangePreviewContext.Provider
-      value={{ preview: rangePreview, onDayHover }}
-    >
-    <DayPicker
-      showOutsideDays={showOutsideDays}
-      className={cn(
-        "group/calendar bg-[var(--dtp-surface,var(--background))] p-3 [--cell-size:var(--dtp-cell-size,2rem)]",
-        className
-      )}
-      captionLayout={captionLayout}
-      formatters={{
-        formatMonthDropdown: date =>
-          date.toLocaleString(
-            buildCalendarLocaleTag(localeCode ?? "ko-KR", "gregory"),
-            { month: "short" }
-          ),
-        ...weekdayFormatters,
-        ...createCalendarFormatters(calendar, localeCode, numerals),
-        ...formatters
-      }}
-      classNames={{
-        root: cn("w-fit", defaultClassNames.root),
-        months: cn(
-          "relative flex flex-col gap-4 md:flex-row",
-          defaultClassNames.months
-        ),
-        month: cn("flex w-full flex-col gap-3", defaultClassNames.month),
-        nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
-          defaultClassNames.nav
-        ),
-        button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_previous,
-          "dtp-nav-prev"
-        ),
-        button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_next,
-          "dtp-nav-next"
-        ),
-        month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
-          defaultClassNames.month_caption
-        ),
-        dropdowns: cn(
-          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
-          defaultClassNames.dropdowns
-        ),
-        dropdown_root: cn(
-          "relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "absolute inset-0 cursor-pointer bg-popover opacity-0",
-          defaultClassNames.dropdown
-        ),
-        caption_label: cn(
-          "select-none font-medium",
-          captionLayout === "label"
-            ? "text-sm"
-            : "flex h-8 items-center gap-1 rounded-md pe-1 ps-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
-          defaultClassNames.caption_label
-        ),
-        month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
-        weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn(
-          "w-(--cell-size) flex-1 rounded-md text-[0.8rem] font-normal text-muted-foreground select-none",
-          defaultClassNames.weekday
-        ),
-        week: cn("mt-1.5 flex w-full", defaultClassNames.week),
-        week_number_header: cn(
-          "w-(--cell-size) select-none",
-          defaultClassNames.week_number_header
-        ),
-        week_number: cn(
-          "flex size-(--cell-size) items-center justify-center text-[0.8rem] text-muted-foreground tabular-nums select-none",
-          defaultClassNames.week_number
-        ),
-        day: cn(
-          "group/day relative aspect-square size-(--cell-size) p-0 text-center select-none",
-          defaultClassNames.day
-        ),
-        day_button: cn(
-          "size-full",
-          defaultClassNames.day_button
-        ),
-        today: cn(
-          "rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none",
-          defaultClassNames.today
-        ),
-        outside: cn(
-          "text-muted-foreground opacity-50 aria-selected:text-muted-foreground",
-          defaultClassNames.outside
-        ),
-        disabled: cn(
-          "text-muted-foreground opacity-40",
-          defaultClassNames.disabled
-        ),
-        hidden: cn("invisible", defaultClassNames.hidden),
-        selected: cn("bg-transparent", defaultClassNames.selected),
-        ...classNames
-      }}
-      components={{
-        Chevron: ({ className: iconClassName, orientation, ...iconProps }) => {
-          // DayPicker already swaps left/right for `dir="rtl"`; undo that so
-          // the CSS `rtl:rotate-180` mirrors the icon exactly once.
-          const side =
-            dir === "rtl" && orientation === "left"
-              ? "right"
-              : dir === "rtl" && orientation === "right"
-                ? "left"
-                : orientation;
-          const mirror = dir === "ltr" ? undefined : "rtl:rotate-180";
-          if (side === "left") {
-            return (
-              <ChevronLeftIcon
-                className={cn("size-4", mirror, iconClassName)}
-                {...iconProps}
-              />
-            );
-          }
-          if (side === "right") {
-            return (
-              <ChevronRightIcon
-                className={cn("size-4", mirror, iconClassName)}
-                {...iconProps}
-              />
-            );
-          }
-          return (
-            <ChevronDownIcon
-              className={cn("size-4", iconClassName)}
-              {...iconProps}
+    <WeekendDaysContext.Provider value={weekendDays ?? getLocaleWeekendDays(props.locale)}>
+      <MonthTransitionContext.Provider value={monthTransition}>
+        <RangePreviewContext.Provider value={{ preview: rangePreview, onDayHover }}>
+          <CalendarDirContext.Provider value={dir}>
+            <DayPicker
+              showOutsideDays={showOutsideDays}
+              className={cn(
+                "group/calendar bg-[var(--dtp-surface,var(--background))] p-3 [--cell-size:var(--dtp-cell-size,2rem)]",
+                className
+              )}
+              captionLayout={captionLayout}
+              formatters={{
+                formatMonthDropdown: (date) =>
+                  date.toLocaleString(buildCalendarLocaleTag(localeCode ?? "ko-KR", "gregory"), {
+                    month: "short"
+                  }),
+                ...weekdayFormatters,
+                ...createCalendarFormatters(calendar, localeCode, numerals),
+                ...formatters
+              }}
+              classNames={{
+                root: cn("w-fit", defaultClassNames.root),
+                months: cn("relative flex flex-col gap-4 md:flex-row", defaultClassNames.months),
+                month: cn("flex w-full flex-col gap-3", defaultClassNames.month),
+                nav: cn(
+                  "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
+                  defaultClassNames.nav
+                ),
+                button_previous: cn(
+                  buttonVariants({ variant: buttonVariant }),
+                  "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+                  defaultClassNames.button_previous,
+                  "dtp-nav-prev"
+                ),
+                button_next: cn(
+                  buttonVariants({ variant: buttonVariant }),
+                  "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+                  defaultClassNames.button_next,
+                  "dtp-nav-next"
+                ),
+                month_caption: cn(
+                  "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
+                  defaultClassNames.month_caption
+                ),
+                dropdowns: cn(
+                  "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
+                  defaultClassNames.dropdowns
+                ),
+                dropdown_root: cn(
+                  "relative rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-[3px] has-focus:ring-ring/50",
+                  defaultClassNames.dropdown_root
+                ),
+                dropdown: cn(
+                  "absolute inset-0 cursor-pointer bg-popover opacity-0",
+                  defaultClassNames.dropdown
+                ),
+                caption_label: cn(
+                  "select-none font-medium",
+                  captionLayout === "label"
+                    ? "text-sm"
+                    : "flex h-8 items-center gap-1 rounded-md pe-1 ps-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+                  defaultClassNames.caption_label
+                ),
+                month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
+                weekdays: cn("flex", defaultClassNames.weekdays),
+                weekday: cn(
+                  "w-(--cell-size) flex-1 rounded-md text-[0.8rem] font-normal text-muted-foreground select-none",
+                  defaultClassNames.weekday
+                ),
+                week: cn("mt-1.5 flex w-full", defaultClassNames.week),
+                week_number_header: cn(
+                  "w-(--cell-size) select-none",
+                  defaultClassNames.week_number_header
+                ),
+                week_number: cn(
+                  "flex size-(--cell-size) items-center justify-center text-[0.8rem] text-muted-foreground tabular-nums select-none",
+                  defaultClassNames.week_number
+                ),
+                day: cn(
+                  "group/day relative aspect-square size-(--cell-size) p-0 text-center select-none",
+                  defaultClassNames.day
+                ),
+                day_button: cn("size-full", defaultClassNames.day_button),
+                today: cn(
+                  "rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none",
+                  defaultClassNames.today
+                ),
+                outside: cn(
+                  "text-muted-foreground opacity-50 aria-selected:text-muted-foreground",
+                  defaultClassNames.outside
+                ),
+                disabled: cn("text-muted-foreground opacity-40", defaultClassNames.disabled),
+                hidden: cn("invisible", defaultClassNames.hidden),
+                selected: cn("bg-transparent", defaultClassNames.selected),
+                ...classNames
+              }}
+              components={{
+                Chevron: CalendarChevron,
+                DayButton: CalendarDayButton,
+                MonthGrid: CalendarMonthGrid,
+                ...components
+              }}
+              {...props}
+              dir={dir}
+              // `hanidec` is not a DayPicker numeral system; `Intl` formatters handle it.
+              numerals={numerals === "hanidec" ? undefined : numerals}
+              dateLib={mergedDateLib}
+              labels={{ ...calendarLabels, ...labels }}
+              onMonthChange={handleMonthChange}
             />
-          );
-        },
-        DayButton: CalendarDayButton,
-        MonthGrid: CalendarMonthGrid,
-        ...components
-      }}
-      {...props}
-      dir={dir}
-      // `hanidec` is not a DayPicker numeral system; `Intl` formatters handle it.
-      numerals={numerals === "hanidec" ? undefined : numerals}
-      dateLib={mergedDateLib}
-      labels={{ ...calendarLabels, ...labels }}
-      onMonthChange={handleMonthChange}
-    />
-    </RangePreviewContext.Provider>
-    </MonthTransitionContext.Provider>
+          </CalendarDirContext.Provider>
+        </RangePreviewContext.Provider>
+      </MonthTransitionContext.Provider>
     </WeekendDaysContext.Provider>
   );
+}
+
+const CalendarDirContext = React.createContext<"ltr" | "rtl" | undefined>(undefined);
+
+function CalendarChevron({
+  className: iconClassName,
+  orientation,
+  ...iconProps
+}: React.ComponentProps<"svg"> & {
+  orientation?: "left" | "right" | "up" | "down";
+}) {
+  const dir = React.useContext(CalendarDirContext);
+  // DayPicker already swaps left/right for `dir="rtl"`; undo that so
+  // the CSS `rtl:rotate-180` mirrors the icon exactly once.
+  const side =
+    dir === "rtl" && orientation === "left"
+      ? "right"
+      : dir === "rtl" && orientation === "right"
+        ? "left"
+        : orientation;
+  const mirror = dir === "ltr" ? undefined : "rtl:rotate-180";
+  if (side === "left") {
+    return <ChevronLeftIcon className={cn("size-4", mirror, iconClassName)} {...iconProps} />;
+  }
+  if (side === "right") {
+    return <ChevronRightIcon className={cn("size-4", mirror, iconClassName)} {...iconProps} />;
+  }
+  return <ChevronDownIcon className={cn("size-4", iconClassName)} {...iconProps} />;
 }
 
 function CalendarDayButton({
@@ -394,9 +360,7 @@ function CalendarDayButton({
     const dayTime = toDayTime(day.date);
     const fromTime = toDayTime(preview.from);
     const toTime = toDayTime(preview.to);
-    isPreviewMiddle =
-      dayTime > Math.min(fromTime, toTime) &&
-      dayTime < Math.max(fromTime, toTime);
+    isPreviewMiddle = dayTime > Math.min(fromTime, toTime) && dayTime < Math.max(fromTime, toTime);
     if (dayTime === toTime && toTime !== fromTime) {
       previewEndDir = toTime < fromTime ? "backward" : "forward";
     }
@@ -425,11 +389,11 @@ function CalendarDayButton({
         className
       )}
       {...props}
-      onMouseEnter={event => {
+      onMouseEnter={(event) => {
         onMouseEnter?.(event);
         onDayHover?.(day.date);
       }}
-      onFocus={event => {
+      onFocus={(event) => {
         onFocus?.(event);
         onDayHover?.(day.date);
       }}

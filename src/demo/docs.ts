@@ -40,45 +40,230 @@ const enDocs: Record<DocSlug, DocContent> = {
             kind: "table",
             headers: ["Prop", "Type", "Default", "Description"],
             rows: [
-              ["value / defaultValue", "Date | null", "null", "Controlled or uncontrolled selected timestamp."],
-              ["onChange", "(date: Date | null) => void", "-", "Called on Confirm or when the clear button resets to `null`."],
-              ["mode", '"popover" | "dialog" | "auto"', '"popover"', "Overlay surface; `auto` switches between Popover (desktop) and Dialog (mobile/touch) via `desktopModeMediaQuery`."],
-              ["open / defaultOpen", "boolean", "false", "Controlled or uncontrolled overlay open state."],
-              ["onOpenChange / onClose", "callbacks", "-", "Invoked when open state changes or the overlay closes."],
+              [
+                "value / defaultValue",
+                "Date | null",
+                "null",
+                "Controlled or uncontrolled selected timestamp."
+              ],
+              [
+                "onChange",
+                "(date: Date | null) => void",
+                "-",
+                "Called on Confirm or when the clear button resets to `null`."
+              ],
+              [
+                "mode",
+                '"popover" | "dialog" | "auto"',
+                '"popover"',
+                "Overlay surface; `auto` switches between Popover (desktop) and Dialog (mobile/touch) via `desktopModeMediaQuery`."
+              ],
+              [
+                "open / defaultOpen",
+                "boolean",
+                "false",
+                "Controlled or uncontrolled overlay open state."
+              ],
+              [
+                "onOpenChange / onClose",
+                "callbacks",
+                "-",
+                "Invoked when open state changes or the overlay closes."
+              ],
               ["hourCycle", "12 | 24", "12", "12-hour cycle with AM/PM toggle or 24-hour cycle."],
-              ["minuteStep / secondStep", "number", "1", "Minute/second interval (clamped integer between 1 and 30)."],
-              ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "Smallest selectable unit; `showSeconds` enables 3-column HH:mm:ss selection."],
-              ["locale", "Locale", "ko", "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."],
-              ["dir", '"ltr" | "rtl"', "from locale", "Text direction; forwarded to the trigger, Radix portals, and `DirectionProvider`."],
-              ["calendar", "CalendarSystem", '"gregory"', "One of 15 calendar systems for the calendar panel and the date segments of `editableTrigger`."],
-              ["numerals", "CalendarNumerals", "-", "Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) for calendar and formatted date text."],
-              ["showWeekNumber / ISOWeek", "boolean", "false", "Week number column; `ISOWeek` switches to ISO 8601 weeks starting on Monday."],
-              ["weekendDays", "readonly number[]", "from locale", "Days (`0` = Sunday) marked with `data-weekend`."],
-              ["dateOrder", '"ymd" | "mdy" | "dmy" | "auto"', '"ymd"', "Segment order of the `editableTrigger` / `DateTimeField` input; `auto` follows the locale."],
-              ["displayFormat", "string", "auto", "Custom `date-fns` format string for trigger and panel summary."],
-              ["timeZone / showTimeZone", "string / boolean", "- / false", "Zero-dependency IANA timezone conversion (`Intl.DateTimeFormat`) and badge display."],
-              ["placeholder", "string", "auto by locale", "Trigger text shown when value is `null`."],
-              ["clearable", "boolean", "false", "Displays a clear (`X`) button and enables `Backspace`/`Delete` clear."],
-              ["editableTrigger", "boolean", "false", "Renders an inline segmented `DateTimeField` with a calendar button and passes through `calendar`."],
-              ["needConfirm", "boolean", "true", "When `false`, emits `onChange` immediately and hides Cancel/Confirm buttons. Passing `true` explicitly makes the `editableTrigger` field read-only."],
-              ["presets", "DateTimePickerPreset[]", "-", "Quick selection buttons rendered above the footer."],
-              ["id / name / required / readOnly", "form props", "-", "`<label htmlFor>` association (first segment with `editableTrigger`), form value under `name`, native `required` / `disabled` validation, and read-only guard."],
-              ["aria-invalid / aria-describedby", "ARIA props", "-", "Validation state and description wiring on the trigger/field."],
+              [
+                "minuteStep / secondStep",
+                "number",
+                "1",
+                "Minute/second interval (clamped integer between 1 and 30)."
+              ],
+              [
+                "granularity / showSeconds",
+                '"day" | "hour" | "minute" | "second" / boolean',
+                '"minute" / false',
+                "Smallest selectable unit; `showSeconds` enables 3-column HH:mm:ss selection."
+              ],
+              [
+                "locale",
+                "Locale",
+                "ko",
+                "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."
+              ],
+              [
+                "dir",
+                '"ltr" | "rtl"',
+                "from locale",
+                "Text direction; forwarded to the trigger, Radix portals, and `DirectionProvider`."
+              ],
+              [
+                "calendar",
+                "CalendarSystem",
+                '"gregory"',
+                "One of 15 calendar systems for the calendar panel and the date segments of `editableTrigger`."
+              ],
+              [
+                "numerals",
+                "CalendarNumerals",
+                "-",
+                "Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) for calendar and formatted date text."
+              ],
+              [
+                "showWeekNumber / ISOWeek",
+                "boolean",
+                "false",
+                "Week number column; `ISOWeek` switches to ISO 8601 weeks starting on Monday."
+              ],
+              [
+                "weekendDays",
+                "readonly number[]",
+                "from locale",
+                "Days (`0` = Sunday) marked with `data-weekend`."
+              ],
+              [
+                "dateOrder",
+                '"ymd" | "mdy" | "dmy" | "auto"',
+                '"ymd"',
+                "Segment order of the `editableTrigger` / `DateTimeField` input; `auto` follows the locale."
+              ],
+              [
+                "displayFormat",
+                "string",
+                "auto",
+                "Custom `date-fns` format string for trigger and panel summary."
+              ],
+              [
+                "timeZone / showTimeZone",
+                "string / boolean",
+                "- / false",
+                "Zero-dependency IANA timezone conversion (`Intl.DateTimeFormat`) and badge display."
+              ],
+              [
+                "placeholder",
+                "string",
+                "auto by locale",
+                "Trigger text shown when value is `null`."
+              ],
+              [
+                "clearable",
+                "boolean",
+                "false",
+                "Displays a clear (`X`) button and enables `Backspace`/`Delete` clear."
+              ],
+              [
+                "editableTrigger",
+                "boolean",
+                "false",
+                "Renders an inline segmented `DateTimeField` with a calendar button and passes through `calendar`."
+              ],
+              [
+                "needConfirm",
+                "boolean",
+                "true",
+                "When `false`, emits `onChange` immediately and hides Cancel/Confirm buttons. Passing `true` explicitly makes the `editableTrigger` field read-only."
+              ],
+              [
+                "presets",
+                "DateTimePickerPreset[]",
+                "-",
+                "Quick selection buttons rendered above the footer."
+              ],
+              [
+                "id / name / required / readOnly",
+                "form props",
+                "-",
+                "`<label htmlFor>` association (first segment with `editableTrigger`), form value under `name`, native `required` / `disabled` validation, and read-only guard."
+              ],
+              [
+                "aria-invalid / aria-describedby",
+                "ARIA props",
+                "-",
+                "Validation state and description wiring on the trigger/field."
+              ],
               ["disabled", "boolean", "false", "Disables trigger and clear button interactions."],
-              ["hideTrigger", "boolean", "false", "Hides the built-in trigger button for external modal control."],
-              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "Inclusive date/time bounds, enforced for typed input, day clicks, Now, Confirm, and presets."],
-              ["weekStartsOn / numberOfMonths", "0..6 / number", "locale / 1", "Passed through to `react-day-picker` v10."],
-              ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "Custom predicates to disable calendar days or specific hours/minutes."],
-              ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "Custom slot components replacing day cells, header, footer, trigger icon, or clear icon."],
-              ["labels", "DateTimePickerLabels", "auto by locale", "Override button, field, `am`/`pm`, `second`, clear, and accessible dialog labels."],
-              ["nowProvider", "() => Date", "() => new Date()", "Injectable clock for deterministic Now behavior and tests."],
-              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"', '"neutral"', "10 built-in OKLCH presets forwarded to Radix portals."],
-              ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Appearance variant forwarded to Radix portals."],
-              ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "Controls header style (`solid | subtle | none`), cell shape (`rounded | circle | square`), and layout direction."],
-              ["size / radius / density", "design axes", "md / md / default", "Sizing scale (`sm | md | lg`), radius preset (`none..xl`), and compact density."],
-              ["motion", '"default" | "spring" | "subtle" | "none"', '"default"', "Motion preset for overlays, month transitions, and micro-interactions, forwarded to Radix portals."],
-              ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
-              ["classNames", "DateTimePickerClassNames", "-", "Fine-grained slot class overrides (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
+              [
+                "hideTrigger",
+                "boolean",
+                "false",
+                "Hides the built-in trigger button for external modal control."
+              ],
+              [
+                "minDate / maxDate / disablePast / disableFuture",
+                "Date / boolean",
+                "-",
+                "Inclusive date/time bounds, enforced for typed input, day clicks, Now, Confirm, and presets."
+              ],
+              [
+                "weekStartsOn / numberOfMonths",
+                "0..6 / number",
+                "locale / 1",
+                "Passed through to `react-day-picker` v10."
+              ],
+              [
+                "disabledDate / disabledTime",
+                "(date: Date) => boolean",
+                "-",
+                "Custom predicates to disable calendar days or specific hours/minutes."
+              ],
+              [
+                "components",
+                "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }",
+                "-",
+                "Custom slot components replacing day cells, header, footer, trigger icon, or clear icon."
+              ],
+              [
+                "labels",
+                "DateTimePickerLabels",
+                "auto by locale",
+                "Override button, field, `am`/`pm`, `second`, clear, and accessible dialog labels."
+              ],
+              [
+                "nowProvider",
+                "() => Date",
+                "() => new Date()",
+                "Injectable clock for deterministic Now behavior and tests."
+              ],
+              [
+                "theme",
+                '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"',
+                '"neutral"',
+                "10 built-in OKLCH presets forwarded to Radix portals."
+              ],
+              [
+                "variant",
+                '"default" | "minimal" | "soft" | "outline" | "glass"',
+                '"default"',
+                "Appearance variant forwarded to Radix portals."
+              ],
+              [
+                "headerVariant / dayShape / orientation",
+                "design axes",
+                "solid / rounded / horizontal",
+                "Controls header style (`solid | subtle | none`), cell shape (`rounded | circle | square`), and layout direction."
+              ],
+              [
+                "size / radius / density",
+                "design axes",
+                "md / md / default",
+                "Sizing scale (`sm | md | lg`), radius preset (`none..xl`), and compact density."
+              ],
+              [
+                "motion",
+                '"default" | "spring" | "subtle" | "none"',
+                '"default"',
+                "Motion preset for overlays, month transitions, and micro-interactions, forwarded to Radix portals."
+              ],
+              [
+                "style",
+                "CSSProperties",
+                "-",
+                "Inline styles including `--dtp-*` variables, forwarded to portals."
+              ],
+              [
+                "classNames",
+                "DateTimePickerClassNames",
+                "-",
+                "Fine-grained slot class overrides (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."
+              ]
             ]
           }
         ]
@@ -191,13 +376,18 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "`DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `\"gregory\"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Typed digits stay a draft until the segment is full or you press `Enter`, move with `ArrowLeft`/`ArrowRight`, or blur; `Escape` cancels. Chinese and Dangi leap months get a badge, and pre-1912 ROC years show B.R.O.C. Values are native `Date` objects."
+            text: '`DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `"gregory"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Typed digits stay a draft until the segment is full or you press `Enter`, move with `ArrowLeft`/`ArrowRight`, or blur; `Escape` cancels. Chinese and Dangi leap months get a badge, and pre-1912 ROC years show B.R.O.C. Values are native `Date` objects.'
           },
           {
             kind: "table",
-            headers: ["Prop","Type","Default","Description"],
+            headers: ["Prop", "Type", "Default", "Description"],
             rows: [
-              ["calendar", "CalendarSystem", '"gregory"', "Calendar used to display and edit the year, month, and day segments."]
+              [
+                "calendar",
+                "CalendarSystem",
+                '"gregory"',
+                "Calendar used to display and edit the year, month, and day segments."
+              ]
             ]
           },
           {
@@ -245,7 +435,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "ul",
             items: [
-              "`dir` is detected from the locale (Arabic, Hebrew, Persian, Urdu and other RTL languages) and can be forced with `dir=\"ltr\"` or `dir=\"rtl\"`.",
+              '`dir` is detected from the locale (Arabic, Hebrew, Persian, Urdu and other RTL languages) and can be forced with `dir="ltr"` or `dir="rtl"`.',
               "The direction reaches the trigger wrapper, `PopoverContent` / `DialogContent`, and Radix `DirectionProvider`; spacing uses logical CSS properties and calendar chevrons are mirrored.",
               "Numeric time inputs, time columns, and `DateTimeField` segments remain left-to-right so digits are never reordered.",
               "`weekendDays` defaults to the CLDR weekend from `Intl.Locale` (for example Friday for Iran, Friday and Saturday for Saudi Arabia and Algeria, Saturday and Sunday for the UAE), with a static fallback.",
@@ -253,7 +443,7 @@ export function JapaneseCalendarFields() {
               "Time inputs and `DateTimeField` accept Arabic-Indic, Persian, Thai, fullwidth and other localized digits; `normalizeLocalizedDigits` converts them to ASCII.",
               "Long Gregorian weekday names, such as Arabic, are shown in their narrow form.",
               "The `close` label is localized for dialog close buttons; the built-in pickers hide that button.",
-              "Use `dateOrder=\"auto\"` to order `DateTimeField` segments the way the locale writes dates."
+              'Use `dateOrder="auto"` to order `DateTimeField` segments the way the locale writes dates.'
             ]
           }
         ]
@@ -271,8 +461,16 @@ export function JapaneseCalendarFields() {
             headers: ["motion", "Duration", "Behavior"],
             rows: [
               ["default", "180ms", "Fade, scale, and slide with a smooth ease-out curve."],
-              ["spring", "260ms", "Physics-based `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback."],
-              ["subtle", "130ms", "Shorter `ease-out` motion with less scale and no overlay slide."],
+              [
+                "spring",
+                "260ms",
+                "Physics-based `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback."
+              ],
+              [
+                "subtle",
+                "130ms",
+                "Shorter `ease-out` motion with less scale and no overlay slide."
+              ],
               ["none", "0ms", "No animations or transitions inside the picker."]
             ]
           },
@@ -319,7 +517,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "ul",
             items: [
-              "Type directly into the `HH` and `mm` numeric inputs (`inputMode=\"numeric\"`). Out-of-range drafts restore cleanly on `blur`.",
+              'Type directly into the `HH` and `mm` numeric inputs (`inputMode="numeric"`). Out-of-range drafts restore cleanly on `blur`.',
               "Press `ArrowUp` or `ArrowDown` inside hour or minute inputs to wrap-around step values respecting `minuteStep`.",
               "In `DateTimeField`, the first `Escape` cancels an unfinished segment draft.",
               "With `timeZone`, a time skipped by daylight saving moves forward, and a repeated time keeps the value's original offset.",
@@ -373,12 +571,30 @@ export function JapaneseCalendarFields() {
             kind: "table",
             headers: ["Preset / Class", "Description"],
             rows: [
-              ["neutral / .dtp-theme-neutral", "Default monochrome palette based on the `--primary` and `--border` tokens."],
-              ["ocean / .dtp-theme-ocean", "Crisp blue/cyan accent palette with calibrated dark-mode contrast."],
-              ["emerald / .dtp-theme-emerald", "Green botanical accent palette with slightly softer `0.75rem` corners."],
-              ["amber / .dtp-theme-amber", "Warm gold/amber accent palette for scheduling or booking flows."],
-              ["rose / .dtp-theme-rose", "Coral/rose accent palette with `0.875rem` rounded surfaces."],
-              ["compact / .dtp-density-compact", "Tighter sizing (`1.75rem` cells, `2rem` trigger height, `11.5rem` scroll lists)."]
+              [
+                "neutral / .dtp-theme-neutral",
+                "Default monochrome palette based on the `--primary` and `--border` tokens."
+              ],
+              [
+                "ocean / .dtp-theme-ocean",
+                "Crisp blue/cyan accent palette with calibrated dark-mode contrast."
+              ],
+              [
+                "emerald / .dtp-theme-emerald",
+                "Green botanical accent palette with slightly softer `0.75rem` corners."
+              ],
+              [
+                "amber / .dtp-theme-amber",
+                "Warm gold/amber accent palette for scheduling or booking flows."
+              ],
+              [
+                "rose / .dtp-theme-rose",
+                "Coral/rose accent palette with `0.875rem` rounded surfaces."
+              ],
+              [
+                "compact / .dtp-density-compact",
+                "Tighter sizing (`1.75rem` cells, `2rem` trigger height, `11.5rem` scroll lists)."
+              ]
             ]
           }
         ]
@@ -395,21 +611,49 @@ export function JapaneseCalendarFields() {
               ["--dtp-fg", "var(--foreground)", "Primary text color."],
               ["--dtp-surface", "var(--popover)", "Overlay and calendar surface color."],
               ["--dtp-muted", "var(--muted)", "Footer tint, meridiem rail, and subtle surfaces."],
-              ["--dtp-muted-fg", "var(--muted-foreground)", "Placeholder, weekdays, and field labels."],
+              [
+                "--dtp-muted-fg",
+                "var(--muted-foreground)",
+                "Placeholder, weekdays, and field labels."
+              ],
               ["--dtp-border", "var(--border)", "Input borders, dividers, and overlay outline."],
-              ["--dtp-accent", "var(--primary)", "Header bar, selected day, active slot, and Confirm button."],
-              ["--dtp-accent-fg", "var(--primary-foreground)", "Text/icon color on `--dtp-accent`."],
-              ["--dtp-hover-bg", "var(--accent)", "Hover background for days, trigger, and clear button."],
+              [
+                "--dtp-accent",
+                "var(--primary)",
+                "Header bar, selected day, active slot, and Confirm button."
+              ],
+              [
+                "--dtp-accent-fg",
+                "var(--primary-foreground)",
+                "Text/icon color on `--dtp-accent`."
+              ],
+              [
+                "--dtp-hover-bg",
+                "var(--accent)",
+                "Hover background for days, trigger, and clear button."
+              ],
               ["--dtp-hover-fg", "var(--accent-foreground)", "Hover text color."],
               ["--dtp-ring", "var(--ring)", "Keyboard focus ring color."],
-              ["--dtp-radius", "var(--radius)", "Shared corner radius across trigger, panel, and overlays."],
+              [
+                "--dtp-radius",
+                "var(--radius)",
+                "Shared corner radius across trigger, panel, and overlays."
+              ],
               ["--dtp-trigger-width", "280px", "Maximum trigger width."],
               ["--dtp-trigger-height", "2.25rem", "Trigger button height."],
               ["--dtp-cell-size", "2rem", "Calendar day button width and height."],
               ["--dtp-time-height", "13.5rem", "Scrollable height of hour and minute columns."],
               ["--dtp-shadow", "Elevation shadow", "Shadow on Popover and Dialog overlays."],
-              ["--dtp-motion-duration", "180ms", "Base animation and transition duration (`spring` 260ms, `subtle` 130ms)."],
-              ["--dtp-motion-ease", "cubic-bezier(0.22, 1, 0.36, 1)", "Easing for overlay entry, month transitions, and selection (`subtle` uses `ease-out`)."],
+              [
+                "--dtp-motion-duration",
+                "180ms",
+                "Base animation and transition duration (`spring` 260ms, `subtle` 130ms)."
+              ],
+              [
+                "--dtp-motion-ease",
+                "cubic-bezier(0.22, 1, 0.36, 1)",
+                "Easing for overlay entry, month transitions, and selection (`subtle` uses `ease-out`)."
+              ],
               ["--dtp-font-family", "inherit", "Font family override scoped to picker slots."]
             ]
           }
@@ -447,9 +691,21 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
             kind: "table",
             headers: ["Level", "Best for", "Mechanism"],
             rows: [
-              ["1. Presets & density", "Fast brand alignment or compact sidebars", '`theme="ocean"`, `density="compact"`'],
-              ["2. CSS variables", "Exact colors, radii, cell size, scroll height", "`--dtp-*` on `:root`, wrapper, or `style` prop"],
-              ["3. Slots & selectors", "Gradients, shadows, badges, prices in cells", "`classNames`, `[data-slot=\"...\"]`, `components={{ DayButton }}`"]
+              [
+                "1. Presets & density",
+                "Fast brand alignment or compact sidebars",
+                '`theme="ocean"`, `density="compact"`'
+              ],
+              [
+                "2. CSS variables",
+                "Exact colors, radii, cell size, scroll height",
+                "`--dtp-*` on `:root`, wrapper, or `style` prop"
+              ],
+              [
+                "3. Slots & selectors",
+                "Gradients, shadows, badges, prices in cells",
+                '`classNames`, `[data-slot="..."]`, `components={{ DayButton }}`'
+              ]
             ]
           }
         ]
@@ -465,11 +721,20 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
               ['[data-slot="date-time-picker"]', "Trigger wrapper root element."],
               ['[data-slot="date-time-picker-trigger"]', "Trigger button."],
               ['[data-slot="date-time-picker-clear"]', "Clear (`X`) button."],
-              ['[data-slot="date-time-picker-content"]', "Inner wrapper inside Popover/Dialog portal."],
-              ['[data-slot="date-time-picker-panel"]', "Panel root (header + calendar + time + footer)."],
+              [
+                '[data-slot="date-time-picker-content"]',
+                "Inner wrapper inside Popover/Dialog portal."
+              ],
+              [
+                '[data-slot="date-time-picker-panel"]',
+                "Panel root (header + calendar + time + footer)."
+              ],
               ['[data-slot="date-time-picker-header"]', "Top summary bar."],
               ['[data-slot="date-time-picker-calendar"]', "Calendar wrapper."],
-              ['[data-slot="calendar-day-button"]', "Each day button (`[data-selected=\"true\"]`, `[data-today=\"true\"]`)."],
+              [
+                '[data-slot="calendar-day-button"]',
+                'Each day button (`[data-selected="true"]`, `[data-today="true"]`).'
+              ],
               ['[data-slot="time-picker-panel"]', "Time selector panel root."],
               ['[data-slot="time-picker-inputs"]', "Numeric `HH` / `mm` inputs and meridiem area."],
               ['[data-slot="time-picker-meridiem"]', "AM/PM toggle group."],
@@ -550,7 +815,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
             items: [
               "`date-time-domain.feature`: runs in Node covering hour cycles, noon/midnight boundaries, leap years, clamping, time constraints, granularity, IANA DST timezone conversion, and KO/EN `formatDateTimeDisplay`.",
               "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: cover preview-before-confirm, cancel rollback, `Dialog`, `hideTrigger`, keyboard stepping, blur restore, custom `DayButton`, and portal forwarding.",
-              "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: cover presets, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, seconds/granularity, `mode=\"auto\"`, 10 themes, and 5 variants.",
+              '`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: cover presets, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, seconds/granularity, `mode="auto"`, 10 themes, and 5 variants.',
               "`date-time-picker-i18n-rtl.feature` · `calendar-systems.spec.ts`: cover locale labels, calendar systems, numerals, and RTL behavior.",
               "`date-time-picker-a11y.spec.tsx` & `registry.spec.ts`: verify 0 `axe-core` ARIA violations across all components and keep `public/r/*.json` synchronized with `registry.json`."
             ]
@@ -614,44 +879,194 @@ const koDocs: Record<DocSlug, DocContent> = {
             headers: ["Prop", "타입", "기본값", "설명"],
             rows: [
               ["value / defaultValue", "Date | null", "null", "제어 / 비제어 선택 일시 값."],
-              ["onChange", "(date: Date | null) => void", "-", "`확인` 클릭 또는 초기화(`X`) 시 호출."],
-              ["mode", '"popover" | "dialog" | "auto"', '"popover"', "오버레이 방식. `auto`는 `desktopModeMediaQuery` 기준으로 데스크톱(Popover)/모바일(Dialog) 자동 전환."],
+              [
+                "onChange",
+                "(date: Date | null) => void",
+                "-",
+                "`확인` 클릭 또는 초기화(`X`) 시 호출."
+              ],
+              [
+                "mode",
+                '"popover" | "dialog" | "auto"',
+                '"popover"',
+                "오버레이 방식. `auto`는 `desktopModeMediaQuery` 기준으로 데스크톱(Popover)/모바일(Dialog) 자동 전환."
+              ],
               ["open / defaultOpen", "boolean", "false", "제어 / 비제어 열림 상태."],
               ["onOpenChange / onClose", "callbacks", "-", "열림 상태 변경 및 닫힘 이벤트 콜백."],
               ["hourCycle", "12 | 24", "12", "12시간제(AM/PM 토글) 또는 24시간제."],
               ["minuteStep / secondStep", "number", "1", "분/초 선택 간격(1~30 정수 범위로 보정)."],
-              ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "최소 선택 단위 제어. `showSeconds`로 HH:mm:ss 3컬럼 선택 활성화."],
-              ["locale", "Locale", "ko", "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."],
-              ["dir", '"ltr" | "rtl"', "로케일 자동", "글자 방향. 트리거, Radix 포털, `DirectionProvider`까지 전달됩니다."],
-              ["calendar", "CalendarSystem", '"gregory"', "달력 패널과 `editableTrigger`의 날짜 입력 칸에 적용하는 15종 달력 체계."],
-              ["numerals", "CalendarNumerals", "-", "달력과 날짜 문자열의 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등)."],
-              ["showWeekNumber / ISOWeek", "boolean", "false", "주차 열 표시. `ISOWeek`는 월요일 시작 ISO 8601 주차를 사용합니다."],
-              ["weekendDays", "readonly number[]", "로케일 자동", "`data-weekend`를 붙일 요일(`0` = 일요일)."],
-              ["dateOrder", '"ymd" | "mdy" | "dmy" | "auto"', '"ymd"', "`editableTrigger` / `DateTimeField`의 연·월·일 순서. `auto`는 로케일을 따릅니다."],
+              [
+                "granularity / showSeconds",
+                '"day" | "hour" | "minute" | "second" / boolean',
+                '"minute" / false',
+                "최소 선택 단위 제어. `showSeconds`로 HH:mm:ss 3컬럼 선택 활성화."
+              ],
+              [
+                "locale",
+                "Locale",
+                "ko",
+                "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."
+              ],
+              [
+                "dir",
+                '"ltr" | "rtl"',
+                "로케일 자동",
+                "글자 방향. 트리거, Radix 포털, `DirectionProvider`까지 전달됩니다."
+              ],
+              [
+                "calendar",
+                "CalendarSystem",
+                '"gregory"',
+                "달력 패널과 `editableTrigger`의 날짜 입력 칸에 적용하는 15종 달력 체계."
+              ],
+              [
+                "numerals",
+                "CalendarNumerals",
+                "-",
+                "달력과 날짜 문자열의 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등)."
+              ],
+              [
+                "showWeekNumber / ISOWeek",
+                "boolean",
+                "false",
+                "주차 열 표시. `ISOWeek`는 월요일 시작 ISO 8601 주차를 사용합니다."
+              ],
+              [
+                "weekendDays",
+                "readonly number[]",
+                "로케일 자동",
+                "`data-weekend`를 붙일 요일(`0` = 일요일)."
+              ],
+              [
+                "dateOrder",
+                '"ymd" | "mdy" | "dmy" | "auto"',
+                '"ymd"',
+                "`editableTrigger` / `DateTimeField`의 연·월·일 순서. `auto`는 로케일을 따릅니다."
+              ],
               ["displayFormat", "string", "자동", "트리거 및 패널 요약 영역의 커스텀 포맷 문자열."],
-              ["timeZone / showTimeZone", "string / boolean", "- / false", "외부 패키지 없는 IANA 타임존 변환(`Intl.DateTimeFormat`) 및 배지 표시."],
-              ["placeholder", "string", "로케일 자동", "값이 `null`일 때 트리거 버튼에 표시할 문구."],
-              ["clearable", "boolean", "false", "초기화(`X`) 버튼 표시 및 `Backspace`/`Delete` 키 초기화 지원."],
-              ["editableTrigger", "boolean", "false", "인라인 세그먼트 `DateTimeField`와 달력 버튼을 표시하고 필드에 `calendar`를 전달합니다."],
-              ["needConfirm", "boolean", "true", "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange` 호출. `true`를 명시하면 `editableTrigger` 필드는 읽기 전용."],
-              ["presets", "DateTimePickerPreset[]", "-", "푸터 상단에 표시되는 빠른 선택 프리셋 버튼 목록."],
-              ["id / name / required / readOnly", "form props", "-", "`<label htmlFor>` 연결(`editableTrigger`는 첫 입력 칸), `name` 제출값, `required` / `disabled` 기본 폼 검증, 읽기 전용 제어."],
-              ["aria-invalid / aria-describedby", "ARIA props", "-", "유효성 오류 상태 및 설명 요소 연결."],
+              [
+                "timeZone / showTimeZone",
+                "string / boolean",
+                "- / false",
+                "외부 패키지 없는 IANA 타임존 변환(`Intl.DateTimeFormat`) 및 배지 표시."
+              ],
+              [
+                "placeholder",
+                "string",
+                "로케일 자동",
+                "값이 `null`일 때 트리거 버튼에 표시할 문구."
+              ],
+              [
+                "clearable",
+                "boolean",
+                "false",
+                "초기화(`X`) 버튼 표시 및 `Backspace`/`Delete` 키 초기화 지원."
+              ],
+              [
+                "editableTrigger",
+                "boolean",
+                "false",
+                "인라인 세그먼트 `DateTimeField`와 달력 버튼을 표시하고 필드에 `calendar`를 전달합니다."
+              ],
+              [
+                "needConfirm",
+                "boolean",
+                "true",
+                "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange` 호출. `true`를 명시하면 `editableTrigger` 필드는 읽기 전용."
+              ],
+              [
+                "presets",
+                "DateTimePickerPreset[]",
+                "-",
+                "푸터 상단에 표시되는 빠른 선택 프리셋 버튼 목록."
+              ],
+              [
+                "id / name / required / readOnly",
+                "form props",
+                "-",
+                "`<label htmlFor>` 연결(`editableTrigger`는 첫 입력 칸), `name` 제출값, `required` / `disabled` 기본 폼 검증, 읽기 전용 제어."
+              ],
+              [
+                "aria-invalid / aria-describedby",
+                "ARIA props",
+                "-",
+                "유효성 오류 상태 및 설명 요소 연결."
+              ],
               ["disabled", "boolean", "false", "트리거 및 초기화 버튼 상호작용 비활성화."],
               ["hideTrigger", "boolean", "false", "외부 제어 모달용 내장 트리거 버튼 숨김."],
-              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "최소/최대 일시 제한. 직접 입력, 날짜 클릭, 현재, 확인, 프리셋에 모두 적용."],
-              ["weekStartsOn / numberOfMonths", "0..6 / number", "로케일 / 1", "`react-day-picker` v10으로 그대로 전달."],
-              ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "특정 날짜 또는 시간대를 비활성화하는 커스텀 판별 함수."],
-              ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "달력 날짜 셀, 헤더, 푸터, 트리거 아이콘, 초기화 아이콘 교체용 커스텀 슬롯."],
-              ["labels", "DateTimePickerLabels", "로케일 자동", "버튼, 입력 라벨, `am`/`pm`, `second`, 초기화 및 다이얼로그 접근성 문구 재정의."],
-              ["nowProvider", "() => Date", "() => new Date()", "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."],
-              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"', '"neutral"', "Radix 포털까지 전달되는 10종 내장 OKLCH 프리셋."],
-              ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Radix 포털까지 전달되는 5종 외형 variant."],
-              ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "헤더 스타일(`solid | subtle | none`), 날짜 셀 모양(`rounded | circle | square`), 배치 방향."],
-              ["size / radius / density", "design axes", "md / md / default", "크기(`sm | md | lg`), 모서리 반경(`none..xl`), 컴팩트 밀도."],
-              ["motion", '"default" | "spring" | "subtle" | "none"', '"default"', "오버레이, 월 전환, 마이크로 인터랙션의 모션 프리셋. Radix 포털까지 전달됩니다."],
+              [
+                "minDate / maxDate / disablePast / disableFuture",
+                "Date / boolean",
+                "-",
+                "최소/최대 일시 제한. 직접 입력, 날짜 클릭, 현재, 확인, 프리셋에 모두 적용."
+              ],
+              [
+                "weekStartsOn / numberOfMonths",
+                "0..6 / number",
+                "로케일 / 1",
+                "`react-day-picker` v10으로 그대로 전달."
+              ],
+              [
+                "disabledDate / disabledTime",
+                "(date: Date) => boolean",
+                "-",
+                "특정 날짜 또는 시간대를 비활성화하는 커스텀 판별 함수."
+              ],
+              [
+                "components",
+                "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }",
+                "-",
+                "달력 날짜 셀, 헤더, 푸터, 트리거 아이콘, 초기화 아이콘 교체용 커스텀 슬롯."
+              ],
+              [
+                "labels",
+                "DateTimePickerLabels",
+                "로케일 자동",
+                "버튼, 입력 라벨, `am`/`pm`, `second`, 초기화 및 다이얼로그 접근성 문구 재정의."
+              ],
+              [
+                "nowProvider",
+                "() => Date",
+                "() => new Date()",
+                "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."
+              ],
+              [
+                "theme",
+                '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"',
+                '"neutral"',
+                "Radix 포털까지 전달되는 10종 내장 OKLCH 프리셋."
+              ],
+              [
+                "variant",
+                '"default" | "minimal" | "soft" | "outline" | "glass"',
+                '"default"',
+                "Radix 포털까지 전달되는 5종 외형 variant."
+              ],
+              [
+                "headerVariant / dayShape / orientation",
+                "design axes",
+                "solid / rounded / horizontal",
+                "헤더 스타일(`solid | subtle | none`), 날짜 셀 모양(`rounded | circle | square`), 배치 방향."
+              ],
+              [
+                "size / radius / density",
+                "design axes",
+                "md / md / default",
+                "크기(`sm | md | lg`), 모서리 반경(`none..xl`), 컴팩트 밀도."
+              ],
+              [
+                "motion",
+                '"default" | "spring" | "subtle" | "none"',
+                '"default"',
+                "오버레이, 월 전환, 마이크로 인터랙션의 모션 프리셋. Radix 포털까지 전달됩니다."
+              ],
               ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
-              ["classNames", "DateTimePickerClassNames", "-", "세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
+              [
+                "classNames",
+                "DateTimePickerClassNames",
+                "-",
+                "세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."
+              ]
             ]
           }
         ]
@@ -764,13 +1179,18 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "`DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `\"gregory\"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시합니다. 입력한 숫자는 칸이 가득 차거나 `Enter`, `ArrowLeft`/`ArrowRight` 이동, 포커스 이탈 시 확정되며 `Escape`로 취소합니다. 중국·단기 음력 윤달은 배지로, 1912년 이전 민국력은 B.R.O.C.로 표시합니다. 값은 표준 `Date`입니다."
+            text: '`DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `"gregory"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시합니다. 입력한 숫자는 칸이 가득 차거나 `Enter`, `ArrowLeft`/`ArrowRight` 이동, 포커스 이탈 시 확정되며 `Escape`로 취소합니다. 중국·단기 음력 윤달은 배지로, 1912년 이전 민국력은 B.R.O.C.로 표시합니다. 값은 표준 `Date`입니다.'
           },
           {
             kind: "table",
-            headers: ["Prop","타입","기본값","설명"],
+            headers: ["Prop", "타입", "기본값", "설명"],
             rows: [
-              ["calendar", "CalendarSystem", '"gregory"', "연·월·일 입력 칸을 표시하고 편집할 때 적용하는 달력 체계."]
+              [
+                "calendar",
+                "CalendarSystem",
+                '"gregory"',
+                "연·월·일 입력 칸을 표시하고 편집할 때 적용하는 달력 체계."
+              ]
             ]
           },
           {
@@ -818,7 +1238,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "ul",
             items: [
-              "`dir`은 로케일(아랍어, 히브리어, 페르시아어, 우르두어 등)에서 자동 감지하며 `dir=\"ltr\"` / `dir=\"rtl\"`로 강제할 수 있습니다.",
+              '`dir`은 로케일(아랍어, 히브리어, 페르시아어, 우르두어 등)에서 자동 감지하며 `dir="ltr"` / `dir="rtl"`로 강제할 수 있습니다.',
               "방향은 트리거 래퍼, `PopoverContent` / `DialogContent`, Radix `DirectionProvider`까지 전달되며 간격은 CSS 논리 속성을 사용하고 달력 화살표는 좌우 반전됩니다.",
               "숫자 시간 입력란, 시간 컬럼, `DateTimeField` 세그먼트는 숫자 순서가 뒤바뀌지 않도록 LTR을 유지합니다.",
               "`weekendDays` 기본값은 `Intl.Locale`의 CLDR 주말을 따릅니다(예: 이란은 금요일, 사우디·알제리는 금·토, UAE는 토·일). 지원하지 않으면 정적 표를 사용합니다.",
@@ -826,7 +1246,7 @@ export function JapaneseCalendarFields() {
               "시간 입력란과 `DateTimeField`는 아랍-인도, 페르시아, 태국, 전각 등 현지 숫자를 받으며 `normalizeLocalizedDigits`로 ASCII 변환할 수 있습니다.",
               "아랍어처럼 긴 그레고리력 요일명은 좁은 표기로 보여 줍니다.",
               "`close` 라벨은 다이얼로그 닫기 버튼용으로 현지화됩니다. 내장 피커는 이 버튼을 숨깁니다.",
-              "`dateOrder=\"auto\"`를 사용하면 `DateTimeField`의 연·월·일 순서가 로케일 표기를 따릅니다."
+              '`dateOrder="auto"`를 사용하면 `DateTimeField`의 연·월·일 순서가 로케일 표기를 따릅니다.'
             ]
           }
         ]
@@ -844,7 +1264,11 @@ export function JapaneseCalendarFields() {
             headers: ["motion", "지속 시간", "동작"],
             rows: [
               ["default", "180ms", "부드러운 ease-out 곡선의 페이드·확대·슬라이드."],
-              ["spring", "260ms", "오버레이 등장과 날짜 선택에 물리 기반 `linear()` 스프링을 적용하며 `cubic-bezier`로 폴백합니다."],
+              [
+                "spring",
+                "260ms",
+                "오버레이 등장과 날짜 선택에 물리 기반 `linear()` 스프링을 적용하며 `cubic-bezier`로 폴백합니다."
+              ],
               ["subtle", "130ms", "확대를 줄이고 오버레이 슬라이드를 없앤 짧은 `ease-out` 모션."],
               ["none", "0ms", "피커 내부의 애니메이션과 전환을 모두 끕니다."]
             ]
@@ -892,7 +1316,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "ul",
             items: [
-              "`HH` / `mm` 숫자 입력란(`inputMode=\"numeric\"`)에 직접 입력할 수 있으며, 유효 범위를 벗어난 임시 입력은 `blur` 시 이전 유효값으로 복원됩니다.",
+              '`HH` / `mm` 숫자 입력란(`inputMode="numeric"`)에 직접 입력할 수 있으며, 유효 범위를 벗어난 임시 입력은 `blur` 시 이전 유효값으로 복원됩니다.',
               "`ArrowUp` / `ArrowDown` 키로 시·분을 `minuteStep` 단위로 순환 증감합니다.",
               "`DateTimeField`에서 첫 번째 `Escape`는 확정하지 않은 입력을 취소합니다.",
               "`timeZone` 사용 시 서머타임으로 건너뛴 시간은 앞으로 보정하고, 반복되는 시간은 값의 기존 오프셋을 유지합니다.",
@@ -946,12 +1370,21 @@ export function JapaneseCalendarFields() {
             kind: "table",
             headers: ["프리셋 / 클래스", "설명"],
             rows: [
-              ["neutral / .dtp-theme-neutral", "`--primary`·`--border` 토큰을 따르는 기본 뉴트럴 테마."],
+              [
+                "neutral / .dtp-theme-neutral",
+                "`--primary`·`--border` 토큰을 따르는 기본 뉴트럴 테마."
+              ],
               ["ocean / .dtp-theme-ocean", "선명한 블루/시안 강조 팔레트 및 다크 모드 대비 보정."],
-              ["emerald / .dtp-theme-emerald", "에메랄드 그린 강조 팔레트와 부드러운 `0.75rem` 모서리."],
+              [
+                "emerald / .dtp-theme-emerald",
+                "에메랄드 그린 강조 팔레트와 부드러운 `0.75rem` 모서리."
+              ],
               ["amber / .dtp-theme-amber", "예약·일정 화면에 어울리는 따뜻한 앰버/골드 팔레트."],
               ["rose / .dtp-theme-rose", "코랄/로즈 강조 팔레트와 `0.875rem` 둥근 표면."],
-              ["compact / .dtp-density-compact", "좁은 사이드바·백오피스용(`1.75rem` 셀, `2rem` 트리거, `11.5rem` 스크롤 높이)."]
+              [
+                "compact / .dtp-density-compact",
+                "좁은 사이드바·백오피스용(`1.75rem` 셀, `2rem` 트리거, `11.5rem` 스크롤 높이)."
+              ]
             ]
           }
         ]
@@ -971,7 +1404,11 @@ export function JapaneseCalendarFields() {
               ["--dtp-muted-fg", "var(--muted-foreground)", "placeholder, 요일 헤더, 입력 라벨."],
               ["--dtp-border", "var(--border)", "테두리, 구분선, 오버레이 외곽선."],
               ["--dtp-accent", "var(--primary)", "헤더 바, 선택 날짜, 활성 시간 버튼, 확인 버튼."],
-              ["--dtp-accent-fg", "var(--primary-foreground)", "`--dtp-accent` 위의 텍스트·아이콘."],
+              [
+                "--dtp-accent-fg",
+                "var(--primary-foreground)",
+                "`--dtp-accent` 위의 텍스트·아이콘."
+              ],
               ["--dtp-hover-bg", "var(--accent)", "날짜·트리거·초기화 버튼 호버 배경."],
               ["--dtp-hover-fg", "var(--accent-foreground)", "호버 텍스트 색상."],
               ["--dtp-ring", "var(--ring)", "키보드 포커스 링 색상."],
@@ -981,8 +1418,16 @@ export function JapaneseCalendarFields() {
               ["--dtp-cell-size", "2rem", "달력 날짜 버튼 가로·세로 크기."],
               ["--dtp-time-height", "13.5rem", "시·분 스크롤 목록 높이."],
               ["--dtp-shadow", "기본 그림자", "Popover·Dialog 오버레이 그림자."],
-              ["--dtp-motion-duration", "180ms", "애니메이션·전환 기본 지속 시간(`spring` 260ms, `subtle` 130ms)."],
-              ["--dtp-motion-ease", "cubic-bezier(0.22, 1, 0.36, 1)", "오버레이 등장, 월 전환, 선택 효과의 이징(`subtle`은 `ease-out`)."],
+              [
+                "--dtp-motion-duration",
+                "180ms",
+                "애니메이션·전환 기본 지속 시간(`spring` 260ms, `subtle` 130ms)."
+              ],
+              [
+                "--dtp-motion-ease",
+                "cubic-bezier(0.22, 1, 0.36, 1)",
+                "오버레이 등장, 월 전환, 선택 효과의 이징(`subtle`은 `ease-out`)."
+              ],
               ["--dtp-font-family", "inherit", "피커 슬롯 전용 글꼴 재정의."]
             ]
           }
@@ -1020,9 +1465,21 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
             kind: "table",
             headers: ["단계", "적합한 경우", "사용 방법"],
             rows: [
-              ["1. 프리셋 · 밀도", "빠른 브랜드 색상 적용, 컴팩트 사이드바", '`theme="ocean"`, `density="compact"`'],
-              ["2. CSS 변수", "정확한 색상·모서리·셀 크기·스크롤 높이", "`:root`, 래퍼, `style` prop에 `--dtp-*` 지정"],
-              ["3. 슬롯 · 선택자", "그라데이션, 그림자, 날짜 셀 배지·요금", "`classNames`, `[data-slot=\"...\"]`, `components={{ DayButton }}`"]
+              [
+                "1. 프리셋 · 밀도",
+                "빠른 브랜드 색상 적용, 컴팩트 사이드바",
+                '`theme="ocean"`, `density="compact"`'
+              ],
+              [
+                "2. CSS 변수",
+                "정확한 색상·모서리·셀 크기·스크롤 높이",
+                "`:root`, 래퍼, `style` prop에 `--dtp-*` 지정"
+              ],
+              [
+                "3. 슬롯 · 선택자",
+                "그라데이션, 그림자, 날짜 셀 배지·요금",
+                '`classNames`, `[data-slot="..."]`, `components={{ DayButton }}`'
+              ]
             ]
           }
         ]
@@ -1042,7 +1499,10 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
               ['[data-slot="date-time-picker-panel"]', "패널 루트(헤더 + 달력 + 시간 + 푸터)."],
               ['[data-slot="date-time-picker-header"]', "상단 요약 바."],
               ['[data-slot="date-time-picker-calendar"]', "달력 컨테이너."],
-              ['[data-slot="calendar-day-button"]', "개별 날짜 버튼 (`[data-selected=\"true\"]`, `[data-today=\"true\"]`)."],
+              [
+                '[data-slot="calendar-day-button"]',
+                '개별 날짜 버튼 (`[data-selected="true"]`, `[data-today="true"]`).'
+              ],
               ['[data-slot="time-picker-panel"]', "시간 패널 루트."],
               ['[data-slot="time-picker-inputs"]', "`HH` / `mm` 숫자 입력 및 오전/오후 영역."],
               ['[data-slot="time-picker-meridiem"]', "AM/PM 토글 그룹."],
@@ -1123,7 +1583,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
             items: [
               "`date-time-domain.feature`: Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 시간 제약, 단위 정규화, IANA 서머타임(DST) 타임존 변환, 한/영 `formatDateTimeDisplay` 검증.",
               "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: 확인 전 미리보기, 취소 복원, `Dialog`, `hideTrigger`, 키보드 증감·복원, 커스텀 `DayButton`, 포털 전달 검증.",
-              "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: 프리셋, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, 초(s)/단위 제어, `mode=\"auto\"`, 10종 테마 및 5종 외형 검증.",
+              '`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: 프리셋, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, 초(s)/단위 제어, `mode="auto"`, 10종 테마 및 5종 외형 검증.',
               "`date-time-picker-i18n-rtl.feature` · `calendar-systems.spec.ts`: 로케일 라벨, 달력 체계, 숫자 표기, RTL 동작 검증.",
               "`date-time-picker-a11y.spec.tsx` · `registry.spec.ts`: 전 컴포넌트 `axe-core` ARIA 위반 0건 및 `registry.json` ↔ `public/r/*.json` 동기화 검증."
             ]

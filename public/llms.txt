@@ -1,0 +1,50 @@
+# @blueheart0/date-time-picker
+
+> Modern shadcn/ui-based DateTimePicker component library for React 18 & 19, built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
+
+- Live Docs (EN): https://blueheart0.github.io/date-time-picker/
+- Live Docs (KO): https://blueheart0.github.io/date-time-picker/ko/
+- Storybook: https://blueheart0.github.io/date-time-picker/storybook/
+- GitHub: https://github.com/blueheart0/date-time-picker
+- npm: https://www.npmjs.com/package/@blueheart0/date-time-picker
+
+## Install
+
+```bash
+pnpm add @blueheart0/date-time-picker
+```
+
+Or install via shadcn CLI custom registry:
+
+```bash
+npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-picker.json
+```
+
+## Entrypoints
+
+- `@blueheart0/date-time-picker` — Client components (`'use client'`), CSS automatically included when importing the library or via `@blueheart0/date-time-picker/styles.css`.
+- `@blueheart0/date-time-picker/utils` — Server-safe (RSC-safe) pure domain, DST wall-clock, formatting, constraint, and 15 calendar system utilities with zero React/CSS imports.
+- `@blueheart0/date-time-picker/styles.css` — Isolated `[data-slot]`-scoped stylesheet without Preflight or `:root` token overrides.
+
+## Main Components
+
+- `DateTimePicker` — Single date & time picker with popover or dialog mode, `forwardRef`, native `<input>` form validation (`name`, `required`, `form`), `presets`, `excludeDisabled`, `disabled`, `min`/`max`, `timeZone`, `calendar`, `motion`, `theme`, `variant`, `density`.
+- `DateTimePickerPanel` — Inline calendar + time picker panel.
+- `DateTimeRangePicker` — Start/end date-time range picker with presets, live hover preview, and constraint validation.
+- `DateTimeField` — Keyboard-first segmented date & time input supporting all 15 calendar systems and single-key draft typing.
+- `TimePickerPanel` — Standalone scrollable / wheel time column selector (12h/24h, optional seconds, step intervals).
+
+## Key Capabilities
+
+- **15 Calendar Systems**: `gregory`, `buddhist`, `hebrew`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `persian`, `ethioaa`, `ethiopic`, `coptic`, `chinese`, `dangi`, `indian`, `japanese`, `roc` via native `Intl` (zero extra runtime dependencies).
+- **Global i18n & RTL**: Automatic `dir`, CLDR weekends, localized digits/numerals, logical CSS spacing.
+- **DST-Safe & Timezone-Aware**: Wall-clock separation (`WallDate`), DST gap/fold handling, independent of host TZ.
+- **Theming & Motion**: 10 theme presets, 5 variants, OKLCH `--dtp-*` CSS variables, 4 motion presets (`none`, `subtle`, `default`, `spring`) with `prefers-reduced-motion`.
+- **Accessibility**: `axe-core` audited, full keyboard navigation, ARIA roles and labels.
+
+## shadcn Registry Items
+
+- `https://blueheart0.github.io/date-time-picker/r/date-time-picker.json`
+- `https://blueheart0.github.io/date-time-picker/r/date-time-range-picker.json`
+- `https://blueheart0.github.io/date-time-picker/r/date-time-field.json`
+- `https://blueheart0.github.io/date-time-picker/r/time-picker-panel.json`

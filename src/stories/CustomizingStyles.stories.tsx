@@ -1,15 +1,10 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
+import { DateTimePicker, DateTimePickerPanel } from "@/components/date-time-picker";
 import { CalendarDayButton } from "@/components/ui/calendar";
-import {
-  DateTimePicker,
-  DateTimePickerPanel
-} from "@/components/date-time-picker";
 import { Bi, bi, useStoryDateFnsLocale } from "./i18n";
 
-function PriceDayButton(
-  props: React.ComponentProps<typeof CalendarDayButton>
-) {
+function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   const dayNum = props.day.date.getDate();
   const isPromo = dayNum % 4 === 0 && !props.modifiers.outside;
 
@@ -34,9 +29,7 @@ function PriceDayButton(
 
 function PillTriggerRecipe() {
   const locale = useStoryDateFnsLocale();
-  const [value, setValue] = React.useState<Date | null>(
-    () => new Date(2026, 4, 15, 14, 30, 0, 0)
-  );
+  const [value, setValue] = React.useState<Date | null>(() => new Date(2026, 4, 15, 14, 30, 0, 0));
   return (
     <div className="recipe-pill flex flex-col gap-3">
       <p className="sb-note">
@@ -45,22 +38,14 @@ function PillTriggerRecipe() {
           ko='[data-slot="date-time-picker-trigger"] 공개 선택자에 필(pill) 모서리와 강조 그림자를 적용한 레시피입니다.'
         />
       </p>
-      <DateTimePicker
-        theme="ocean"
-        locale={locale}
-        value={value}
-        onChange={setValue}
-        clearable
-      />
+      <DateTimePicker theme="ocean" locale={locale} value={value} onChange={setValue} clearable />
     </div>
   );
 }
 
 function CompactSidebarRecipe() {
   const locale = useStoryDateFnsLocale();
-  const [value, setValue] = React.useState<Date | null>(
-    () => new Date(2026, 4, 18, 9, 0, 0, 0)
-  );
+  const [value, setValue] = React.useState<Date | null>(() => new Date(2026, 4, 18, 9, 0, 0, 0));
   return (
     <div className="flex flex-col gap-3">
       <p className="sb-note">
@@ -89,9 +74,7 @@ function CompactSidebarRecipe() {
 
 function PriceCellsRecipe() {
   const locale = useStoryDateFnsLocale();
-  const [value, setValue] = React.useState<Date>(
-    () => new Date(2026, 4, 12, 13, 0, 0, 0)
-  );
+  const [value, setValue] = React.useState<Date>(() => new Date(2026, 4, 12, 13, 0, 0, 0));
   return (
     <div className="flex flex-col gap-3">
       <p className="sb-note">
@@ -117,9 +100,7 @@ function PriceCellsRecipe() {
 
 function SlotClassNamesRecipe() {
   const locale = useStoryDateFnsLocale();
-  const [value, setValue] = React.useState<Date>(
-    () => new Date(2026, 4, 20, 16, 45, 0, 0)
-  );
+  const [value, setValue] = React.useState<Date>(() => new Date(2026, 4, 20, 16, 45, 0, 0));
   return (
     <div className="flex flex-col gap-3">
       <p className="sb-note">

@@ -132,7 +132,7 @@ const en: SiteStrings = {
     modeInline: "Inline Panel",
     hour12: "12h",
     hour24: "24h",
-    stepUnit: step => `${step}m`,
+    stepUnit: (step) => `${step}m`,
     themeLabel: "Theme preset",
     compact: "Compact",
     clearable: "Clearable",
@@ -140,14 +140,10 @@ const en: SiteStrings = {
     customDay: "Event dots",
     openExternal: "Open controlled dialog",
     selectedLabel: "Selected value",
-    hintPopover:
-      "Click the trigger to preview edits in a floating Popover before confirming.",
-    hintDialog:
-      "Opens a centered Radix Dialog modal with accessible title and description.",
-    hintExternal:
-      "Trigger-less mode (hideTrigger) controlled by external open state.",
-    hintInline:
-      "Standalone DateTimePickerPanel embedded directly without an overlay.",
+    hintPopover: "Click the trigger to preview edits in a floating Popover before confirming.",
+    hintDialog: "Opens a centered Radix Dialog modal with accessible title and description.",
+    hintExternal: "Trigger-less mode (hideTrigger) controlled by external open state.",
+    hintInline: "Standalone DateTimePickerPanel embedded directly without an overlay.",
     motionLabel: "Motion",
     motionOptions: {
       default: "Default",
@@ -201,11 +197,11 @@ const en: SiteStrings = {
     items: [
       [
         "Popover, Dialog & hideTrigger",
-        "One component covers floating triggers (`mode=\"popover\"`), centered modals (`mode=\"dialog\"`), and trigger-less controlled modals (`hideTrigger`)."
+        'One component covers floating triggers (`mode="popover"`), centered modals (`mode="dialog"`), and trigger-less controlled modals (`hideTrigger`).'
       ],
       [
         "Three-tier theming & portals",
-        "Built-in `theme` presets, `density=\"compact\"`, `--dtp-*` CSS variables, and `classNames` forward directly into Radix Popover and Dialog portals."
+        'Built-in `theme` presets, `density="compact"`, `--dtp-*` CSS variables, and `classNames` forward directly into Radix Popover and Dialog portals.'
       ],
       [
         "Locale-aware defaults",
@@ -289,7 +285,7 @@ const ko: SiteStrings = {
     modeInline: "인라인 패널",
     hour12: "12시간제",
     hour24: "24시간제",
-    stepUnit: step => `${step}분`,
+    stepUnit: (step) => `${step}분`,
     themeLabel: "테마 프리셋",
     compact: "컴팩트",
     clearable: "초기화 버튼",
@@ -299,12 +295,9 @@ const ko: SiteStrings = {
     selectedLabel: "선택된 값",
     hintPopover:
       "트리거 클릭 시 Popover가 열리며, 확인 전까지 변경 사항을 임시 미리보기로 유지합니다.",
-    hintDialog:
-      "접근성 제목·설명이 포함된 중앙 Radix Dialog 모달로 날짜/시간을 선택합니다.",
-    hintExternal:
-      "트리거를 숨긴 상태(hideTrigger)에서 외부 open 상태로 모달을 제어합니다.",
-    hintInline:
-      "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다.",
+    hintDialog: "접근성 제목·설명이 포함된 중앙 Radix Dialog 모달로 날짜/시간을 선택합니다.",
+    hintExternal: "트리거를 숨긴 상태(hideTrigger)에서 외부 open 상태로 모달을 제어합니다.",
+    hintInline: "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다.",
     motionLabel: "모션",
     motionOptions: {
       default: "기본",
@@ -358,11 +351,11 @@ const ko: SiteStrings = {
     items: [
       [
         "Popover · Dialog · hideTrigger",
-        "하나의 컴포넌트로 플로팅 트리거(`mode=\"popover\"`), 모달(`mode=\"dialog\"`), 트리거 없는 외부 제어 모달(`hideTrigger`)을 모두 지원합니다."
+        '하나의 컴포넌트로 플로팅 트리거(`mode="popover"`), 모달(`mode="dialog"`), 트리거 없는 외부 제어 모달(`hideTrigger`)을 모두 지원합니다.'
       ],
       [
         "3단계 테마잉 & 포털 자동 전달",
-        "내장 `theme` 프리셋, `density=\"compact\"`, `--dtp-*` 변수, `classNames`가 Radix Popover·Dialog 포털까지 그대로 전달됩니다."
+        '내장 `theme` 프리셋, `density="compact"`, `--dtp-*` 변수, `classNames`가 Radix Popover·Dialog 포털까지 그대로 전달됩니다.'
       ],
       [
         "로케일 자동 전환",

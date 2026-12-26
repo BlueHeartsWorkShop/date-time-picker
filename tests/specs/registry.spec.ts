@@ -39,7 +39,7 @@ describe("shadcn CLI registry.json artifacts", () => {
     expect(manifest.name).toBe("@blueheart0/date-time-picker");
     expect(manifest.homepage).toBe("https://blueheart0.github.io/date-time-picker/");
 
-    const names = manifest.items.map(item => item.name);
+    const names = manifest.items.map((item) => item.name);
     expect(names).toEqual(
       expect.arrayContaining([
         "date-time-picker",
@@ -61,17 +61,12 @@ describe("shadcn CLI registry.json artifacts", () => {
         readFileSync(path.join(rootDir, "public/r", `${item.name}.json`), "utf8")
       ) as RegistryItem;
 
-      expect(compiled.$schema).toBe(
-        "https://ui.shadcn.com/schema/registry-item.json"
-      );
+      expect(compiled.$schema).toBe("https://ui.shadcn.com/schema/registry-item.json");
       expect(compiled.name).toBe(item.name);
       expect(compiled.files).toHaveLength(item.files.length);
 
       for (const compiledFile of compiled.files) {
-        const sourceContent = readFileSync(
-          path.join(rootDir, compiledFile.path),
-          "utf8"
-        );
+        const sourceContent = readFileSync(path.join(rootDir, compiledFile.path), "utf8");
         expect(compiledFile.content).toBe(sourceContent);
         if (compiledFile.type === "registry:file") {
           expect(compiledFile.target).toBeTruthy();

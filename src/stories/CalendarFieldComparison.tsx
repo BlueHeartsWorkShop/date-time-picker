@@ -1,5 +1,5 @@
-import * as React from "react";
 import { arSA, enUS, faIR, ja, th, zhTW } from "date-fns/locale";
+import * as React from "react";
 import {
   DateTimeField,
   type DateTimeFieldProps
@@ -26,16 +26,16 @@ export function GregorianIsoResult({ value }: { value: Date | null }) {
 
 export function CalendarFieldComparison({ includeRoc = false }) {
   // September 8, 2026 falls in the 13th month of the Ethiopic calendar.
-  const [value, setValue] = React.useState<Date | null>(
-    () => new Date(2026, 8, 8, 14, 30)
-  );
+  const [value, setValue] = React.useState<Date | null>(() => new Date(2026, 8, 8, 14, 30));
 
   return (
     <div className="flex flex-col items-start gap-3">
       {CALENDAR_FIELDS.filter(({ calendar }) => includeRoc || calendar !== "roc").map(
         ({ calendar, locale }) => (
           <div key={calendar} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <code className="w-40 text-xs">{calendar} ({locale.code})</code>
+            <code className="w-40 text-xs">
+              {calendar} ({locale.code})
+            </code>
             <DateTimeField
               calendar={calendar}
               locale={locale}

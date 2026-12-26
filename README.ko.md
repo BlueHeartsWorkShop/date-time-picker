@@ -66,16 +66,16 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
   <label htmlFor="appointment">예약 일시</label>
   <DateTimePicker id="appointment" name="appointment" required editableTrigger />
   <button type="submit">저장</button>
-</form>
+</form>;
 ```
 
 ### 비활성 날짜가 없는 범위 (v1.7.1)
 
 ```tsx
 <DateTimeRangePicker
-  disabledDate={date => date.getDay() === 0}
+  disabledDate={(date) => date.getDay() === 0}
   excludeDisabled // 비활성 날짜를 포함하는 범위도 거부
-/>
+/>;
 ```
 
 ### 외부 상태 제어 모달 (`hideTrigger`)
@@ -88,7 +88,7 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
   onOpenChange={setOpen}
   value={value}
   onChange={setValue}
-/>
+/>;
 ```
 
 ## 국제화 (v1.4.0)
@@ -117,29 +117,29 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 ### 내장 라벨 언어 (18개)
 
-| 코드 | 언어 | 코드 | 언어 | 코드 | 언어 |
-| --- | --- | --- | --- | --- | --- |
-| `ko` | 한국어 | `fr` | 프랑스어 | `he` | 히브리어 |
-| `en` | 영어 | `de` | 독일어 | `fa` | 페르시아어 |
-| `ja` | 일본어 | `pt` | 포르투갈어 | `th` | 태국어 |
-| `zh-CN` | 중국어(간체) | `it` | 이탈리아어 | `vi` | 베트남어 |
-| `zh-TW` | 중국어(번체) | `ru` | 러시아어 | `tr` | 튀르키예어 |
-| `es` | 스페인어 | `ar` | 아랍어 | `hi` | 힌디어 |
+| 코드    | 언어         | 코드 | 언어       | 코드 | 언어       |
+| ------- | ------------ | ---- | ---------- | ---- | ---------- |
+| `ko`    | 한국어       | `fr` | 프랑스어   | `he` | 히브리어   |
+| `en`    | 영어         | `de` | 독일어     | `fa` | 페르시아어 |
+| `ja`    | 일본어       | `pt` | 포르투갈어 | `th` | 태국어     |
+| `zh-CN` | 중국어(간체) | `it` | 이탈리아어 | `vi` | 베트남어   |
+| `zh-TW` | 중국어(번체) | `ru` | 러시아어   | `tr` | 튀르키예어 |
+| `es`    | 스페인어     | `ar` | 아랍어     | `hi` | 힌디어     |
 
 그 외 로케일은 영어 라벨을 사용합니다. 모든 문구는 `labels`로 재정의할 수 있습니다.
 
 ### 달력 체계 (15종, 추가 의존성 없음)
 
-| `calendar` | 이름 | `calendar` | 이름 |
-| --- | --- | --- | --- |
-| `gregory` (기본) | 그레고리력 | `islamic-civil` | 이슬람 산술력 |
-| `buddhist` | 태국 불기 | `hebrew` | 히브리력 |
-| `japanese` | 일본 연호 | `chinese` | 중국 음력 |
-| `roc` | 민국력 | `dangi` | 단기 음력 |
-| `persian` | 페르시아력 | `indian` | 인도 국정력 |
-| `islamic-umalqura` | 움 알쿠라력 | `ethiopic` | 에티오피아력 |
-| `islamic-tbla` | 이슬람 산술력(천문 기점) | `coptic` | 콥트력 |
-| `islamic-rgsa` | 이슬람력(사우디 관측) | | |
+| `calendar`         | 이름                     | `calendar`      | 이름          |
+| ------------------ | ------------------------ | --------------- | ------------- |
+| `gregory` (기본)   | 그레고리력               | `islamic-civil` | 이슬람 산술력 |
+| `buddhist`         | 태국 불기                | `hebrew`        | 히브리력      |
+| `japanese`         | 일본 연호                | `chinese`       | 중국 음력     |
+| `roc`              | 민국력                   | `dangi`         | 단기 음력     |
+| `persian`          | 페르시아력               | `indian`        | 인도 국정력   |
+| `islamic-umalqura` | 움 알쿠라력              | `ethiopic`      | 에티오피아력  |
+| `islamic-tbla`     | 이슬람 산술력(천문 기점) | `coptic`        | 콥트력        |
+| `islamic-rgsa`     | 이슬람력(사우디 관측)    |                 |               |
 
 ### 아랍권·숫자 지원 (v1.4.1)
 
@@ -151,14 +151,14 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 ### 관련 Props
 
-| Prop | 기본값 | 설명 |
-| --- | --- | --- |
-| `calendar` | `"gregory"` | 피커 및 `DateTimeField` / `editableTrigger` 날짜 입력 칸에 적용할 달력 체계 |
-| `numerals` | 미지정 | 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등) |
-| `showWeekNumber` / `ISOWeek` | `false` | 주차 열 표시, ISO 8601(월요일 시작) 주차 |
-| `weekendDays` | 로케일 자동 | `data-weekend`를 붙일 요일(`0` = 일요일) |
-| `dir` | 로케일 자동 | `"ltr"` 또는 `"rtl"` |
-| `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름 |
+| Prop                         | 기본값      | 설명                                                                        |
+| ---------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `calendar`                   | `"gregory"` | 피커 및 `DateTimeField` / `editableTrigger` 날짜 입력 칸에 적용할 달력 체계 |
+| `numerals`                   | 미지정      | 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등)          |
+| `showWeekNumber` / `ISOWeek` | `false`     | 주차 열 표시, ISO 8601(월요일 시작) 주차                                    |
+| `weekendDays`                | 로케일 자동 | `data-weekend`를 붙일 요일(`0` = 일요일)                                    |
+| `dir`                        | 로케일 자동 | `"ltr"` 또는 `"rtl"`                                                        |
+| `dateOrder`                  | `"ymd"`     | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름          |
 
 v1.7.0부터 `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `"gregory"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시합니다. v1.7.1부터 입력한 숫자는 칸이 가득 차거나 `Enter`, 칸 이동, 포커스 이탈 시 확정되며 `Escape`로 취소합니다. 값은 표준 `Date`입니다. 달력은 런타임의 `Intl`(ICU) 데이터를 사용합니다.
 
@@ -185,12 +185,12 @@ v1.7.0부터 `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicke
 />
 ```
 
-| `motion` | 지속 시간 | 동작 |
-| --- | --- | --- |
-| `"default"` | 180ms | 부드러운 ease-out 곡선의 페이드·확대·슬라이드 |
-| `"spring"` | 260ms | 오버레이 등장과 날짜 선택에 `linear()` 스프링 적용(`cubic-bezier` 폴백) |
-| `"subtle"` | 130ms | 확대를 줄이고 오버레이 슬라이드를 없앤 짧은 `ease-out` 모션 |
-| `"none"` | 0ms | 피커 내부의 애니메이션과 전환을 모두 끔 |
+| `motion`    | 지속 시간 | 동작                                                                    |
+| ----------- | --------- | ----------------------------------------------------------------------- |
+| `"default"` | 180ms     | 부드러운 ease-out 곡선의 페이드·확대·슬라이드                           |
+| `"spring"`  | 260ms     | 오버레이 등장과 날짜 선택에 `linear()` 스프링 적용(`cubic-bezier` 폴백) |
+| `"subtle"`  | 130ms     | 확대를 줄이고 오버레이 슬라이드를 없앤 짧은 `ease-out` 모션             |
+| `"none"`    | 0ms       | 피커 내부의 애니메이션과 전환을 모두 끔                                 |
 
 - 키프레임 애니메이션은 불투명도와 변형 속성만 움직이며, 달력 월은 이동 방향으로 슬라이드하고 RTL에서는 반전됩니다.
 - 인라인 `--dtp-motion-duration`, `--dtp-motion-ease`는 `default`, `spring`, `subtle`에서 우선합니다. `spring`의 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다.

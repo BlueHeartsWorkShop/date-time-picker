@@ -1,14 +1,14 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
 import { arSA } from "date-fns/locale";
+import * as React from "react";
 import {
   DateTimePicker,
-  DateTimePickerPanel,
-  DateTimeRangePicker,
-  TimePickerPanel,
   type DateTimePickerMotion,
-  type DateTimePickerProps
+  DateTimePickerPanel,
+  type DateTimePickerProps,
+  DateTimeRangePicker,
+  TimePickerPanel
 } from "@/components/date-time-picker";
 import type { DateTimeRange } from "@/lib/date-time";
 import { dateTimePickerArgTypes } from "./argTypes";
@@ -28,11 +28,7 @@ const MOTION_CARDS: readonly {
 ];
 
 /** A trigger plus an inline panel, so days and months respond immediately. */
-function MotionDemo({
-  locale,
-  style,
-  ...props
-}: DateTimePickerProps) {
+function MotionDemo({ locale, style, ...props }: DateTimePickerProps) {
   const storyLocale = useStoryDateFnsLocale();
   const activeLocale = locale ?? storyLocale;
   const [value, setValue] = React.useState<Date>(SAMPLE_DATE);
@@ -44,7 +40,7 @@ function MotionDemo({
         locale={activeLocale}
         style={style}
         value={value}
-        onChange={next => setValue(next ?? SAMPLE_DATE)}
+        onChange={(next) => setValue(next ?? SAMPLE_DATE)}
       />
       <div className="w-fit overflow-hidden rounded-lg border">
         <DateTimePickerPanel
@@ -76,11 +72,8 @@ function ComparisonDemo(props: DateTimePickerProps) {
         />
       </p>
       <div className="flex flex-wrap items-start gap-4">
-        {MOTION_CARDS.map(card => (
-          <section
-            key={card.motion}
-            className="flex flex-col gap-2 rounded-xl border p-3"
-          >
+        {MOTION_CARDS.map((card) => (
+          <section key={card.motion} className="flex flex-col gap-2 rounded-xl border p-3">
             <h3 className="m-0 text-sm font-semibold">
               <code>{`motion="${card.motion}"`}</code>
             </h3>
@@ -105,7 +98,7 @@ function SpringDemo(props: DateTimePickerProps) {
 
   return (
     <div className="flex max-w-xl flex-col items-start gap-3">
-      {(["dialog", "popover"] as const).map(mode => (
+      {(["dialog", "popover"] as const).map((mode) => (
         <div key={mode} className="flex w-full items-center gap-3">
           <code className="w-16 text-xs">{mode}</code>
           <DateTimePicker
@@ -159,7 +152,7 @@ export const MotionComparison: Story = {
     "`default`, `spring`, `subtle`, and `none` side by side.",
     "`default`, `spring`, `subtle`, `none`을 나란히 비교합니다."
   ),
-  render: args => <ComparisonDemo {...args} />
+  render: (args) => <ComparisonDemo {...args} />
 };
 
 export const SpringOverlayAndRange: Story = {
@@ -168,7 +161,7 @@ export const SpringOverlayAndRange: Story = {
     "Spring open and close for Dialog and Popover, day pop, range fill, and smooth time scrolling.",
     "Dialog·Popover의 스프링 열기와 닫기, 날짜 선택 팝, 범위 채우기, 부드러운 시간 스크롤입니다."
   ),
-  render: args => <SpringDemo {...args} />
+  render: (args) => <SpringDemo {...args} />
 };
 
 export const RtlDirectionalMonthSlide: Story = {
@@ -182,7 +175,7 @@ export const RtlDirectionalMonthSlide: Story = {
     "Month transitions are mirrored in right-to-left layouts.",
     "오른쪽→왼쪽 배치에서는 월 전환 방향이 좌우 반전됩니다."
   ),
-  render: args => <MotionDemo {...args} />
+  render: (args) => <MotionDemo {...args} />
 };
 
 export const CustomMotionTokens: Story = {
@@ -191,10 +184,10 @@ export const CustomMotionTokens: Story = {
     style: { "--dtp-motion-duration": "360ms" } as React.CSSProperties
   },
   parameters: docsStory(
-    "`motion=\"spring\"` with an inline `--dtp-motion-duration: 360ms`, applied to both the overlay and the inline panel. The inline value replaces the preset's 260ms while the spring curve is kept.",
-    "`motion=\"spring\"`에 인라인 `--dtp-motion-duration: 360ms`를 오버레이와 인라인 패널에 함께 적용합니다. 스프링 곡선은 유지한 채 프리셋의 260ms만 인라인 값으로 바뀝니다."
+    '`motion="spring"` with an inline `--dtp-motion-duration: 360ms`, applied to both the overlay and the inline panel. The inline value replaces the preset\'s 260ms while the spring curve is kept.',
+    '`motion="spring"`에 인라인 `--dtp-motion-duration: 360ms`를 오버레이와 인라인 패널에 함께 적용합니다. 스프링 곡선은 유지한 채 프리셋의 260ms만 인라인 값으로 바뀝니다.'
   ),
-  render: args => <MotionDemo {...args} />
+  render: (args) => <MotionDemo {...args} />
 };
 
 function FlagshipDemo(props: DateTimePickerProps) {
@@ -247,14 +240,14 @@ export const FlagshipInteractions: Story = {
     "Sliding Start/End and AM/PM pills, live range hover preview, time column fade and snap, and the boundary rejection shake.",
     "시작/종료·오전/오후 슬라이딩 알약 표시, 범위 호버 미리보기, 시간 컬럼 페이드와 스냅, 경계 거부 흔들림입니다."
   ),
-  render: args => <FlagshipDemo {...args} />
+  render: (args) => <FlagshipDemo {...args} />
 };
 
 export const ReducedMotionDisabled: Story = {
   args: { motion: "none" },
   parameters: docsStory(
-    "`motion=\"none\"` for environments that need zero motion. The OS `prefers-reduced-motion` setting is honored by every preset without this prop.",
-    "움직임이 전혀 없어야 하는 환경에는 `motion=\"none\"`을 사용합니다. OS의 `prefers-reduced-motion` 설정은 이 prop 없이도 모든 프리셋에 적용됩니다."
+    '`motion="none"` for environments that need zero motion. The OS `prefers-reduced-motion` setting is honored by every preset without this prop.',
+    '움직임이 전혀 없어야 하는 환경에는 `motion="none"`을 사용합니다. OS의 `prefers-reduced-motion` 설정은 이 prop 없이도 모든 프리셋에 적용됩니다.'
   ),
-  render: args => <MotionDemo {...args} />
+  render: (args) => <MotionDemo {...args} />
 };

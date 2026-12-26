@@ -1,23 +1,15 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { addDays, format, isWeekend, subDays } from "date-fns";
 import { enUS } from "date-fns/locale";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { CalendarDayButton } from "@/components/ui/calendar";
 import { dateTimePickerArgTypes } from "@/stories/argTypes";
-import {
-  Bi,
-  bi,
-  useStoryDateFnsLocale,
-  useStoryLocale
-} from "@/stories/i18n";
+import { Bi, bi, useStoryDateFnsLocale, useStoryLocale } from "@/stories/i18n";
 import { DateTimePicker, type DateTimePickerProps } from "./date-time-picker";
 
-function CustomEventDayButton(
-  props: React.ComponentProps<typeof CalendarDayButton>
-) {
-  const hasEvent =
-    props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
+function CustomEventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
+  const hasEvent = props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
 
   return (
     <div className="relative flex size-full items-center justify-center">
@@ -69,16 +61,14 @@ function ControlledDateTimePicker(
           {...rest}
           locale={activeLocale}
           value={value}
-          onChange={next => {
+          onChange={(next) => {
             setValue(next);
             rest.onChange?.(next);
           }}
         />
       </div>
       <p className="sb-result">
-        {value
-          ? format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })
-          : "null"}
+        {value ? format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale }) : "null"}
       </p>
     </div>
   );
@@ -121,7 +111,7 @@ export const DefaultPopover: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Click the trigger to preview date/time edits. Cancel reverts without calling onChange."
@@ -148,7 +138,7 @@ export const Hour24AndMinuteStep: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Type 00-23 into the hour input or press ArrowUp/ArrowDown to wrap around."
@@ -174,7 +164,7 @@ export const DialogModal: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Centered modal with sr-only DialogTitle and DialogDescription for screen readers."
@@ -188,9 +178,7 @@ function ExternalControlledDialogExample(args: DateTimePickerProps) {
   const localeKey = useStoryLocale();
   const storyLocale = useStoryDateFnsLocale();
   const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState<Date | null>(
-    () => new Date(2026, 4, 20, 11, 30, 0, 0)
-  );
+  const [value, setValue] = React.useState<Date | null>(() => new Date(2026, 4, 20, 11, 30, 0, 0));
 
   return (
     <div className="flex min-w-[280px] flex-col items-start gap-3">
@@ -212,9 +200,7 @@ function ExternalControlledDialogExample(args: DateTimePickerProps) {
         onChange={setValue}
       />
       <p className="sb-result w-full">
-        {value
-          ? format(value, "yyyy-MM-dd HH:mm", { locale: storyLocale })
-          : "null"}
+        {value ? format(value, "yyyy-MM-dd HH:mm", { locale: storyLocale }) : "null"}
       </p>
     </div>
   );
@@ -236,7 +222,7 @@ export const ExternalControlledDialog: Story = {
       }
     }
   },
-  render: args => <ExternalControlledDialogExample {...args} />
+  render: (args) => <ExternalControlledDialogExample {...args} />
 };
 
 export const MinMaxAndWeekendDisabled: Story = {
@@ -256,7 +242,7 @@ export const MinMaxAndWeekendDisabled: Story = {
       }
     }
   },
-  render: args => {
+  render: (args) => {
     const today = new Date();
     const minDate = subDays(today, 3);
     const maxDate = addDays(today, 30);
@@ -267,7 +253,7 @@ export const MinMaxAndWeekendDisabled: Story = {
         noteKo="오늘 기준 -3일 ~ +30일 범위 밖 날짜와 주말은 비활성화됩니다."
         minDate={minDate}
         maxDate={maxDate}
-        disabledDate={date => isWeekend(date)}
+        disabledDate={(date) => isWeekend(date)}
         initialValue={today}
       />
     );
@@ -290,7 +276,7 @@ export const CustomDayButtonSlot: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Open the calendar to inspect indicator dots on days 5, 10, 15, 20, 25, and 30."
@@ -321,7 +307,7 @@ export const EnglishLocaleAndCustomLabels: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Only labels.confirm is overridden to 'Apply'; all other strings and formatting come automatically from locale={enUS}."
@@ -349,7 +335,7 @@ export const PresetsAndInstantApply: Story = {
       }
     }
   },
-  render: args => {
+  render: (args) => {
     const base = new Date(2026, 4, 15, 14, 0, 0, 0);
     return (
       <ControlledDateTimePicker
@@ -360,7 +346,7 @@ export const PresetsAndInstantApply: Story = {
         maxDate={new Date(2026, 4, 22, 18, 0, 0, 0)}
         presets={[
           { label: "Today 09:00", value: new Date(2026, 4, 15, 9, 0, 0, 0) },
-          { label: "+1h", value: now => new Date(now.getTime() + 60 * 60 * 1000) },
+          { label: "+1h", value: (now) => new Date(now.getTime() + 60 * 60 * 1000) },
           { label: "Tomorrow 10:00", value: new Date(2026, 4, 16, 10, 0, 0, 0) }
         ]}
         nowProvider={() => base}
@@ -382,13 +368,13 @@ export const ResponsiveAutoAndSeconds: Story = {
     docs: {
       description: {
         story: bi(
-          "Switches automatically between Popover (desktop) and Dialog (mobile/touch) using mode=\"auto\", with 3-column hour/minute/second selection.",
-          "mode=\"auto\"로 데스크톱(Popover)/모바일(Dialog)을 자동 전환하며 시/분/초 3컬럼 선택을 제공합니다."
+          'Switches automatically between Popover (desktop) and Dialog (mobile/touch) using mode="auto", with 3-column hour/minute/second selection.',
+          'mode="auto"로 데스크톱(Popover)/모바일(Dialog)을 자동 전환하며 시/분/초 3컬럼 선택을 제공합니다.'
         )
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Uses @media (pointer: fine) and (min-width: 640px) by default to pick Popover vs Dialog."
@@ -417,7 +403,7 @@ export const TimeZoneAndEditableTrigger: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Type directly into any segment or click the calendar icon to open the popover."
@@ -448,7 +434,7 @@ export const CustomSlotsAndGlassVariant: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Customize every visual axis and replace Header, Footer, TriggerIcon, or ClearIcon slots."
@@ -474,7 +460,7 @@ export const Disabled: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledDateTimePicker
       {...args}
       noteEn="Even when clearable is true, the clear button is hidden while disabled."

@@ -21,6 +21,18 @@ export default defineConfig({
       }
     },
     setupFiles: ["./src/test/setup.ts"],
-    include: ["tests/**/*.spec.{ts,tsx}"]
+    include: ["tests/**/*.spec.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "text-summary", "lcov"],
+      include: ["src/lib/**", "src/components/**"],
+      exclude: ["**/*.stories.*", "**/test/**"],
+      thresholds: {
+        statements: 90,
+        branches: 85,
+        functions: 90,
+        lines: 90
+      }
+    }
   }
 });

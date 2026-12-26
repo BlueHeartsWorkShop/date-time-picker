@@ -1,12 +1,12 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format, type Locale } from "date-fns";
 import { arSA, de, enUS, faIR, he, ja, ko, th } from "date-fns/locale";
+import * as React from "react";
 import {
   DateTimeField,
   DateTimePicker,
-  DateTimeRangePicker,
-  type DateTimePickerProps
+  type DateTimePickerProps,
+  DateTimeRangePicker
 } from "@/components/date-time-picker";
 import type { DateTimeRange } from "@/lib/date-time";
 import { dateTimePickerArgTypes } from "./argTypes";
@@ -26,15 +26,8 @@ function PickerDemo(props: DateTimePickerProps) {
 
   return (
     <div className="flex max-w-xl flex-col gap-3">
-      <DateTimePicker
-        {...props}
-        value={value}
-        onChange={setValue}
-        style={WIDE_TRIGGER}
-      />
-      <p className="sb-result">
-        {value ? format(value, "yyyy-MM-dd HH:mm") : "null"}
-      </p>
+      <DateTimePicker {...props} value={value} onChange={setValue} style={WIDE_TRIGGER} />
+      <p className="sb-result">{value ? format(value, "yyyy-MM-dd HH:mm") : "null"}</p>
     </div>
   );
 }
@@ -85,12 +78,7 @@ function SegmentOrderDemo({ dateOrder = "auto" }: DateTimePickerProps) {
       {SEGMENT_LOCALES.map(({ name, locale }) => (
         <div key={name} className="flex items-center gap-3">
           <code className="w-12 text-xs">{name}</code>
-          <DateTimeField
-            value={value}
-            onChange={setValue}
-            locale={locale}
-            dateOrder={dateOrder}
-          />
+          <DateTimeField value={value} onChange={setValue} locale={locale} dateOrder={dateOrder} />
         </div>
       ))}
     </div>
@@ -116,9 +104,7 @@ const meta = {
     }
   },
   argTypes: dateTimePickerArgTypes,
-  render: args => (
-    <PickerDemo key={`${args.locale?.code}-${args.calendar}`} {...args} />
-  )
+  render: (args) => <PickerDemo key={`${args.locale?.code}-${args.calendar}`} {...args} />
 } satisfies Meta<typeof DateTimePicker>;
 
 export default meta;
@@ -183,10 +169,7 @@ export const HebrewRtlCalendar: Story = {
 
 export const KoreanDangiLunar: Story = {
   args: { locale: ko, calendar: "dangi", clearable: true },
-  parameters: docsStory(
-    "Korean lunisolar (Dangi) calendar.",
-    "한국 단기 음력 달력입니다."
-  )
+  parameters: docsStory("Korean lunisolar (Dangi) calendar.", "한국 단기 음력 달력입니다.")
 };
 
 export const GermanIsoWeekNumbers: Story = {
@@ -203,16 +186,16 @@ export const RtlRangePicker: Story = {
     "Two-month range picker laid out right-to-left.",
     "오른쪽→왼쪽으로 배치한 2개월 범위 선택기입니다."
   ),
-  render: args => <RangeDemo {...args} />
+  render: (args) => <RangeDemo {...args} />
 };
 
 export const LocaleDateSegmentOrder: Story = {
   args: { dateOrder: "auto" },
   parameters: docsStory(
-    "`dateOrder=\"auto\"` orders `DateTimeField` segments per locale.",
-    "`dateOrder=\"auto\"`는 로케일에 맞춰 `DateTimeField`의 연·월·일 순서를 정합니다."
+    '`dateOrder="auto"` orders `DateTimeField` segments per locale.',
+    '`dateOrder="auto"`는 로케일에 맞춰 `DateTimeField`의 연·월·일 순서를 정합니다.'
   ),
-  render: args => (
+  render: (args) => (
     <div className="flex flex-col gap-3">
       <p className="sb-note">
         <Bi
@@ -227,8 +210,8 @@ export const LocaleDateSegmentOrder: Story = {
 
 export const NonGregorianDateTimeFields: Story = {
   parameters: docsStory(
-    "Synchronized non-Gregorian fields use `dateOrder=\"auto\"` to follow each locale's date segment order.",
-    "같은 날짜를 공유하는 비그레고리력 입력 필드에 `dateOrder=\"auto\"`를 적용해 로케일별 날짜 입력 순서를 따릅니다."
+    'Synchronized non-Gregorian fields use `dateOrder="auto"` to follow each locale\'s date segment order.',
+    '같은 날짜를 공유하는 비그레고리력 입력 필드에 `dateOrder="auto"`를 적용해 로케일별 날짜 입력 순서를 따릅니다.'
   ),
   render: () => (
     <div className="flex flex-col gap-3">

@@ -22,25 +22,25 @@
 
 ## 3. 디렉토리 구조
 
-| 경로 | 역할 |
-| --- | --- |
-| `src/index.ts` | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트) |
-| `src/utils.ts` | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지) |
-| `src/lib/date-construction.ts` | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate` |
-| `src/styles/lib.css`, `theme.css` | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용 |
-| `src/lib/date-time.ts` | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터 |
-| `src/lib/calendar-systems.ts` | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
-| `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`) |
-| `src/components/ui/calendar.tsx` | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`) |
-| `src/components/date-time-picker/` | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리 |
-| `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물 |
-| `src/demo/` | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`) |
-| `scripts/assemble-pages.mjs` | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성 |
-| `.storybook/` | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리) |
-| `src/stories/` | 한/영 MDX 가이드(`docs/`), 국제화/모션(`Motion.stories.tsx`)/테마/커스터마이징/플레이그라운드 스토리 |
-| `tests/features/`, `tests/specs/` | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증 |
-| `e2e/`, `playwright.config.ts` | Playwright Chromium 실브라우저 E2E 테스트 |
-| `.github/workflows/` | `ci.yml`, `deploy-pages.yml`, `release.yml` |
+| 경로                                                       | 역할                                                                                                                                                      |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`                                             | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트)                                                                                   |
+| `src/utils.ts`                                             | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지)                                                                                             |
+| `src/lib/date-construction.ts`                             | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate`                                                                                                         |
+| `src/styles/lib.css`, `theme.css`                          | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용                    |
+| `src/lib/date-time.ts`                                     | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터                                                                              |
+| `src/lib/calendar-systems.ts`                              | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음)                                      |
+| `src/styles/globals.css`, `date-time-picker.css`           | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`) |
+| `src/components/ui/calendar.tsx`                           | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`)                                                             |
+| `src/components/date-time-picker/`                         | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리                                |
+| `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물                                                                                        |
+| `src/demo/`                                                | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`)                                                              |
+| `scripts/assemble-pages.mjs`                               | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성                                                                                   |
+| `.storybook/`                                              | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리)                                                                          |
+| `src/stories/`                                             | 한/영 MDX 가이드(`docs/`), 국제화/모션(`Motion.stories.tsx`)/테마/커스터마이징/플레이그라운드 스토리                                                      |
+| `tests/features/`, `tests/specs/`                          | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증                                                                                     |
+| `e2e/`, `playwright.config.ts`                             | Playwright Chromium 실브라우저 E2E 테스트                                                                                                                 |
+| `.github/workflows/`                                       | `ci.yml`, `deploy-pages.yml`, `release.yml`                                                                                                               |
 
 ## 4. 주요 스크립트
 
@@ -74,7 +74,9 @@ pnpm run test:mutation         # 도메인 + UI 전체 뮤테이션 테스트
 7. **차기 npm 배포 절차**:
    - `package.json` 버전 범프 및 `CHANGELOG.md` / `CHANGELOG.ko.md` 갱신 후 `master`에 푸시
    - GitHub Actions 수동 디스패치 실행 (`environment: npm`에 `NPM_TOKEN` 등록 완료):
+
      ```bash
      gh workflow run release.yml -R blueheart0/date-time-picker --ref master -f publish=true
      ```
+
 8. **버전 변경 시 공개 자료 동기화**: 버전을 올릴 때마다 커밋과 배포 전에 공개 문서와 예제 전체, Storybook MDX·스토리, GitHub Pages 데모·문서, shadcn 레지스트리 원본·생성물, 한·영 CHANGELOG를 점검하고 해당 버전의 실제 동작과 일치하도록 갱신합니다.

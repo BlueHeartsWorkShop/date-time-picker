@@ -1,10 +1,11 @@
-import remarkGfm from "remark-gfm";
 import type { StorybookConfig } from "@storybook/react-vite";
+import remarkGfm from "remark-gfm";
 
 const config: StorybookConfig & {
-  mdxLoaderOptions?: (
-    base: { mdxCompileOptions?: { remarkPlugins?: unknown[]; [key: string]: unknown }; [key: string]: unknown }
-  ) => Record<string, unknown>;
+  mdxLoaderOptions?: (base: {
+    mdxCompileOptions?: { remarkPlugins?: unknown[]; [key: string]: unknown };
+    [key: string]: unknown;
+  }) => Record<string, unknown>;
 } = {
   stories: [
     "../src/stories/**/*.mdx",
@@ -24,15 +25,13 @@ const config: StorybookConfig & {
     },
     "@storybook/addon-a11y"
   ],
-  mdxLoaderOptions: base => {
+  mdxLoaderOptions: (base) => {
     const existing = base.mdxCompileOptions?.remarkPlugins ?? [];
     return {
       ...base,
       mdxCompileOptions: {
         ...base.mdxCompileOptions,
-        remarkPlugins: existing.includes(remarkGfm)
-          ? existing
-          : [...existing, remarkGfm]
+        remarkPlugins: existing.includes(remarkGfm) ? existing : [...existing, remarkGfm]
       }
     };
   },

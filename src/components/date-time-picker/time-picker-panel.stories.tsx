@@ -1,14 +1,9 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { timePickerPanelArgTypes } from "@/stories/argTypes";
-import {
-  Bi,
-  bi,
-  useStoryDateFnsLocale,
-  useStoryLocale
-} from "@/stories/i18n";
+import { Bi, bi, useStoryDateFnsLocale, useStoryLocale } from "@/stories/i18n";
 import { TimePickerPanel, type TimePickerPanelProps } from "./time-picker-panel";
 
 function ControlledTimePanel(
@@ -66,7 +61,7 @@ function ControlledTimePanel(
           {...rest}
           locale={activeLocale}
           value={value}
-          onChange={next => {
+          onChange={(next) => {
             setValue(next);
             rest.onChange?.(next);
           }}
@@ -117,7 +112,7 @@ export const TwelveHourAMPM: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledTimePanel
       {...args}
       noteEn="Use AM/PM toggle, scroll columns, or focus an input and press ArrowUp / ArrowDown."
@@ -143,7 +138,7 @@ export const TwentyFourHourStep15: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledTimePanel
       {...args}
       noteEn="Only 00, 15, 30, and 45 minute options appear and ArrowUp/ArrowDown steps by 15 minutes."
@@ -169,7 +164,7 @@ export const NoonAndMidnightPresets: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledTimePanel
       {...args}
       showPresets

@@ -1,13 +1,9 @@
 import { addDays } from "date-fns";
-import { createLocalDate } from "../../src/lib/date-construction";
 import { arSA, de, enUS, faIR, ja, ko, th } from "date-fns/locale";
 import { describe, expect, it } from "vitest";
 import {
-  formatDateTimeDisplay,
-  parseTimeSegmentInput
-} from "../../src/lib/date-time";
-import {
   buildCalendarLocaleTag,
+  type CalendarSystem,
   createCalendarDateLibOverrides,
   createCalendarFormatters,
   getCalendarDateParts,
@@ -21,9 +17,10 @@ import {
   getLocaleWeekendDays,
   normalizeLocalizedDigits,
   setCalendarDatePart,
-  stepCalendarDatePart,
-  type CalendarSystem
+  stepCalendarDatePart
 } from "../../src/lib/calendar-systems";
+import { createLocalDate } from "../../src/lib/date-construction";
+import { formatDateTimeDisplay, parseTimeSegmentInput } from "../../src/lib/date-time";
 
 describe("locale helpers", () => {
   it("resolves direction, weekend, calendar and segment order", () => {
@@ -42,9 +39,9 @@ describe("locale helpers", () => {
   });
 
   it("replaces existing unicode extensions", () => {
-    expect(
-      buildCalendarLocaleTag("th-TH-u-ca-buddhist", "gregory", "thai")
-    ).toBe("th-TH-u-ca-gregory-nu-thai");
+    expect(buildCalendarLocaleTag("th-TH-u-ca-buddhist", "gregory", "thai")).toBe(
+      "th-TH-u-ca-gregory-nu-thai"
+    );
   });
 });
 
@@ -169,18 +166,13 @@ describe("buildCalendarLocaleTag", () => {
     expect(buildCalendarLocaleTag("fa-IR", "persian", "arabext")).toBe(
       "fa-IR-u-ca-persian-nu-arabext"
     );
-    expect(buildCalendarLocaleTag("en-US", undefined, "thai")).toBe(
-      "en-US-u-nu-thai"
-    );
+    expect(buildCalendarLocaleTag("en-US", undefined, "thai")).toBe("en-US-u-nu-thai");
   });
 
   it("strips duplicate extensions", () => {
-    expect(
-      buildCalendarLocaleTag(
-        "ar-SA-u-ca-gregory-nu-latn",
-        "islamic-umalqura"
-      )
-    ).toBe("ar-SA-u-ca-islamic-umalqura");
+    expect(buildCalendarLocaleTag("ar-SA-u-ca-gregory-nu-latn", "islamic-umalqura")).toBe(
+      "ar-SA-u-ca-islamic-umalqura"
+    );
   });
 
   it("falls back to en-US for malformed codes", () => {
@@ -242,17 +234,13 @@ describe.each([
   it("lists 13 distinct contiguous months", () => {
     expect(lib.getYear!(sample)).toBe(year);
     expect(months).toHaveLength(13);
-    const keys = months.map(
-      month => getCalendarDateParts(month, calendar).monthKey
-    );
+    const keys = months.map((month) => getCalendarDateParts(month, calendar).monthKey);
     expect(new Set(keys).size).toBe(13);
     months.slice(1).forEach((month, index) => {
       const previous = months[index] ?? first;
-      expect(addDays(lib.endOfMonth!(previous), 1).getDate()).toBe(
-        month.getDate()
-      );
+      expect(addDays(lib.endOfMonth!(previous), 1).getDate()).toBe(month.getDate());
     });
-    expect(months.map(month => lib.getMonth!(month))).toEqual(
+    expect(months.map((month) => lib.getMonth!(month))).toEqual(
       Array.from({ length: 13 }, (_, index) => index)
     );
   });
@@ -273,22 +261,18 @@ it("names both Adar months in a Hebrew leap year", () => {
   const captions = lib.eachMonthOfInterval!({
     start: lib.startOfYear!(sample),
     end: lib.endOfYear!(sample)
-  }).map(month => formatters.formatCaption!(month));
-  expect(captions.some(caption => /Adar I\b/.test(caption))).toBe(true);
-  expect(captions.some(caption => /Adar II\b/.test(caption))).toBe(true);
+  }).map((month) => formatters.formatCaption!(month));
+  expect(captions.some((caption) => /Adar I\b/.test(caption))).toBe(true);
+  expect(captions.some((caption) => /Adar II\b/.test(caption))).toBe(true);
 });
 
 it("marks the leap sixth month of the Chinese year 2025", () => {
   const lib = createCalendarDateLibOverrides("chinese")!;
   const sample = new Date(2025, 4, 15);
-  const sixthMonths = lib
-    .eachMonthOfInterval!({
-      start: lib.startOfYear!(sample),
-      end: lib.endOfYear!(sample)
-    })
-    .filter(
-      month => getCalendarDateParts(month, "chinese").monthNumber === 6
-    );
+  const sixthMonths = lib.eachMonthOfInterval!({
+    start: lib.startOfYear!(sample),
+    end: lib.endOfYear!(sample)
+  }).filter((month) => getCalendarDateParts(month, "chinese").monthNumber === 6);
   expect(sixthMonths).toHaveLength(2);
 });
 
@@ -320,9 +304,7 @@ describe("formatDateTimeDisplay", () => {
     ["arab", "٢٠٢٦"],
     ["thai", "๒๐๒๖"]
   ] as const)("formats %s numerals", (numerals, year) => {
-    expect(
-      formatDateTimeDisplay(sample, { locale: enUS, numerals })
-    ).toContain(year);
+    expect(formatDateTimeDisplay(sample, { locale: enUS, numerals })).toContain(year);
   });
 
   it.each([
@@ -336,15 +318,9 @@ describe("formatDateTimeDisplay", () => {
   });
 
   it("keeps the default Korean and English Gregorian output", () => {
-    expect(formatDateTimeDisplay(sample)).toBe(
-      "2026년 5월 15일 (금) 오후 02:30"
-    );
-    expect(formatDateTimeDisplay(sample, { locale: ko })).toBe(
-      "2026년 5월 15일 (금) 오후 02:30"
-    );
-    expect(formatDateTimeDisplay(sample, { locale: enUS })).toBe(
-      "May 15, 2026 (Fri) 02:30 PM"
-    );
+    expect(formatDateTimeDisplay(sample)).toBe("2026년 5월 15일 (금) 오후 02:30");
+    expect(formatDateTimeDisplay(sample, { locale: ko })).toBe("2026년 5월 15일 (금) 오후 02:30");
+    expect(formatDateTimeDisplay(sample, { locale: enUS })).toBe("May 15, 2026 (Fri) 02:30 PM");
   });
 });
 
@@ -362,7 +338,7 @@ const NON_GREGORIAN: CalendarSystem[] = [
   "coptic"
 ];
 
-describe.each(NON_GREGORIAN)("%s DateLib overrides", calendar => {
+describe.each(NON_GREGORIAN)("%s DateLib overrides", (calendar) => {
   const lib = createCalendarDateLibOverrides(calendar)!;
   const sample = new Date(2026, 4, 15, 14, 30);
 
@@ -390,7 +366,7 @@ describe.each(NON_GREGORIAN)("%s DateLib overrides", calendar => {
     const years = lib.eachYearOfInterval!({
       start: new Date(2000, 0, 1),
       end: new Date(2040, 0, 1)
-    }).map(date => lib.getYear!(date));
+    }).map((date) => lib.getYear!(date));
     expect(years.length).toBeGreaterThan(38);
     years.slice(1).forEach((value, index) => {
       expect(value).toBe((years[index] ?? 0) + 1);
@@ -399,12 +375,7 @@ describe.each(NON_GREGORIAN)("%s DateLib overrides", calendar => {
 });
 
 it("leaves Gregorian-aligned calendars to date-fns", () => {
-  for (const calendar of [
-    "gregory",
-    "buddhist",
-    "japanese",
-    "roc"
-  ] as const) {
+  for (const calendar of ["gregory", "buddhist", "japanese", "roc"] as const) {
     expect(createCalendarDateLibOverrides(calendar)).toBeUndefined();
   }
 });
@@ -544,7 +515,9 @@ describe("calendar boundary regressions", () => {
       stepCalendarDatePart(sample, "hebrew", "year", 1)
     ]) {
       expect(getCalendarDateParts(target, "hebrew")).toMatchObject({
-        year: 5785, monthKey: "Adar", day: parts.day
+        year: 5785,
+        monthKey: "Adar",
+        day: parts.day
       });
       expect(target.getHours()).toBe(14);
       expect(target.getMinutes()).toBe(30);
@@ -559,10 +532,13 @@ describe("calendar boundary regressions", () => {
     expect(stepCalendarDatePart(sample, "roc", "year", 1)).toEqual(earlier);
     expect(stepCalendarDatePart(earlier, "roc", "year", -1)).toEqual(sample);
     expect(stepCalendarDatePart(sample, "roc", "year", -1)).toEqual(sample);
-    expect(getCalendarDateParts(new Date(1912, 9, 10), "roc")).toMatchObject({ era: "Minguo", year: 1 });
+    expect(getCalendarDateParts(new Date(1912, 9, 10), "roc")).toMatchObject({
+      era: "Minguo",
+      year: 1
+    });
   });
 
-  it.each(["chinese", "dangi"] as const)("distinguishes leap month six in %s", calendar => {
+  it.each(["chinese", "dangi"] as const)("distinguishes leap month six in %s", (calendar) => {
     const regular = getCalendarDateParts(new Date(2025, 6, 1), calendar);
     const leap = getCalendarDateParts(new Date(2025, 6, 28), calendar);
     expect(regular).toMatchObject({ monthNumber: 6, isLeapMonth: false });

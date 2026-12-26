@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Library ESM (dist/index.js)",
+    "path": "dist/index.js",
+    "limit": "30 kB"
+  },
+  {
+    "name": "Server-safe utils ESM (dist/utils.js)",
+    "path": "dist/utils.js",
+    "limit": "10 kB"
+  },
+  {
+    "name": "Isolated styles (dist/styles.css)",
+    "path": "dist/styles.css",
+    "limit": "15 kB"
+  }
+]

@@ -1,5 +1,5 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import {
   DateTimePickerPanel,
   type DateTimePickerTheme,
@@ -36,12 +36,8 @@ function ThemePair({
   variant?: DateTimePickerVariant;
 }) {
   const locale = useStoryDateFnsLocale();
-  const [lightVal, setLightVal] = React.useState(
-    () => new Date(2026, 4, 15, 14, 30, 0, 0)
-  );
-  const [darkVal, setDarkVal] = React.useState(
-    () => new Date(2026, 4, 15, 14, 30, 0, 0)
-  );
+  const [lightVal, setLightVal] = React.useState(() => new Date(2026, 4, 15, 14, 30, 0, 0));
+  const [darkVal, setDarkVal] = React.useState(() => new Date(2026, 4, 15, 14, 30, 0, 0));
 
   return (
     <div className="flex flex-col gap-3">

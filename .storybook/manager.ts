@@ -1,6 +1,6 @@
 import { addons } from "storybook/manager-api";
 
-addons.register("locale", api => {
+addons.register("locale", (api) => {
   const apply = () => {
     const globals = api.getGlobals() ?? {};
     const locale = globals.locale === "ko" ? "ko" : "en";

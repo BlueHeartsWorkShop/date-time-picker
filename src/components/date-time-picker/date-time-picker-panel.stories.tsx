@@ -1,16 +1,11 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
+import * as React from "react";
 import { dateTimePickerPanelArgTypes } from "@/stories/argTypes";
 import { Bi, bi, useStoryDateFnsLocale } from "@/stories/i18n";
-import {
-  DateTimePickerPanel,
-  type DateTimePickerPanelProps
-} from "./date-time-picker-panel";
+import { DateTimePickerPanel, type DateTimePickerPanelProps } from "./date-time-picker-panel";
 
-function ControlledPanel(
-  props: DateTimePickerPanelProps & { noteEn?: string; noteKo?: string }
-) {
+function ControlledPanel(props: DateTimePickerPanelProps & { noteEn?: string; noteKo?: string }) {
   const { noteEn, noteKo, ...rest } = props;
   const storyLocale = useStoryDateFnsLocale();
   const activeLocale = rest.locale ?? storyLocale;
@@ -30,12 +25,12 @@ function ControlledPanel(
           {...rest}
           locale={activeLocale}
           value={value}
-          onChange={next => {
+          onChange={(next) => {
             setValue(next);
             setLastAction("onChange");
             rest.onChange?.(next);
           }}
-          onConfirm={confirmed => {
+          onConfirm={(confirmed) => {
             setValue(confirmed);
             setLastAction("onConfirm");
             rest.onConfirm?.(confirmed);
@@ -47,8 +42,7 @@ function ControlledPanel(
         />
       </div>
       <p className="sb-result">
-        {format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })} · event:{" "}
-        {lastAction}
+        {format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })} · event: {lastAction}
       </p>
     </div>
   );
@@ -91,7 +85,7 @@ export const InlineDefault: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledPanel
       {...args}
       noteEn="Changes emit onChange immediately; footer Confirm/Cancel trigger onConfirm and onCancel."
@@ -117,7 +111,7 @@ export const Inline24HourWithoutFooter: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledPanel
       {...args}
       noteEn="Footer is hidden; useful when embedding directly inside forms or inspector sidebars."
@@ -145,7 +139,7 @@ export const ClampedNowProvider: Story = {
       }
     }
   },
-  render: args => (
+  render: (args) => (
     <ControlledPanel
       {...args}
       noteEn="Click Now to observe automatic clamping from 2026-05-25 22:00 to maxDate 2026-05-20 18:00."

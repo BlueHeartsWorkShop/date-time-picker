@@ -10,9 +10,6 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: false,
-    include: [
-      "tests/specs/date-time-domain.spec.ts",
-      "tests/specs/calendar-systems.spec.ts"
-    ]
+    include: ["tests/specs/date-time-domain.spec.ts", "tests/specs/calendar-systems.spec.ts"]
   }
 });

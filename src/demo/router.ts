@@ -11,18 +11,12 @@ export const BASE = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 
 export const REPO_URL = "https://github.com/blueheart0/date-time-picker";
-export const NPM_URL =
-  "https://www.npmjs.com/package/@blueheart0/date-time-picker";
+export const NPM_URL = "https://www.npmjs.com/package/@blueheart0/date-time-picker";
 export const STORYBOOK_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_STORYBOOK_URL ?? "http://localhost:6006")
   : `${BASE}storybook/`;
 
-export const DOC_SLUGS: readonly DocSlug[] = [
-  "api",
-  "theming",
-  "customizing",
-  "testing"
-];
+export const DOC_SLUGS: readonly DocSlug[] = ["api", "theming", "customizing", "testing"];
 
 function stripBase(pathname: string): string {
   const normalizedBase = BASE === "./" ? "/" : BASE;
@@ -45,10 +39,7 @@ export function parseRoute(pathname: string): Route {
     segments.shift();
   }
 
-  if (
-    segments.length === 0 ||
-    (segments.length === 1 && segments[0] === "index.html")
-  ) {
+  if (segments.length === 0 || (segments.length === 1 && segments[0] === "index.html")) {
     return { page: "home", lang };
   }
 

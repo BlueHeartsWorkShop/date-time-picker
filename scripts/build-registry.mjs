@@ -22,7 +22,12 @@ const ALLOWED_FILE_TYPES = new Set([
 const manifestRaw = await readFile(registryManifestPath, "utf8");
 const manifest = JSON.parse(manifestRaw);
 
-if (!manifest.$schema || !manifest.name || !Array.isArray(manifest.items) || manifest.items.length === 0) {
+if (
+  !manifest.$schema ||
+  !manifest.name ||
+  !Array.isArray(manifest.items) ||
+  manifest.items.length === 0
+) {
   throw new Error("Invalid registry.json: expected $schema, name, and non-empty items array.");
 }
 
@@ -42,7 +47,10 @@ for (const item of manifest.items) {
     if (!ALLOWED_FILE_TYPES.has(fileEntry.type)) {
       throw new Error(`Unsupported file type "${fileEntry.type}" in item "${item.name}".`);
     }
-    if ((fileEntry.type === "registry:file" || fileEntry.type === "registry:page") && !fileEntry.target) {
+    if (
+      (fileEntry.type === "registry:file" || fileEntry.type === "registry:page") &&
+      !fileEntry.target
+    ) {
       throw new Error(`File "${fileEntry.path}" in "${item.name}" requires a "target" field.`);
     }
 
@@ -58,7 +66,7 @@ for (const item of manifest.items) {
   }
 
   // Verify local import closure so standalone shadcn CLI installs never miss files
-  const includedPaths = new Set(compiledFiles.map(f => f.path));
+  const includedPaths = new Set(compiledFiles.map((f) => f.path));
   const registryDeps = new Set(item.registryDependencies ?? []);
   for (const file of compiledFiles) {
     if (!/\.(ts|tsx)$/.test(file.path)) continue;
@@ -89,7 +97,7 @@ for (const item of manifest.items) {
         path.join(resolvedBase, "index.ts"),
         path.join(resolvedBase, "index.tsx")
       ];
-      if (!candidates.some(c => includedPaths.has(c))) {
+      if (!candidates.some((c) => includedPaths.has(c))) {
         throw new Error(
           `Registry item "${item.name}" file "${file.path}" imports "${spec}", which is not included in item.files.`
         );
@@ -138,7 +146,7 @@ if (checkMode) {
     }
   }
   if (mismatches.length > 0) {
-    console.error("Registry check failed:\n" + mismatches.map(m => `  - ${m}`).join("\n"));
+    console.error(`Registry check failed:\n${mismatches.map((m) => `  - ${m}`).join("\n")}`);
     process.exit(1);
   }
   console.log(`Registry check passed (${builtItems.length} files up to date in public/r/).`);

@@ -1,10 +1,10 @@
-import { constructFrom, format, startOfDay, type Locale } from "date-fns";
+import { constructFrom, format, type Locale, startOfDay } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
   buildCalendarLocaleTag,
-  normalizeLocalizedDigits,
   type CalendarNumerals,
-  type CalendarSystem
+  type CalendarSystem,
+  normalizeLocalizedDigits
 } from "./calendar-systems";
 
 import { createLocalDate, createUtcDate, WallDate } from "./date-construction";
@@ -58,9 +58,7 @@ export function setHourInCycle(
   meridiem?: Meridiem,
   preserveSeconds = false
 ): Date {
-  const next = preserveSeconds
-    ? normalizeToGranularity(date, "second")
-    : normalizeToMinute(date);
+  const next = preserveSeconds ? normalizeToGranularity(date, "second") : normalizeToMinute(date);
 
   if (hourCycle === 24) {
     const clamped = Math.min(23, Math.max(0, Math.trunc(displayHour)));
@@ -83,14 +81,8 @@ export function setHourInCycle(
   return next;
 }
 
-export function setMinutesValue(
-  date: Date,
-  minutes: number,
-  preserveSeconds = false
-): Date {
-  const next = preserveSeconds
-    ? normalizeToGranularity(date, "second")
-    : normalizeToMinute(date);
+export function setMinutesValue(date: Date, minutes: number, preserveSeconds = false): Date {
+  const next = preserveSeconds ? normalizeToGranularity(date, "second") : normalizeToMinute(date);
   const clamped = Math.min(59, Math.max(0, Math.trunc(minutes)));
   next.setMinutes(clamped);
   return next;
@@ -108,9 +100,7 @@ export function toggleMeridiem(
   targetMeridiem: Meridiem,
   preserveSeconds = false
 ): Date {
-  const next = preserveSeconds
-    ? normalizeToGranularity(date, "second")
-    : normalizeToMinute(date);
+  const next = preserveSeconds ? normalizeToGranularity(date, "second") : normalizeToMinute(date);
   if (getMeridiem(next) === targetMeridiem) {
     return next;
   }
@@ -138,9 +128,7 @@ export function mergeDatePreserveTime(
 }
 
 export function normalizeMinuteStep(minuteStep = 1): number {
-  return Number.isInteger(minuteStep) && minuteStep >= 1 && minuteStep <= 30
-    ? minuteStep
-    : 1;
+  return Number.isInteger(minuteStep) && minuteStep >= 1 && minuteStep <= 30 ? minuteStep : 1;
 }
 
 export function generateHourOptions(hourCycle: HourCycle): number[] {
@@ -279,10 +267,7 @@ export function getDateTimeBounds({
   };
 }
 
-export function isTimeDisabled(
-  candidate: Date,
-  options?: TimeConstraintOptions
-): boolean {
+export function isTimeDisabled(candidate: Date, options?: TimeConstraintOptions): boolean {
   const granularity = options?.granularity;
   const normalized = normalizeToGranularity(candidate, granularity);
   const { minDate, maxDate, disabledTime } = options ?? {};
@@ -305,7 +290,7 @@ export function isDateTimeDisabled(
   const { minDate, maxDate } = getDateTimeBounds(options);
   if (!minDate && !maxDate && !disabledDate && !disabledTime) return false;
 
-  const toWall = (date: Date) => timeZone ? toZonedWallDate(date, timeZone) : date;
+  const toWall = (date: Date) => (timeZone ? toZonedWallDate(date, timeZone) : date);
   const wall = toWall(candidate);
   if (disabledDate?.(startOfDay(wall))) return true;
   const normalizedWall = normalizeToGranularity(wall, granularity);
@@ -318,8 +303,11 @@ export function isDateTimeDisabled(
     const comparable = toComparable(candidate, normalizedWall);
     const comparableBound = (date: Date) =>
       toComparable(date, normalizeToGranularity(toWall(date), granularity));
-    if ((minDate && comparable < comparableBound(minDate)) ||
-      (maxDate && comparable > comparableBound(maxDate))) return true;
+    if (
+      (minDate && comparable < comparableBound(minDate)) ||
+      (maxDate && comparable > comparableBound(maxDate))
+    )
+      return true;
   }
   return disabledTime?.(normalizedWall) ?? false;
 }
@@ -342,7 +330,7 @@ export function isHourDisabled(
   const minuteOptions = generateMinuteOptions(options?.minuteStep);
   const preserveSeconds = options?.granularity === "second";
   const hourCandidate = setHourInCycle(date, displayHour, hourCycle, meridiem, preserveSeconds);
-  return minuteOptions.every(minute =>
+  return minuteOptions.every((minute) =>
     isTimeDisabled(setMinutesValue(hourCandidate, minute, preserveSeconds), options)
   );
 }
@@ -352,7 +340,7 @@ export function isMeridiemDisabled(
   targetMeridiem: Meridiem,
   options?: TimeConstraintOptions & { minuteStep?: number }
 ): boolean {
-  return generateHourOptions(12).every(hour =>
+  return generateHourOptions(12).every((hour) =>
     isHourDisabled(date, hour, 12, targetMeridiem, options)
   );
 }
@@ -397,7 +385,7 @@ function getZonedWallTimestamp(date: Date, timeZone: string): number {
   }
   const parts = formatter.formatToParts(date);
   const read = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find(part => part.type === type)?.value;
+    parts.find((part) => part.type === type)?.value;
   const year = Number(read("year"));
   return createUtcDate(
     read("era") === "BC" ? 1 - year : year,
@@ -410,19 +398,13 @@ function getZonedWallTimestamp(date: Date, timeZone: string): number {
   ).getTime();
 }
 
-export function getTimeZoneShortName(
-  date: Date,
-  timeZone: string,
-  locale?: Locale
-): string {
+export function getTimeZoneShortName(date: Date, timeZone: string, locale?: Locale): string {
   try {
     const formatter = new Intl.DateTimeFormat(locale?.code ?? "en-US", {
       timeZone,
       timeZoneName: "short"
     });
-    const part = formatter
-      .formatToParts(date)
-      .find(item => item.type === "timeZoneName");
+    const part = formatter.formatToParts(date).find((item) => item.type === "timeZoneName");
     return part?.value ?? "";
   } catch {
     return "";
@@ -447,11 +429,18 @@ export function fromZonedWallDate(
   referenceDate?: Date | null
 ): Date {
   try {
-    const target = wallDate instanceof WallDate ? wallDate.getTime() : createUtcDate(
-      wallDate.getFullYear(), wallDate.getMonth(), wallDate.getDate(),
-      wallDate.getHours(), wallDate.getMinutes(), wallDate.getSeconds(),
-      wallDate.getMilliseconds()
-    ).getTime();
+    const target =
+      wallDate instanceof WallDate
+        ? wallDate.getTime()
+        : createUtcDate(
+            wallDate.getFullYear(),
+            wallDate.getMonth(),
+            wallDate.getDate(),
+            wallDate.getHours(),
+            wallDate.getMinutes(),
+            wallDate.getSeconds(),
+            wallDate.getMilliseconds()
+          ).getTime();
     const wallAt = (instant: number) => getZonedWallTimestamp(new Date(instant), timeZone);
     const offsetAt = (instant: number) => wallAt(instant) - instant;
     if (isValidDate(referenceDate)) {
@@ -494,34 +483,22 @@ function getDefaultFormatString(
   if (isKoreanLocale(locale)) {
     if (granularity === "day") return "yyyy년 M월 d일 (EEE)";
     if (granularity === "hour") {
-      return hourCycle === 24
-        ? "yyyy년 M월 d일 (EEE) HH시"
-        : "yyyy년 M월 d일 (EEE) a hh시";
+      return hourCycle === 24 ? "yyyy년 M월 d일 (EEE) HH시" : "yyyy년 M월 d일 (EEE) a hh시";
     }
     if (granularity === "second") {
-      return hourCycle === 24
-        ? "yyyy년 M월 d일 (EEE) HH:mm:ss"
-        : "yyyy년 M월 d일 (EEE) a hh:mm:ss";
+      return hourCycle === 24 ? "yyyy년 M월 d일 (EEE) HH:mm:ss" : "yyyy년 M월 d일 (EEE) a hh:mm:ss";
     }
-    return hourCycle === 24
-      ? "yyyy년 M월 d일 (EEE) HH:mm"
-      : "yyyy년 M월 d일 (EEE) a hh:mm";
+    return hourCycle === 24 ? "yyyy년 M월 d일 (EEE) HH:mm" : "yyyy년 M월 d일 (EEE) a hh:mm";
   }
 
   if (granularity === "day") return "MMM d, yyyy (EEE)";
   if (granularity === "hour") {
-    return hourCycle === 24
-      ? "MMM d, yyyy (EEE) HH'h'"
-      : "MMM d, yyyy (EEE) hh a";
+    return hourCycle === 24 ? "MMM d, yyyy (EEE) HH'h'" : "MMM d, yyyy (EEE) hh a";
   }
   if (granularity === "second") {
-    return hourCycle === 24
-      ? "MMM d, yyyy (EEE) HH:mm:ss"
-      : "MMM d, yyyy (EEE) hh:mm:ss a";
+    return hourCycle === 24 ? "MMM d, yyyy (EEE) HH:mm:ss" : "MMM d, yyyy (EEE) hh:mm:ss a";
   }
-  return hourCycle === 24
-    ? "MMM d, yyyy (EEE) HH:mm"
-    : "MMM d, yyyy (EEE) hh:mm a";
+  return hourCycle === 24 ? "MMM d, yyyy (EEE) HH:mm" : "MMM d, yyyy (EEE) hh:mm a";
 }
 
 function formatWithIntl(
@@ -585,22 +562,14 @@ export function formatDateTimeDisplay(
   if (useIntl) {
     formatted = formatWithIntl(
       date,
-      buildCalendarLocaleTag(
-        locale.code ?? "en-US",
-        calendar,
-        options?.numerals
-      ),
+      buildCalendarLocaleTag(locale.code ?? "en-US", calendar, options?.numerals),
       hourCycle,
       granularity,
       options?.timeZone
     );
   } else {
-    const displayDate = options?.timeZone
-      ? toZonedWallDate(date, options.timeZone)
-      : date;
-    const formatStr =
-      options?.formatStr ??
-      getDefaultFormatString(locale, hourCycle, granularity);
+    const displayDate = options?.timeZone ? toZonedWallDate(date, options.timeZone) : date;
+    const formatStr = options?.formatStr ?? getDefaultFormatString(locale, hourCycle, granularity);
     formatted = format(displayDate, formatStr, { locale });
   }
 

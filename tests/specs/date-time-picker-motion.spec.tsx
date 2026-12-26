@@ -2,17 +2,17 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import axe from "axe-core";
 import { enUS } from "date-fns/locale";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Calendar } from "@/components/ui/calendar";
 import {
   DateTimeField,
   DateTimePicker,
+  type DateTimePickerMotion,
   DateTimePickerPanel,
   DateTimeRangePicker,
   DateTimeRangePickerPanel,
-  TimePickerPanel,
   dtpMotionClassMap,
-  type DateTimePickerMotion
+  TimePickerPanel
 } from "@/components/date-time-picker";
+import { Calendar } from "@/components/ui/calendar";
 
 const VALUE = new Date(2026, 4, 15, 9, 30);
 const MOTIONS: DateTimePickerMotion[] = ["default", "spring", "subtle", "none"];
@@ -40,7 +40,7 @@ function expectMotion(selector: string, motion: DateTimePickerMotion) {
 }
 
 describe("motion prop", () => {
-  it.each(MOTIONS)("applies %s to the popover picker", motion => {
+  it.each(MOTIONS)("applies %s to the popover picker", (motion) => {
     render(<DateTimePicker motion={motion} value={VALUE} defaultOpen />);
 
     expectMotion('[data-slot="date-time-picker"]', motion);
@@ -49,26 +49,15 @@ describe("motion prop", () => {
     expectMotion('[data-slot="time-picker-panel"]', motion);
   });
 
-  it.each(MOTIONS)("applies %s to the dialog picker", motion => {
-    render(
-      <DateTimePicker motion={motion} mode="dialog" value={VALUE} defaultOpen />
-    );
+  it.each(MOTIONS)("applies %s to the dialog picker", (motion) => {
+    render(<DateTimePicker motion={motion} mode="dialog" value={VALUE} defaultOpen />);
 
     expectMotion('[data-slot="dialog-content"]', motion);
-    expect(query('[data-slot="dialog-overlay"]')).toHaveAttribute(
-      "data-motion",
-      motion
-    );
+    expect(query('[data-slot="dialog-overlay"]')).toHaveAttribute("data-motion", motion);
   });
 
-  it.each(MOTIONS)("applies %s to the range picker", motion => {
-    render(
-      <DateTimeRangePicker
-        motion={motion}
-        value={{ from: VALUE, to: VALUE }}
-        defaultOpen
-      />
-    );
+  it.each(MOTIONS)("applies %s to the range picker", (motion) => {
+    render(<DateTimeRangePicker motion={motion} value={{ from: VALUE, to: VALUE }} defaultOpen />);
 
     expectMotion('[data-slot="date-time-range-picker"]', motion);
     expectMotion('[data-slot="popover-content"]', motion);
@@ -97,9 +86,7 @@ describe("Calendar month transition", () => {
   });
 
   it("follows a controlled month prop", () => {
-    const { rerender } = render(
-      <Calendar mode="single" month={new Date(2026, 4, 1)} />
-    );
+    const { rerender } = render(<Calendar mode="single" month={new Date(2026, 4, 1)} />);
     const grid = query('[data-slot="calendar-month-grid"]');
 
     rerender(<Calendar mode="single" month={new Date(2026, 5, 1)} />);
@@ -130,9 +117,7 @@ describe("header summary tick", () => {
 
 describe("TimePickerPanel scroll behavior", () => {
   function renderAndChange(motion?: DateTimePickerMotion) {
-    const scroll = vi
-      .spyOn(Element.prototype, "scrollIntoView")
-      .mockImplementation(() => {});
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
     const onChange = () => {};
     const { rerender } = render(
       <TimePickerPanel value={VALUE} onChange={onChange} motion={motion} />
@@ -145,11 +130,7 @@ describe("TimePickerPanel scroll behavior", () => {
     scroll.mockClear();
 
     rerender(
-      <TimePickerPanel
-        value={new Date(2026, 4, 15, 10, 45)}
-        onChange={onChange}
-        motion={motion}
-      />
+      <TimePickerPanel value={new Date(2026, 4, 15, 10, 45)} onChange={onChange} motion={motion} />
     );
     expect(scroll).toHaveBeenCalled();
     return scroll;
@@ -173,7 +154,7 @@ describe("TimePickerPanel scroll behavior", () => {
 
   it("jumps when the user prefers reduced motion", () => {
     const original = window.matchMedia;
-    vi.spyOn(window, "matchMedia").mockImplementation(query => ({
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
       ...original(query),
       matches: query === "(prefers-reduced-motion: reduce)"
     }));
@@ -189,18 +170,11 @@ describe("TimePickerPanel scroll behavior", () => {
 describe("sliding pill index", () => {
   it("follows AM/PM", () => {
     const onChange = () => {};
-    const { rerender } = render(
-      <TimePickerPanel value={VALUE} onChange={onChange} />
-    );
+    const { rerender } = render(<TimePickerPanel value={VALUE} onChange={onChange} />);
     const meridiem = query('[data-slot="time-picker-meridiem"]');
     expect(meridiem).toHaveAttribute("data-active-index", "0");
 
-    rerender(
-      <TimePickerPanel
-        value={new Date(2026, 4, 15, 21, 30)}
-        onChange={onChange}
-      />
-    );
+    rerender(<TimePickerPanel value={new Date(2026, 4, 15, 21, 30)} onChange={onChange} />);
     expect(meridiem).toHaveAttribute("data-active-index", "1");
   });
 
@@ -220,8 +194,7 @@ describe("sliding pill index", () => {
 describe("range hover preview", () => {
   const day = (date: number) => query(`button[data-day="2026-05-${date}"]`);
   const previewCount = () =>
-    document.querySelectorAll("[data-range-preview], [data-range-preview-end]")
-      .length;
+    document.querySelectorAll("[data-range-preview], [data-range-preview-end]").length;
 
   function renderPanel(from: Date | null) {
     render(
@@ -272,14 +245,7 @@ describe("rejected input shake", () => {
       hour: "11"
     }
   ])("shakes when $name rejects a typed hour", ({ props, hour }) => {
-    render(
-      <TimePickerPanel
-        locale={enUS}
-        value={VALUE}
-        onChange={() => {}}
-        {...props}
-      />
-    );
+    render(<TimePickerPanel locale={enUS} value={VALUE} onChange={() => {}} {...props} />);
     const inputs = query('[data-slot="time-picker-inputs"]');
     expect(inputs).not.toHaveAttribute("data-invalid-shake");
 
@@ -296,7 +262,7 @@ describe("rejected input shake", () => {
         locale={enUS}
         value={VALUE}
         onChange={onChange}
-        disabledTime={date => date.getMinutes() === 45}
+        disabledTime={(date) => date.getMinutes() === 45}
       />
     );
     const inputs = query('[data-slot="time-picker-inputs"]');
@@ -329,9 +295,7 @@ describe("motion styling hooks", () => {
   it("renders the scroll and calendar nav hooks", () => {
     render(<DateTimePickerPanel value={VALUE} />);
 
-    expect(
-      document.querySelectorAll('[data-slot="time-picker-scroll"]')
-    ).toHaveLength(2);
+    expect(document.querySelectorAll('[data-slot="time-picker-scroll"]')).toHaveLength(2);
     expect(query(".dtp-nav-prev")).toBeInTheDocument();
     expect(query(".dtp-nav-next")).toBeInTheDocument();
   });
@@ -339,13 +303,7 @@ describe("motion styling hooks", () => {
 
 describe("motion accessibility", () => {
   it("has no axe violations on the open spring range picker", async () => {
-    render(
-      <DateTimeRangePicker
-        motion="spring"
-        value={{ from: VALUE, to: VALUE }}
-        defaultOpen
-      />
-    );
+    render(<DateTimeRangePicker motion="spring" value={{ from: VALUE, to: VALUE }} defaultOpen />);
 
     const results = await axe.run(query('[data-slot="popover-content"]'), {
       rules: { "color-contrast": { enabled: false } }
@@ -354,17 +312,14 @@ describe("motion accessibility", () => {
     expect(results.violations).toEqual([]);
   });
 
-  it.each(["spring", "none"] as const)(
-    "has no axe violations with motion=%s",
-    async motion => {
-      render(<DateTimePicker motion={motion} value={VALUE} defaultOpen />);
+  it.each(["spring", "none"] as const)("has no axe violations with motion=%s", async (motion) => {
+    render(<DateTimePicker motion={motion} value={VALUE} defaultOpen />);
 
-      const results = await axe.run(query('[data-slot="popover-content"]'), {
-        // jsdom has no layout or canvas, so contrast cannot be computed.
-        rules: { "color-contrast": { enabled: false } }
-      });
+    const results = await axe.run(query('[data-slot="popover-content"]'), {
+      // jsdom has no layout or canvas, so contrast cannot be computed.
+      rules: { "color-contrast": { enabled: false } }
+    });
 
-      expect(results.violations).toEqual([]);
-    }
-  );
+    expect(results.violations).toEqual([]);
+  });
 });

@@ -1,8 +1,8 @@
-import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarClockIcon, XIcon } from "lucide-react";
 import { Direction } from "radix-ui";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,42 +11,38 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from "@/components/ui/popover";
-import {
-  getLocaleDirection,
   type CalendarNumerals,
   type CalendarSystem,
   type DateSegmentOrder,
+  getLocaleDirection,
   type TextDirection
 } from "@/lib/calendar-systems";
 import {
   clampDateTime,
-  formatDateTimeDisplay,
-  isValidDate,
-  isDateTimeDisabled,
   type DateTimeGranularity,
-  type HourCycle
+  formatDateTimeDisplay,
+  type HourCycle,
+  isDateTimeDisabled,
+  isValidDate
 } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
 import { DateTimeField } from "./date-time-field";
 import {
-  DateTimePickerPanel,
-  type DateTimePickerComponents,
-  type DateTimePickerPanelLabels,
-  type DateTimePickerPreset
-} from "./date-time-picker-panel";
-import {
-  dateTimePickerStyles as styles,
+  type DateTimePickerClassNames,
+  type DateTimePickerDesignProps,
   resolveDefaultLabels,
   resolveDesignClasses,
   resolveDesignDataAttrs,
-  type DateTimePickerClassNames,
-  type DateTimePickerDesignProps
+  dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
+import {
+  type DateTimePickerComponents,
+  DateTimePickerPanel,
+  type DateTimePickerPanelLabels,
+  type DateTimePickerPreset
+} from "./date-time-picker-panel";
 
 export type DateTimePickerMode = "popover" | "dialog" | "auto";
 
@@ -71,13 +67,13 @@ export function useResolvedOverlayMode(
   }, [mode, desktopModeMediaQuery]);
 
   const preferredMode = mode === "auto" ? (mobile ? "dialog" : "popover") : mode;
-  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(
-    () => open ? preferredMode : null
+  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(() =>
+    open ? preferredMode : null
   );
   if (open && activeMode === null) setActiveMode(preferredMode);
   if (!open && activeMode !== null) setActiveMode(null);
 
-  return open && mode === "auto" ? activeMode ?? preferredMode : preferredMode;
+  return open && mode === "auto" ? (activeMode ?? preferredMode) : preferredMode;
 }
 
 export function useOnPickerClose(open: boolean, onClose?: () => void) {
@@ -227,9 +223,7 @@ export function DateTimePicker({
   const defaults = resolveDefaultLabels(locale);
   const resolvedDir = dir ?? getLocaleDirection(locale);
   const resolvedPlaceholder = placeholder ?? defaults.placeholder;
-  const resolvedGranularity: DateTimeGranularity = showSeconds
-    ? "second"
-    : granularity;
+  const resolvedGranularity: DateTimeGranularity = showSeconds ? "second" : granularity;
   const needsPanelConfirmation = needConfirm ?? true;
   const isLocked = disabled || readOnly;
   const designProps: DateTimePickerDesignProps = {
@@ -248,14 +242,12 @@ export function DateTimePicker({
 
   const isValueControlled = value !== undefined;
   const safeDefaultValue = isValidDate(defaultValue) ? defaultValue : null;
-  const [uncontrolledValue, setUncontrolledValue] =
-    React.useState<Date | null>(safeDefaultValue);
+  const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(safeDefaultValue);
   const rawCurrentValue = isValueControlled ? value : uncontrolledValue;
   const currentValue = isValidDate(rawCurrentValue) ? rawCurrentValue : null;
 
   const isOpenControlled = open !== undefined;
-  const [uncontrolledOpen, setUncontrolledOpen] =
-    React.useState<boolean>(defaultOpen);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(defaultOpen);
   const isOpen = isOpenControlled ? open : uncontrolledOpen;
   const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery, isOpen);
   useOnPickerClose(isOpen, onClose);
@@ -295,9 +287,7 @@ export function DateTimePicker({
   };
 
   const panelValue = React.useMemo(
-    () =>
-      currentValue ??
-      clampDateTime(nowProvider(), minDate, maxDate, resolvedGranularity),
+    () => currentValue ?? clampDateTime(nowProvider(), minDate, maxDate, resolvedGranularity),
     [currentValue, nowProvider, minDate, maxDate, resolvedGranularity]
   );
 
@@ -314,12 +304,10 @@ export function DateTimePicker({
       })
     : resolvedPlaceholder;
 
-  const handleTriggerKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>
-  ) => {
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (
       clearable &&
-      Boolean(currentValue) &&
+      currentValue &&
       !disabled &&
       !readOnly &&
       (event.key === "Backspace" || event.key === "Delete")
@@ -381,19 +369,20 @@ export function DateTimePicker({
     </Button>
   );
 
-  const formInput = name || required ? (
-    <input
-      type="text"
-      className="sr-only pointer-events-none"
-      tabIndex={-1}
-      aria-hidden="true"
-      onChange={() => {}}
-      disabled={disabled}
-      name={name}
-      value={currentValue ? currentValue.toISOString() : ""}
-      required={required}
-    />
-  ) : null;
+  const formInput =
+    name || required ? (
+      <input
+        type="text"
+        className="sr-only pointer-events-none"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={() => {}}
+        disabled={disabled}
+        name={name}
+        value={currentValue ? currentValue.toISOString() : ""}
+        required={required}
+      />
+    ) : null;
 
   const panelElement = (
     <DateTimePickerPanel
@@ -439,8 +428,7 @@ export function DateTimePicker({
     />
   );
 
-  const showClearButton =
-    clearable && Boolean(currentValue) && !disabled && !readOnly;
+  const showClearButton = clearable && Boolean(currentValue) && !disabled && !readOnly;
 
   const renderTriggerArea = (Trigger: typeof PopoverTrigger) => {
     if (hideTrigger) {
@@ -466,10 +454,19 @@ export function DateTimePicker({
             id={id}
             value={currentValue}
             onChange={commitValue}
-            isCandidateDisabled={candidate => isDateTimeDisabled(candidate, {
-              minDate, maxDate, disablePast, disableFuture, disabledDate, disabledTime,
-              timeZone, granularity: resolvedGranularity, now: nowProvider()
-            })}
+            isCandidateDisabled={(candidate) =>
+              isDateTimeDisabled(candidate, {
+                minDate,
+                maxDate,
+                disablePast,
+                disableFuture,
+                disabledDate,
+                disabledTime,
+                timeZone,
+                granularity: resolvedGranularity,
+                now: nowProvider()
+              })
+            }
             hourCycle={hourCycle}
             minuteStep={minuteStep}
             secondStep={secondStep}
@@ -514,12 +511,7 @@ export function DateTimePicker({
         dir={resolvedDir}
         {...designAttrs}
         style={style}
-        className={cn(
-          styles.triggerWrapper,
-          designClasses,
-          classNames?.root,
-          className
-        )}
+        className={cn(styles.triggerWrapper, designClasses, classNames?.root, className)}
       >
         <Trigger asChild>{triggerButton}</Trigger>
         {formInput}
@@ -549,11 +541,7 @@ export function DateTimePicker({
             closeLabel={labels?.close ?? defaults.close}
             {...designAttrs}
             style={style}
-            className={cn(
-              styles.dialogContent,
-              designClasses,
-              classNames?.content
-            )}
+            className={cn(styles.dialogContent, designClasses, classNames?.content)}
           >
             <DialogTitle className="sr-only">
               {labels?.dialogTitle ?? defaults.dialogTitle}
@@ -579,11 +567,7 @@ export function DateTimePicker({
           aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
           {...designAttrs}
           style={style}
-          className={cn(
-            styles.popoverContent,
-            designClasses,
-            classNames?.content
-          )}
+          className={cn(styles.popoverContent, designClasses, classNames?.content)}
         >
           <div data-slot="date-time-picker-content" className="contents">
             {panelElement}

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** The playground picker; the Theme Studio renders its own panel further down. */
 function playground(page: Page) {
@@ -11,16 +11,12 @@ function playground(page: Page) {
 }
 
 function dayButton(scope: Locator, isoDay: string) {
-  return scope.locator(
-    `[data-slot="calendar-day-button"][data-day="${isoDay}"]`
-  );
+  return scope.locator(`[data-slot="calendar-day-button"][data-day="${isoDay}"]`);
 }
 
 /** Confirm is the last footer button in every language. */
 function confirmButton(scope: Locator) {
-  return scope
-    .locator('[data-slot="date-time-picker-footer"] button')
-    .last();
+  return scope.locator('[data-slot="date-time-picker-footer"] button').last();
 }
 
 async function centerX(locator: Locator): Promise<number> {
@@ -34,8 +30,8 @@ test.describe("DateTimePicker real-browser E2E", () => {
     page
   }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.on("console", msg => {
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
@@ -50,10 +46,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(popover).toHaveClass(/dtp-theme-ocean/);
 
     // Select day 20 in calendar
-    await popover
-      .locator('[data-slot="calendar-day-button"]', { hasText: /^20$/ })
-      .first()
-      .click();
+    await popover.locator('[data-slot="calendar-day-button"]', { hasText: /^20$/ }).first().click();
 
     // Focus hour input and type "09"
     const hourInput = popover.getByRole("textbox", { name: /hour/i }).first();
@@ -92,9 +85,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(dialog).toBeHidden();
   });
 
-  test("editable DateTimeField and seconds toggle update value via keyboard", async ({
-    page
-  }) => {
+  test("editable DateTimeField and seconds toggle update value via keyboard", async ({ page }) => {
     await page.goto("/");
 
     await page.getByLabel("Seconds").check();
@@ -112,7 +103,9 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(selectedMeta).toContainText(":01");
   });
 
-  test("editable field commits sequential typing and advances to the next segment", async ({ page }) => {
+  test("editable field commits sequential typing and advances to the next segment", async ({
+    page
+  }) => {
     await page.goto("/");
     await page.getByLabel("Editable Field").check();
 
@@ -138,9 +131,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     const modeGroup = page.getByRole("group", { name: "Mode" });
     await modeGroup.getByRole("button", { name: /^range$/i }).click();
 
-    const rangeTrigger = page
-      .locator('[data-slot="date-time-range-picker-trigger"]')
-      .first();
+    const rangeTrigger = page.locator('[data-slot="date-time-range-picker-trigger"]').first();
     await expect(rangeTrigger).toBeVisible();
     await rangeTrigger.click();
 
@@ -155,10 +146,15 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(selectedMeta).toHaveText("2026-05-15 00:00 → 2026-05-15 23:59");
   });
 
-  test("range dates and end time can be selected by keyboard with live summary updates", async ({ page }) => {
+  test("range dates and end time can be selected by keyboard with live summary updates", async ({
+    page
+  }) => {
     await page.clock.setFixedTime(new Date(2026, 4, 15, 10));
     await page.goto("/");
-    await page.getByRole("group", { name: "Mode" }).getByRole("button", { name: "Range", exact: true }).press("Enter");
+    await page
+      .getByRole("group", { name: "Mode" })
+      .getByRole("button", { name: "Range", exact: true })
+      .press("Enter");
 
     const preview = page.locator(".hero-demo-preview");
     const trigger = preview.locator('[data-slot="date-time-range-picker-trigger"]');
@@ -186,7 +182,9 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(end).toBeFocused();
     await expect(end).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Tab");
-    const hour = popover.getByRole("tabpanel", { name: "End" }).getByRole("textbox", { name: "Hour" });
+    const hour = popover
+      .getByRole("tabpanel", { name: "End" })
+      .getByRole("textbox", { name: "Hour" });
     await expect(hour).toBeFocused();
     const beforeTimeChange = await summary.innerText();
     await page.keyboard.press("ArrowUp");
@@ -230,9 +228,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
 
     // Verify real computed circle border-radius on a day button
     const dayBtn = panel.locator('[data-slot="calendar-day-button"]').first();
-    const borderRadius = await dayBtn.evaluate(
-      el => getComputedStyle(el).borderTopLeftRadius
-    );
+    const borderRadius = await dayBtn.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
     expect(Number.parseFloat(borderRadius)).toBeGreaterThanOrEqual(999);
   });
 
@@ -268,7 +264,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     page
   }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
+    page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
     const { wrapper, trigger, clear } = playground(page);
@@ -277,9 +273,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     expect(await centerX(clear)).toBeGreaterThan(await centerX(trigger));
 
     await page.getByTestId("demo-locale-select").selectOption("arSA");
-    await page
-      .getByTestId("demo-calendar-select")
-      .selectOption("islamic-umalqura");
+    await page.getByTestId("demo-calendar-select").selectOption("islamic-umalqura");
     await page.getByTestId("demo-numerals-select").selectOption("arab");
 
     await expect(wrapper).toHaveAttribute("dir", "rtl");
@@ -291,23 +285,15 @@ test.describe("DateTimePicker real-browser E2E", () => {
     const popover = page.locator('[data-slot="popover-content"]');
     await expect(popover).toBeVisible();
     await expect(popover).toHaveAttribute("dir", "rtl");
-    await expect(
-      popover.locator('[data-slot="time-picker-inputs"] > div').first()
-    ).toHaveAttribute("dir", "ltr");
+    await expect(popover.locator('[data-slot="time-picker-inputs"] > div').first()).toHaveAttribute(
+      "dir",
+      "ltr"
+    );
 
     // 2026-05-15 is a Friday.
-    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
-      "data-weekend",
-      "true"
-    );
-    await expect(dayButton(popover, "2026-05-16")).toHaveAttribute(
-      "data-weekend",
-      "true"
-    );
-    await expect(dayButton(popover, "2026-05-17")).not.toHaveAttribute(
-      "data-weekend",
-      "true"
-    );
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute("data-weekend", "true");
+    await expect(dayButton(popover, "2026-05-16")).toHaveAttribute("data-weekend", "true");
+    await expect(dayButton(popover, "2026-05-17")).not.toHaveAttribute("data-weekend", "true");
 
     await dayButton(popover, "2026-05-10").click();
 
@@ -322,13 +308,15 @@ test.describe("DateTimePicker real-browser E2E", () => {
     });
     await hourInput.fill("١٠");
     await minuteInput.fill("٤٥");
-    await expect(
-      popover.getByRole("button", { name: "45دقيقة" })
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(popover.getByRole("button", { name: "45دقيقة" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
     await minuteInput.fill("٣٠");
-    await expect(
-      popover.getByRole("button", { name: "30دقيقة" })
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(popover.getByRole("button", { name: "30دقيقة" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
     await expect(hourInput).toHaveValue("10");
 
     await confirmButton(popover).click();
@@ -336,17 +324,13 @@ test.describe("DateTimePicker real-browser E2E", () => {
 
     await expect(trigger).not.toHaveText(before);
     await expect(trigger).toContainText("١٤٤٧");
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-05-10 22:30"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-05-10 22:30");
     expect(errors).toEqual([]);
   });
 
-  test("Persian RTL Solar Hijri calendar navigates months and confirms", async ({
-    page
-  }) => {
+  test("Persian RTL Solar Hijri calendar navigates months and confirms", async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
+    page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
     const { wrapper, trigger } = playground(page);
@@ -360,14 +344,8 @@ test.describe("DateTimePicker real-browser E2E", () => {
 
     const popover = page.locator('[data-slot="popover-content"]');
     await expect(popover).toHaveAttribute("dir", "rtl");
-    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
-      "data-weekend",
-      "true"
-    );
-    await expect(dayButton(popover, "2026-05-16")).not.toHaveAttribute(
-      "data-weekend",
-      "true"
-    );
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute("data-weekend", "true");
+    await expect(dayButton(popover, "2026-05-16")).not.toHaveAttribute("data-weekend", "true");
 
     // Ordibehesht 1405 -> Khordad 1405.
     await popover.locator(".rdp-button_next").click();
@@ -379,19 +357,15 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(trigger).toContainText("۱۴۰۵");
     const clipped = await trigger
       .locator("span.truncate")
-      .evaluate(el => el.scrollWidth > el.clientWidth);
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(clipped).toBe(false);
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-06-01"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-06-01");
     expect(errors).toEqual([]);
   });
 
-  test("Japanese era calendar shows ISO week numbers and confirms", async ({
-    page
-  }) => {
+  test("Japanese era calendar shows ISO week numbers and confirms", async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
+    page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/");
     const { trigger } = playground(page);
@@ -405,9 +379,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(popover).toBeVisible();
     await expect(popover.locator(".rdp-week_number").first()).toBeVisible();
     await expect(
-      popover
-        .locator(".rdp-caption_label")
-        .filter({ hasText: /令和|Reiwa/ })
+      popover.locator(".rdp-caption_label").filter({ hasText: /令和|Reiwa/ })
     ).toBeVisible();
 
     await dayButton(popover, "2026-05-20").click();
@@ -415,9 +387,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(popover).toBeHidden();
 
     await expect(trigger).toContainText(/令和|Reiwa/);
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-05-20"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-05-20");
     expect(errors).toEqual([]);
   });
 
@@ -425,8 +395,8 @@ test.describe("DateTimePicker real-browser E2E", () => {
     page
   }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.on("console", msg => {
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
@@ -456,9 +426,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await confirmButton(popover).click();
     await expect(popover).toBeHidden();
     await expect(trigger).not.toHaveText(before);
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-05-20"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-05-20");
 
     await motionSelect.selectOption("none");
     await trigger.click();
@@ -472,8 +440,8 @@ test.describe("DateTimePicker real-browser E2E", () => {
     page
   }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.on("console", msg => {
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
@@ -500,18 +468,14 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await confirmButton(popover).click();
     await expect(popover).toBeHidden();
 
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-06-10"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-06-10");
     expect(errors).toEqual([]);
   });
 
-  test("sliding pill indicators and live range hover preview band", async ({
-    page
-  }) => {
+  test("sliding pill indicators and live range hover preview band", async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.on("console", msg => {
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
@@ -527,9 +491,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
 
     const preview = page.locator(".hero-demo-preview");
     await preview.locator('[data-slot="date-time-picker-clear"]').click();
-    await preview
-      .locator('[data-slot="date-time-range-picker-trigger"]')
-      .click();
+    await preview.locator('[data-slot="date-time-range-picker-trigger"]').click();
 
     const popover = page.locator('[data-slot="popover-content"]');
     await expect(popover).toBeVisible();
@@ -537,10 +499,7 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await dayButton(popover, "2026-05-11").click();
     await dayButton(popover, "2026-05-20").hover();
 
-    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
-      "data-range-preview",
-      "true"
-    );
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute("data-range-preview", "true");
     await expect(dayButton(popover, "2026-05-20")).toHaveAttribute(
       "data-range-preview-end",
       "true"
@@ -565,8 +524,8 @@ test.describe("DateTimePicker real-browser E2E", () => {
     page
   }) => {
     const errors: string[] = [];
-    page.on("pageerror", err => errors.push(err.message));
-    page.on("console", msg => {
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
@@ -587,18 +546,14 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(dialog).toHaveCSS("animation-duration", "0.26s, 0.26s");
 
     // The playground has no duration control, so set the inline token directly.
-    await dialog.evaluate(el =>
-      el.style.setProperty("--dtp-motion-duration", "360ms")
-    );
+    await dialog.evaluate((el) => el.style.setProperty("--dtp-motion-duration", "360ms"));
     await expect(dialog).toHaveCSS("animation-duration", "0.36s, 0.36s");
 
     await dayButton(dialog, "2026-05-20").click();
     await confirmButton(dialog).click();
     await expect(dialog).toBeHidden();
 
-    await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-05-20"
-    );
+    await expect(page.locator(".hero-demo-meta strong")).toContainText("2026-05-20");
     expect(errors).toEqual([]);
   });
 });

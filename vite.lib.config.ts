@@ -8,15 +8,18 @@ export default defineConfig({
   publicDir: false,
   css: {
     postcss: {
-      plugins: [{
-        postcssPlugin: "scope-library-theme",
-        Rule(rule) {
-          // Tailwind emits shared utility tokens such as --spacing on :root and :host.
-          if (/^:root,\s*:host$/.test(rule.selector)) {
-            rule.selector = ':where([data-dtp-root], [data-slot^="date-time-"], [data-slot="calendar"], [data-slot="time-picker-panel"], [data-slot="popover-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"])';
+      plugins: [
+        {
+          postcssPlugin: "scope-library-theme",
+          Rule(rule) {
+            // Tailwind emits shared utility tokens such as --spacing on :root and :host.
+            if (/^:root,\s*:host$/.test(rule.selector)) {
+              rule.selector =
+                ':where([data-dtp-root], [data-slot^="date-time-"], [data-slot="calendar"], [data-slot="time-picker-panel"], [data-slot="popover-content"], [data-slot="dialog-content"], [data-slot="dialog-overlay"])';
+            }
           }
         }
-      }]
+      ]
     }
   },
   plugins: [

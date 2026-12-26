@@ -50,6 +50,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 ## 1.6.0 — 2026-12-25
 
 ### Added
+
 - Sliding pill indicators on the AM/PM toggle and the `DateTimeRangePicker` Start/End tabs (`data-active-index`), mirrored in RTL.
 - Live range hover preview band, forward and backward (`data-range-preview`, `data-range-preview-end`).
 - Top and bottom edge fade and proximity scroll snap on time columns.
@@ -58,12 +59,14 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - `FlagshipInteractions` Storybook story and two Playwright Chromium E2E tests (13 in total).
 
 ### Changed
+
 - Inline `--dtp-motion-duration` and `--dtp-motion-ease` now override the `spring` and `subtle` presets too. The `spring` `linear()` curve still ignores `--dtp-motion-ease`.
 - No new runtime dependencies.
 
 ## 1.5.0 — 2026-12-24
 
 ### Added
+
 - Motion system with a `motion` prop (`"default" | "spring" | "subtle" | "none"`) on `DateTimePicker`, `DateTimeRangePicker`, and the panels, plus the `DateTimePickerMotion` type and `dtpMotionClassMap`.
 - Directional calendar month transitions, mirrored in right-to-left layouts.
 - Micro-interactions: press and hover feedback, day selection pop, range fill, time slot selection, header summary cue, and smooth time column scrolling.
@@ -73,20 +76,24 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - Two Playwright Chromium E2E tests for motion presets, month transition direction, and reduced motion.
 
 ### Changed
+
 - Overlay, month, and selection animations use only `opacity` and `transform`. No new runtime dependencies.
 
 ## 1.4.1 — 2026-12-24
 
 ### Added
+
 - `islamic-tbla`, `islamic-rgsa`, and `coptic` calendar systems (15 in total).
 - `getLocaleDefaultNumerals` and `normalizeLocalizedDigits` helpers.
 - `close` label (18 languages) and a `closeLabel` prop on the internal `DialogContent`. The built-in pickers still hide the dialog close button.
 
 ### Changed
+
 - `getLocaleWeekendDays` reads CLDR data through `Intl.Locale` when the runtime provides it, so some regions differ from before (for example India: Sunday only).
 - Gregorian calendar weekday headers longer than three characters (such as Arabic) use the narrow form.
 
 ### Fixed
+
 - Time inputs and `DateTimeField` segments accept Arabic-Indic, Persian, Thai, fullwidth, and other localized digits.
 - UAE weekends are Saturday/Sunday and Algerian weekends are Friday/Saturday.
 - `DialogHeader` aligns to the start edge in right-to-left layouts.
@@ -94,6 +101,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 ## 1.4.0 — 2026-12-24
 
 ### Added
+
 - `calendar` prop (Buddhist, Japanese, ROC, Persian, Islamic, Hebrew, Chinese, Dangi, Indian, Ethiopic) and `numerals` prop, built on `Intl.DateTimeFormat` with no new runtime dependencies.
 - `dir`, `showWeekNumber`, `ISOWeek`, `weekendDays` and `dateOrder` props, plus locale helpers such as `getLocaleDirection` and `getLocaleWeekendDays`.
 - Built-in labels for 16 additional languages.
@@ -103,6 +111,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - English and Korean documentation for calendar systems, label languages, and LTR/RTL behavior.
 
 ### Changed
+
 - Locales other than Korean and English are now formatted with `Intl.DateTimeFormat` unless `displayFormat` is set.
 - `DateTimeField` year/month/day `aria-label`s are localized (Korean, the default locale, now reads `년`/`월`/`일`).
 - Right-to-left layout uses logical CSS properties.
@@ -110,6 +119,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 ## 1.3.1 — 2026-12-24
 
 ### Added
+
 - Official `shadcn` CLI custom registry (`registry.json`, `scripts/build-registry.mjs`, compiled `public/r/*.json` served at `/r/*.json` on GitHub Pages) for `date-time-picker`, `date-time-field`, `date-time-range-picker`, and `time-picker-panel` with automated import-closure and synchronization checks (`check:registry`, `tests/specs/registry.spec.ts`).
 - Real-browser Playwright Chromium E2E test suite (`e2e/date-time-picker.e2e.ts`, `pnpm run test:e2e`) and CI `e2e` job covering Popover/Dialog interaction, keyboard input, `DateTimeField`, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, and `/r/*.json` registry endpoints.
 - `axe-core` automated accessibility test suite (`tests/specs/date-time-picker-a11y.spec.tsx`, 0 ARIA violations across all components).
@@ -117,6 +127,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - Expanded domain BDD coverage (Korean/English full granularity formatting matrix, `isKoreanLocale`, exact timezone short names, DST transitions, `stepTimeSegment` second wrap-around, and `normalizeDateTimeRange` identity preservation), raising StrykerJS domain mutation score from **84.74%** to **95.44% total / 96.07% covered**.
 
 ### Fixed
+
 - Prevented `PopoverContent` and `DialogContent` from clipping off-screen on compact/short viewports by adding `collisionPadding={8}`, `max-h-[var(--radix-popover-content-available-height)]` / `max-h-[calc(100vh-2rem)]`, and `overflow-y-auto`.
 - Split ESM (`dist/index.d.ts`) and CJS (`dist/index.d.cts`) TypeScript declarations under `exports["."]` and added `"engines": { "node": ">=20" }` in `package.json`.
 - Extracted theme/slot CSS into `src/styles/date-time-picker.css` (imported by `src/styles/globals.css`) for clean `shadcn` registry distribution.
@@ -126,6 +137,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 ## 1.3.0 — 2026-12-20
 
 ### Added
+
 - 10 built-in light/dark OKLCH theme presets (`neutral`, `ocean`, `emerald`, `amber`, `rose`, `violet`, `teal`, `slate`, `sunset`, `midnight`).
 - Composable design axes across all components and Radix portals: `variant` (`default`, `minimal`, `soft`, `outline`, `glass`), `headerVariant` (`solid`, `subtle`, `none`), `dayShape` (`rounded`, `circle`, `square`), `size` (`sm`, `md`, `lg`), `radius` (`none`, `sm`, `md`, `lg`, `xl`), and `orientation` (`horizontal`, `vertical`).
 - Extended `components` slots (`Header`, `Footer`, `TriggerIcon`, `ClearIcon` alongside `DayButton`) and fine-grained `classNames` slots (`triggerIcon`, `headerLabel`, `headerValue`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presetButton`, `nowButton`, `cancelButton`, `confirmButton`).
@@ -134,11 +146,13 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - Expanded Storybook theme/variant showcase and BDD design customization suite (97 tests).
 
 ### Fixed
+
 - Removed global `body` rule from `@blueheart0/date-time-picker/styles.css` to prevent polluting consumer apps.
 
 ## 1.2.0 — 2026-12-20
 
 ### Added
+
 - `DateTimeRangePicker` and `DateTimeRangePickerPanel`: dual-calendar range selection with Start/End time tabs, automatic inverted-range normalization (`normalizeDateTimeRange`), range presets, and `needConfirm={false}` instant apply.
 - `DateTimeField`: inline keyboard-first segmented date/time input (`YYYY-MM-DD HH:mm(:ss)`) and `editableTrigger` mode on `DateTimePicker`.
 - Granularity and seconds control: `granularity` (`"day" | "hour" | "minute" | "second"`), `showSeconds`, `secondStep`, and 3-column `TimePickerPanel` with auto-advance and auto-scroll.
@@ -150,6 +164,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 ## 1.1.0 — 2026-12-20
 
 ### Added
+
 - Domain time constraint helpers (`TimeConstraintOptions`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`) and `disabledTime` prop across `TimePickerPanel`, `DateTimePickerPanel`, and `DateTimePicker`.
 - Time constraint enforcement for AM/PM, hour, and minute buttons with immediate `clampDateTime` adjustment on boundary day changes.
 - Quick `presets` bar (`DateTimePickerPreset`, `data-slot="date-time-picker-presets"`, `classNames.presets`) and instant apply mode (`needConfirm={false}`).
@@ -159,11 +174,13 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - Expanded Gherkin BDD suite (70 tests, domain mutation score 96.24%) and `PresetsAndInstantApply` Storybook story.
 
 ### Fixed
+
 - Protected focused hour/minute input drafts from premature `useEffect` overwrites during continuous 24-hour typing (e.g. typing `"14"`), added auto-advance to minutes on 2-digit hour entry, `ArrowLeft`/`ArrowRight` segment navigation, `a`/`p` meridiem shortcuts in 12-hour mode, and `scrollIntoView({ block: "nearest" })` for selected time options.
 
 ## 1.0.0 — 2026-12-20
 
 ### Added
+
 - Rebuilt the component library on `shadcn/ui` (`new-york`), React 19 (peer `^18 || ^19`), TypeScript, Tailwind CSS v4, Radix UI, `react-day-picker` v10, and `date-fns` v4.
 - `DateTimePicker` with default `mode="popover"` and modal `mode="dialog"` (including externally controlled `hideTrigger` + `open` / `onOpenChange`).
 - Standalone `DateTimePickerPanel` and `TimePickerPanel` with scrollable hour/minute columns, direct numeric input (`HH` / `mm`), and `ArrowUp` / `ArrowDown` wrap-around stepping.
@@ -174,6 +191,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - Gherkin BDD tests via `@amiceli/vitest-cucumber` (55 tests) and StrykerJS mutation testing (95.81% score).
 
 ### Fixed
+
 - Invisible cancel button text from legacy styling.
 - Inverted initial AM/PM state and noon (`12:00 PM`) / midnight (`12:00 AM`) mapping errors.
 - Leap-year `dayOfYear` calculation drift in date utilities.

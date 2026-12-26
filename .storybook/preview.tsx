@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { addons } from "storybook/preview-api";
 import "../src/styles/globals.css";
@@ -65,8 +64,7 @@ const applyScheme = (schemeValue: unknown) => {
   }
   const scheme = (schemeValue ?? "system") as Scheme;
   const prefersDark =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches;
+    typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
   const isDark = scheme === "dark" || (scheme === "system" && prefersDark);
   const root = document.documentElement;
   root.classList.toggle("dark", isDark);

@@ -27,7 +27,7 @@ function renderField(props: Partial<DateTimeFieldProps> = {}) {
         locale={enUS}
         {...props}
         value={value}
-        onChange={next => {
+        onChange={(next) => {
           onChange(next);
           setValue(next);
         }}
@@ -53,9 +53,11 @@ function press(input: HTMLInputElement, key: string) {
 
 function expectSegments(labels: readonly string[], values?: readonly string[]) {
   const inputs = screen.getAllByRole("textbox");
-  expect(inputs.map(input => input.getAttribute("aria-label") ?? input.getAttribute("title"))).toEqual(labels);
+  expect(
+    inputs.map((input) => input.getAttribute("aria-label") ?? input.getAttribute("title"))
+  ).toEqual(labels);
   if (values) {
-    expect(inputs.map(input => (input as HTMLInputElement).value)).toEqual(values);
+    expect(inputs.map((input) => (input as HTMLInputElement).value)).toEqual(values);
   }
 }
 
@@ -63,25 +65,58 @@ afterEach(cleanup);
 
 describe("DateTimeField granularity", () => {
   it.each([
-    { granularity: "day", showSeconds: false, time: [], normalized: [0, 0, 0], separators: ["-", "-"] },
-    { granularity: "hour", showSeconds: false, time: ["Hour"], normalized: [14, 0, 0], separators: ["-", "-", ""] },
-    { granularity: "minute", showSeconds: false, time: ["Hour", "Min"], normalized: [14, 34, 0], separators: ["-", "-", "", ":"] },
-    { granularity: "second", showSeconds: false, time: ["Hour", "Min", "Sec"], normalized: [14, 34, 46], separators: ["-", "-", "", ":", ":"] },
-    { granularity: "day", showSeconds: true, time: ["Hour", "Min", "Sec"], normalized: [14, 34, 46], separators: ["-", "-", "", ":", ":"] }
+    {
+      granularity: "day",
+      showSeconds: false,
+      time: [],
+      normalized: [0, 0, 0],
+      separators: ["-", "-"]
+    },
+    {
+      granularity: "hour",
+      showSeconds: false,
+      time: ["Hour"],
+      normalized: [14, 0, 0],
+      separators: ["-", "-", ""]
+    },
+    {
+      granularity: "minute",
+      showSeconds: false,
+      time: ["Hour", "Min"],
+      normalized: [14, 34, 0],
+      separators: ["-", "-", "", ":"]
+    },
+    {
+      granularity: "second",
+      showSeconds: false,
+      time: ["Hour", "Min", "Sec"],
+      normalized: [14, 34, 46],
+      separators: ["-", "-", "", ":", ":"]
+    },
+    {
+      granularity: "day",
+      showSeconds: true,
+      time: ["Hour", "Min", "Sec"],
+      normalized: [14, 34, 46],
+      separators: ["-", "-", "", ":", ":"]
+    }
   ] as const)(
     "renders and normalizes $granularity granularity with showSeconds=$showSeconds",
     ({ granularity, showSeconds, time, normalized, separators }) => {
       const onChange = renderField({ granularity, showSeconds, hourCycle: 24 });
       expectSegments(
         [...DATE_LABELS, ...time],
-        ["2026", "05", "15", ...normalized.slice(0, time.length).map(
-          part => String(part).padStart(2, "0")
-        )]
+        [
+          "2026",
+          "05",
+          "15",
+          ...normalized.slice(0, time.length).map((part) => String(part).padStart(2, "0"))
+        ]
       );
       const group = screen.getByRole("group");
-      expect(Array.from(group.querySelectorAll('[aria-hidden="true"]'), node =>
-        node.textContent
-      )).toEqual(separators);
+      expect(
+        Array.from(group.querySelectorAll('[aria-hidden="true"]'), (node) => node.textContent)
+      ).toEqual(separators);
 
       const last = segment(time.at(-1) ?? "Day");
       last.focus();
@@ -90,9 +125,7 @@ describe("DateTimeField granularity", () => {
       expect(onChange).not.toHaveBeenCalled();
 
       enter(segment("Day"), "16");
-      expect(onChange).toHaveBeenCalledExactlyOnceWith(
-        new Date(2026, 4, 16, ...normalized)
-      );
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(new Date(2026, 4, 16, ...normalized));
     }
   );
 
@@ -109,7 +142,7 @@ describe("DateTimeField granularity", () => {
 describe("DateTimeField meridiem", () => {
   it("toggles from AM to PM and back without dropping seconds or submitting the form", () => {
     const onChange = vi.fn<DateTimeFieldProps["onChange"]>();
-    const onSubmit = vi.fn(event => event.preventDefault());
+    const onSubmit = vi.fn((event) => event.preventDefault());
 
     function Form() {
       const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 0, 34, 46));
@@ -119,7 +152,7 @@ describe("DateTimeField meridiem", () => {
             locale={enUS}
             granularity="second"
             value={value}
-            onChange={next => {
+            onChange={(next) => {
               onChange(next);
               setValue(next);
             }}
@@ -192,7 +225,11 @@ describe("DateTimeField keyboard editing", () => {
   ] as const)("steps the %s segment up and down", (name, next, display) => {
     const value = new Date(2026, 4, 15, 14, 34, 46);
     const onChange = renderField({
-      value, hourCycle: 24, granularity: "second", minuteStep: 15, secondStep: 20
+      value,
+      hourCycle: 24,
+      granularity: "second",
+      minuteStep: 15,
+      secondStep: 20
     });
     const input = segment(name);
 
@@ -245,55 +282,66 @@ describe("DateTimeField keyboard editing", () => {
     ["Hour", "6", "07", "Min", new Date(2026, 4, 15, 7, 34, 46)],
     ["Min", "7", "06", "Sec", new Date(2026, 4, 15, 14, 6, 46)],
     ["Sec", "6", "09", "Sec", new Date(2026, 4, 15, 14, 34, 9)]
-  ] as const)("edits %s and keeps focus until the input is full", (name, partial, full, next, date) => {
-    const onChange = renderField({ hourCycle: 24, granularity: "second" });
-    const input = segment(name);
-    expect(input).toHaveAttribute("inputmode", "numeric");
-    expect(input.maxLength).toBe(full.length);
-    input.focus();
-    expect(input.selectionStart).toBe(0);
-    expect(input.selectionEnd).toBe(input.value.length);
+  ] as const)(
+    "edits %s and keeps focus until the input is full",
+    (name, partial, full, next, date) => {
+      const onChange = renderField({ hourCycle: 24, granularity: "second" });
+      const input = segment(name);
+      expect(input).toHaveAttribute("inputmode", "numeric");
+      expect(input.maxLength).toBe(full.length);
+      input.focus();
+      expect(input.selectionStart).toBe(0);
+      expect(input.selectionEnd).toBe(input.value.length);
 
-    enter(input, partial);
-    expect(input).toHaveFocus();
-    expect(input).toHaveValue(partial);
-    expect(onChange).not.toHaveBeenCalled();
+      enter(input, partial);
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue(partial);
+      expect(onChange).not.toHaveBeenCalled();
 
-    enter(input, full);
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(date);
-    expect(input).toHaveValue(full);
-    expect(segment(next)).toHaveFocus();
-  });
+      enter(input, full);
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(date);
+      expect(input).toHaveValue(full);
+      expect(segment(next)).toHaveFocus();
+    }
+  );
 });
 
 describe("DateTimeField single-keystroke editing", () => {
   it.each([
     { name: "Year", keys: "2026", value: new Date(2025, 4, 15), expected: new Date(2026, 4, 15) },
-    { name: "سال", keys: "۱۴۰۵", calendar: "persian", locale: faIR, value: new Date(2025, 4, 15), expected: new Date(2026, 4, 15) },
+    {
+      name: "سال",
+      keys: "۱۴۰۵",
+      calendar: "persian",
+      locale: faIR,
+      value: new Date(2025, 4, 15),
+      expected: new Date(2026, 4, 15)
+    },
     { name: "Month", keys: "12", expected: new Date(2026, 11, 15, 14, 34, 46) },
     { name: "Min", keys: "45", expected: new Date(2026, 4, 15, 14, 45, 46) },
     { name: "Year", keys: "12", calendar: "japanese", expected: new Date(2030, 4, 15, 14, 34, 46) }
-  ] as const)("commits $name after typing $keys one key at a time", async ({
-    name, keys, expected, ...props
-  }) => {
-    const user = userEvent.setup();
-    const onChange = renderField({ granularity: "second", ...props });
-    const input = segment(name);
-    await user.click(input);
-    expect(input.selectionStart).toBe(0);
-    expect(input.selectionEnd).toBe(input.value.length);
+  ] as const)(
+    "commits $name after typing $keys one key at a time",
+    async ({ name, keys, expected, ...props }) => {
+      const user = userEvent.setup();
+      const onChange = renderField({ granularity: "second", ...props });
+      const input = segment(name);
+      await user.click(input);
+      expect(input.selectionStart).toBe(0);
+      expect(input.selectionEnd).toBe(input.value.length);
 
-    const digits = keys === "۱۴۰۵" ? "1405" : keys;
-    for (let index = 0; index < keys.length - 1; index++) {
-      await user.keyboard(keys.charAt(index));
-      expect(input).toHaveFocus();
-      expect(input).toHaveValue(digits.slice(0, index + 1));
-      expect(onChange).not.toHaveBeenCalled();
+      const digits = keys === "۱۴۰۵" ? "1405" : keys;
+      for (let index = 0; index < keys.length - 1; index++) {
+        await user.keyboard(keys.charAt(index));
+        expect(input).toHaveFocus();
+        expect(input).toHaveValue(digits.slice(0, index + 1));
+        expect(onChange).not.toHaveBeenCalled();
+      }
+      await user.keyboard(keys.slice(-1));
+      expect(input).toHaveValue(digits);
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(expected);
     }
-    await user.keyboard(keys.slice(-1));
-    expect(input).toHaveValue(digits);
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(expected);
-  });
+  );
 
   it("cancels a draft on Escape and leaves nothing to commit on blur", async () => {
     const user = userEvent.setup();
@@ -360,7 +408,11 @@ describe("DateTimeField input rejection and editability", () => {
     expect(input).toHaveValue("05");
     expect(group).not.toHaveAttribute("data-invalid-shake");
 
-    for (const [value, tick] of [["5x", "0"], ["x5", "1"], ["-5", "0"]] as const) {
+    for (const [value, tick] of [
+      ["5x", "0"],
+      ["x5", "1"],
+      ["-5", "0"]
+    ] as const) {
       enter(input, value);
       expect(input).toHaveValue("05");
       expect(group).toHaveAttribute("data-invalid-shake", tick);
@@ -371,19 +423,22 @@ describe("DateTimeField input rejection and editability", () => {
   it.each([
     [12, "12", "13", new Date(2026, 4, 15, 12, 34, 46)],
     [24, "23", "24", new Date(2026, 4, 15, 23, 34, 46)]
-  ] as const)("accepts the hour maximum and clamps above it in %i-hour mode", (hourCycle, max, over, date) => {
-    const onChange = renderField({ hourCycle, granularity: "second" });
-    const input = segment("Hour");
-    const group = screen.getByRole("group");
+  ] as const)(
+    "accepts the hour maximum and clamps above it in %i-hour mode",
+    (hourCycle, max, over, date) => {
+      const onChange = renderField({ hourCycle, granularity: "second" });
+      const input = segment("Hour");
+      const group = screen.getByRole("group");
 
-    enter(input, max);
-    expect(group).not.toHaveAttribute("data-invalid-shake");
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(date);
-    enter(input, over);
-    expect(group).toHaveAttribute("data-invalid-shake", "0");
-    expect(input).toHaveValue(max);
-    expect(onChange.mock.calls).toEqual([[date], [date]]);
-  });
+      enter(input, max);
+      expect(group).not.toHaveAttribute("data-invalid-shake");
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(date);
+      enter(input, over);
+      expect(group).toHaveAttribute("data-invalid-shake", "0");
+      expect(input).toHaveValue(max);
+      expect(onChange.mock.calls).toEqual([[date], [date]]);
+    }
+  );
 
   it.each([
     ["Month", "13", "12", new Date(2026, 11, 15, 14, 34, 46)],
@@ -400,7 +455,7 @@ describe("DateTimeField input rejection and editability", () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(date);
   });
 
-  it.each(["disabled", "readOnly"] as const)("blocks edits when %s", mode => {
+  it.each(["disabled", "readOnly"] as const)("blocks edits when %s", (mode) => {
     const onChange = renderField({ [mode]: true, granularity: "second" });
     const group = screen.getByRole("group");
     const button = screen.getByRole("button", { name: "AM/PM" });
@@ -437,23 +492,29 @@ describe("DateTimeField input rejection and editability", () => {
 });
 
 describe("DateTimeField time zone and empty values", () => {
-  it.each([true, false])("edits in the configured time zone with showTimeZone=%s", showTimeZone => {
-    const onChange = renderField({
-      value: new Date("2026-05-16T02:34:46.789Z"),
-      timeZone: "America/New_York",
-      showTimeZone,
-      hourCycle: 24,
-      granularity: "second"
-    });
-    expectSegments([...DATE_LABELS, "Hour", "Min", "Sec"], ["2026", "05", "15", "22", "34", "46"]);
-    if (showTimeZone) {
-      expect(screen.getByText("EDT")).toBeVisible();
-    } else {
-      expect(screen.queryByText("EDT")).not.toBeInTheDocument();
+  it.each([true, false])(
+    "edits in the configured time zone with showTimeZone=%s",
+    (showTimeZone) => {
+      const onChange = renderField({
+        value: new Date("2026-05-16T02:34:46.789Z"),
+        timeZone: "America/New_York",
+        showTimeZone,
+        hourCycle: 24,
+        granularity: "second"
+      });
+      expectSegments(
+        [...DATE_LABELS, "Hour", "Min", "Sec"],
+        ["2026", "05", "15", "22", "34", "46"]
+      );
+      if (showTimeZone) {
+        expect(screen.getByText("EDT")).toBeVisible();
+      } else {
+        expect(screen.queryByText("EDT")).not.toBeInTheDocument();
+      }
+      enter(segment("Hour"), "23");
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(new Date("2026-05-16T03:34:46Z"));
     }
-    enter(segment("Hour"), "23");
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(new Date("2026-05-16T03:34:46Z"));
-  });
+  );
 
   it("omits the badge when no time zone is configured", () => {
     renderField({ showTimeZone: true, hourCycle: 24 });
@@ -524,8 +585,12 @@ describe("DateTimeField labels, direction, and calendars", () => {
     });
 
     expectSegments([
-      "Appointment year", "Appointment month", "Appointment day",
-      "Appointment hour", "Appointment minute", "Appointment second"
+      "Appointment year",
+      "Appointment month",
+      "Appointment day",
+      "Appointment hour",
+      "Appointment minute",
+      "Appointment second"
     ]);
     const button = screen.getByRole("button", { name: "Time of day" });
     expect(button).toHaveTextContent(/^Afternoon$/);
@@ -670,7 +735,15 @@ describe("calendar and timezone boundaries in picker inputs", () => {
 
   it("keeps the late fall-back instant when confirming an unedited single value", () => {
     const onConfirm = vi.fn();
-    render(<DateTimePickerPanel locale={enUS} timeZone={timeZone} value={late} onConfirm={onConfirm} needConfirm />);
+    render(
+      <DateTimePickerPanel
+        locale={enUS}
+        timeZone={timeZone}
+        value={late}
+        onConfirm={onConfirm}
+        needConfirm
+      />
+    );
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith(late);
   });
@@ -678,7 +751,14 @@ describe("calendar and timezone boundaries in picker inputs", () => {
   it("keeps fold offsets and instant ordering even when the wall times appear reversed", () => {
     const onConfirm = vi.fn();
     const value = { from: new Date("2026-11-01T05:45:00Z"), to: late };
-    render(<DateTimeRangePickerPanel locale={enUS} timeZone={timeZone} value={value} onConfirm={onConfirm} />);
+    render(
+      <DateTimeRangePickerPanel
+        locale={enUS}
+        timeZone={timeZone}
+        value={value}
+        onConfirm={onConfirm}
+      />
+    );
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith(value);
   });
@@ -692,8 +772,12 @@ describe("calendar and timezone boundaries in picker inputs", () => {
     };
     render(
       <DateTimeRangePickerPanel
-        locale={enUS} timeZone={timeZone} hourCycle={24}
-        value={value} onChange={onChange} onConfirm={onConfirm}
+        locale={enUS}
+        timeZone={timeZone}
+        hourCycle={24}
+        value={value}
+        onChange={onChange}
+        onConfirm={onConfirm}
       />
     );
     fireEvent.click(screen.getByRole("tab", { name: "End" }));

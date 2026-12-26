@@ -1,4 +1,3 @@
-import * as React from "react";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,9 +9,7 @@ import {
   DateTimeRangePickerPanel
 } from "@/components/date-time-picker";
 
-const feature = await loadFeature(
-  "tests/features/date-time-picker-design.feature"
-);
+const feature = await loadFeature("tests/features/date-time-picker-design.feature");
 
 describeFeature(feature, ({ Scenario }) => {
   Scenario(
@@ -58,9 +55,7 @@ describeFeature(feature, ({ Scenario }) => {
             );
             expect(root).toHaveAttribute("data-orientation", "vertical");
 
-            await user.click(
-              screen.getByRole("button", { name: "2026-05-15 14:30" })
-            );
+            await user.click(screen.getByRole("button", { name: "2026-05-15 14:30" }));
             const portal = document.querySelector('[data-slot="popover-content"]');
             expect(portal).toHaveClass(
               "dtp-theme-violet",
@@ -105,15 +100,9 @@ describeFeature(feature, ({ Scenario }) => {
               }}
             />
           );
-          expect(
-            document.querySelector('[data-slot="date-time-picker-header"]')
-          ).toBeNull();
-          expect(
-            document.querySelector(".custom-time-input")
-          ).not.toBeNull();
-          expect(
-            document.querySelector(".custom-confirm-btn")
-          ).not.toBeNull();
+          expect(document.querySelector('[data-slot="date-time-picker-header"]')).toBeNull();
+          expect(document.querySelector(".custom-time-input")).not.toBeNull();
+          expect(document.querySelector(".custom-confirm-btn")).not.toBeNull();
           unmount();
 
           render(
@@ -125,15 +114,9 @@ describeFeature(feature, ({ Scenario }) => {
               components={{
                 TriggerIcon: () => <span data-testid="custom-trigger-icon" />,
                 ClearIcon: () => <span data-testid="custom-clear-icon" />,
-                Header: ({ summary }) => (
-                  <div data-testid="custom-header">{summary}</div>
-                ),
+                Header: ({ summary }) => <div data-testid="custom-header">{summary}</div>,
                 Footer: ({ onConfirm }) => (
-                  <button
-                    type="button"
-                    data-testid="custom-footer-btn"
-                    onClick={onConfirm}
-                  >
+                  <button type="button" data-testid="custom-footer-btn" onClick={onConfirm}>
                     Done
                   </button>
                 )
@@ -144,12 +127,8 @@ describeFeature(feature, ({ Scenario }) => {
           expect(screen.getByTestId("custom-trigger-icon")).toBeInTheDocument();
           expect(screen.getByTestId("custom-clear-icon")).toBeInTheDocument();
 
-          await user.click(
-            screen.getByRole("button", { name: "2026-05-15 14:30" })
-          );
-          expect(screen.getByTestId("custom-header")).toHaveTextContent(
-            "2026-05-15 14:30"
-          );
+          await user.click(screen.getByRole("button", { name: "2026-05-15 14:30" }));
+          expect(screen.getByTestId("custom-header")).toHaveTextContent("2026-05-15 14:30");
           expect(screen.getByTestId("custom-footer-btn")).toBeInTheDocument();
         } finally {
           cleanup();
@@ -180,18 +159,22 @@ describeFeature(feature, ({ Scenario }) => {
               }}
             />
           );
-          expect(
-            document.querySelector('button[data-day="2026-05-15"]')
-          ).toHaveAttribute("data-range-start", "true");
-          expect(
-            document.querySelector('button[data-day="2026-05-16"]')
-          ).toHaveAttribute("data-range-middle", "true");
-          expect(
-            document.querySelector('button[data-day="2026-05-16"]')
-          ).toHaveAttribute("data-weekend", "true");
-          expect(
-            document.querySelector('button[data-day="2026-05-18"]')
-          ).toHaveAttribute("data-range-end", "true");
+          expect(document.querySelector('button[data-day="2026-05-15"]')).toHaveAttribute(
+            "data-range-start",
+            "true"
+          );
+          expect(document.querySelector('button[data-day="2026-05-16"]')).toHaveAttribute(
+            "data-range-middle",
+            "true"
+          );
+          expect(document.querySelector('button[data-day="2026-05-16"]')).toHaveAttribute(
+            "data-weekend",
+            "true"
+          );
+          expect(document.querySelector('button[data-day="2026-05-18"]')).toHaveAttribute(
+            "data-range-end",
+            "true"
+          );
         } finally {
           cleanup();
         }

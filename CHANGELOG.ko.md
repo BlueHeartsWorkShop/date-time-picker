@@ -50,6 +50,7 @@
 ## 1.6.0 — 2026-12-25
 
 ### 추가
+
 - 오전/오후 토글과 `DateTimeRangePicker` 시작/종료 탭의 슬라이딩 알약 표시(`data-active-index`, RTL 반전).
 - 앞뒤 방향을 모두 지원하는 범위 호버 미리보기 띠(`data-range-preview`, `data-range-preview-end`).
 - 시간 컬럼의 위·아래 가장자리 페이드와 근접 스크롤 스냅.
@@ -58,12 +59,14 @@
 - `FlagshipInteractions` Storybook 스토리와 Playwright Chromium E2E 2건(총 13건).
 
 ### 변경
+
 - 인라인 `--dtp-motion-duration`, `--dtp-motion-ease`가 `spring`·`subtle` 프리셋에서도 우선합니다. 단, `spring`의 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다.
 - 신규 런타임 의존성은 없습니다.
 
 ## 1.5.0 — 2026-12-24
 
 ### 추가
+
 - 모션 시스템: `DateTimePicker`, `DateTimeRangePicker`, 각 패널의 `motion` prop(`"default" | "spring" | "subtle" | "none"`), `DateTimePickerMotion` 타입과 `dtpMotionClassMap`.
 - 방향성 달력 월 전환(RTL 배치에서는 좌우 반전).
 - 마이크로 인터랙션: 누름·호버 피드백, 날짜 선택 팝, 범위 채우기, 시간 선택 효과, 헤더 요약 갱신 표시, 시간 컬럼 부드러운 스크롤.
@@ -73,20 +76,24 @@
 - 모션 프리셋, 월 전환 방향, 동작 줄이기를 검증하는 Playwright Chromium E2E 2건.
 
 ### 변경
+
 - 오버레이·월 전환·선택 애니메이션은 `opacity`와 `transform`만 사용합니다. 신규 런타임 의존성은 없습니다.
 
 ## 1.4.1 — 2026-12-24
 
 ### 추가
+
 - `islamic-tbla`, `islamic-rgsa`, `coptic` 달력 체계(총 15종).
 - `getLocaleDefaultNumerals`, `normalizeLocalizedDigits` 유틸.
 - `close` 라벨(18개 언어)과 내부 `DialogContent`의 `closeLabel` prop. 내장 피커는 여전히 다이얼로그 닫기 버튼을 숨깁니다.
 
 ### 변경
+
 - `getLocaleWeekendDays`가 런타임이 지원하면 `Intl.Locale`의 CLDR 데이터를 사용합니다. 일부 지역은 결과가 달라집니다(예: 인도는 일요일만).
 - 그레고리력 달력의 요일 헤더가 3자를 넘으면(아랍어 등) 좁은 표기를 사용합니다.
 
 ### 수정
+
 - 시간 입력란과 `DateTimeField` 세그먼트가 아랍-인도, 페르시아, 태국, 전각 등 현지 숫자를 받습니다.
 - UAE 주말은 토·일요일, 알제리 주말은 금·토요일로 바로잡았습니다.
 - RTL 레이아웃에서 `DialogHeader`가 시작 방향으로 정렬됩니다.
@@ -94,6 +101,7 @@
 ## 1.4.0 — 2026-12-24
 
 ### 추가
+
 - `calendar` prop(불기, 일본 연호, 민국력, 페르시아, 이슬람, 히브리, 음력(중국·단기), 인도, 에티오피아)과 `numerals` prop. `Intl.DateTimeFormat` 기반이며 신규 런타임 의존성은 없습니다.
 - `dir`, `showWeekNumber`, `ISOWeek`, `weekendDays`, `dateOrder` prop과 `getLocaleDirection`, `getLocaleWeekendDays` 등 로케일 유틸.
 - 16개 언어의 기본 라벨 추가.
@@ -103,6 +111,7 @@
 - 달력 체계, 라벨 언어, LTR/RTL 동작에 대한 한/영 문서 추가.
 
 ### 변경
+
 - 한국어·영어 외 로케일은 `displayFormat`이 없으면 `Intl.DateTimeFormat`으로 포맷합니다.
 - `DateTimeField`의 연/월/일 `aria-label`이 현지화됩니다(기본 로케일인 한국어는 `년`/`월`/`일`).
 - RTL 레이아웃에 CSS 논리 속성을 사용합니다.
@@ -110,6 +119,7 @@
 ## 1.3.1 — 2026-12-24
 
 ### 추가
+
 - 공식 `shadcn` CLI 커스텀 레지스트리(`registry.json`, `scripts/build-registry.mjs`, GitHub Pages `/r/*.json` 제공) 지원 — `date-time-picker`, `date-time-field`, `date-time-range-picker`, `time-picker-panel` 4개 항목 및 import closure·동기화 자동 검증(`check:registry`, `tests/specs/registry.spec.ts`).
 - Playwright Chromium 실브라우저 E2E 테스트 스위트(`e2e/date-time-picker.e2e.ts`, `pnpm run test:e2e`) 및 CI `e2e` 잡 추가(Popover/Dialog, 키보드 입력, `DateTimeField`, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트 검증).
 - `axe-core` 자동 접근성 테스트(`tests/specs/date-time-picker-a11y.spec.tsx`, 전 컴포넌트 ARIA 위반 0건) 추가.
@@ -117,6 +127,7 @@
 - 도메인 BDD 테스트 보강(한/영 전체 granularity 포맷 매트릭스, `isKoreanLocale`, 타임존 약어, DST 전환, 초 단위 역방향 래핑, 범위 동일 타임스탬프 보존)으로 StrykerJS 도메인 뮤테이션 점수를 **84.74% → 95.44% total / 96.07% covered**로 상향.
 
 ### 수정
+
 - 높이가 제한된 뷰포트에서 `PopoverContent`/`DialogContent` 하단 버튼이 화면 밖으로 잘리던 문제를 `collisionPadding={8}`, `max-h-[var(--radix-popover-content-available-height)]` / `max-h-[calc(100vh-2rem)]`, `overflow-y-auto` 적용으로 해결했습니다.
 - `package.json` `exports["."]`에 ESM(`dist/index.d.ts`)·CJS(`dist/index.d.cts`) 타입 선언을 분리하고 `"engines": { "node": ">=20" }`를 명시했습니다.
 - `src/styles/date-time-picker.css`를 분리(`globals.css`에서 `@import`)해 `shadcn` 레지스트리 설치 시 테마 스타일만 깔끔하게 포함되도록 개선했습니다.
@@ -126,6 +137,7 @@
 ## 1.3.0 — 2026-12-20
 
 ### 추가
+
 - 10종 내장 라이트/다크 OKLCH 테마 프리셋(`neutral`, `ocean`, `emerald`, `amber`, `rose`, `violet`, `teal`, `slate`, `sunset`, `midnight`).
 - 모든 컴포넌트 및 Radix 포털로 전달되는 조합형 디자인 축: `variant` (`default`, `minimal`, `soft`, `outline`, `glass`), `headerVariant` (`solid`, `subtle`, `none`), `dayShape` (`rounded`, `circle`, `square`), `size` (`sm`, `md`, `lg`), `radius` (`none`, `sm`, `md`, `lg`, `xl`), `orientation` (`horizontal`, `vertical`).
 - `components` 슬롯 확장(`DayButton` 외 `Header`, `Footer`, `TriggerIcon`, `ClearIcon`) 및 세부 `classNames` 슬롯(`triggerIcon`, `headerLabel`, `headerValue`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presetButton`, `nowButton`, `cancelButton`, `confirmButton`).
@@ -134,11 +146,13 @@
 - Storybook 테마/variant 쇼케이스 확장 및 BDD 디자인 커스터마이징 테스트 추가(97건).
 
 ### 수정
+
 - 배포용 `styles.css`에서 전역 `body` 스타일을 제거해 소비자 앱 스타일 오염을 방지했습니다.
 
 ## 1.2.0 — 2026-12-20
 
 ### 추가
+
 - `DateTimeRangePicker` / `DateTimeRangePickerPanel`: 2개월 달력, 시작/종료 시간 탭, 역순 범위 자동 정규화(`normalizeDateTimeRange`), 범위 프리셋, `needConfirm={false}` 즉시 반영 지원.
 - `DateTimeField`: 방향키 이동/증감 기반 인라인 세그먼트 날짜·시간 입력 컴포넌트 및 `DateTimePicker`의 `editableTrigger` 모드 추가.
 - 단위 및 초(second) 제어: `granularity` (`"day" | "hour" | "minute" | "second"`), `showSeconds`, `secondStep`, 3컬럼 `TimePickerPanel`(자동 포커스 이동·스크롤).
@@ -150,6 +164,7 @@
 ## 1.1.0 — 2026-12-20
 
 ### 추가
+
 - 도메인 시간 제약 유틸(`TimeConstraintOptions`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`) 및 `TimePickerPanel` / `DateTimePickerPanel` / `DateTimePicker`의 `disabledTime` prop 추가.
 - `minDate`/`maxDate`/`disabledTime` 연동으로 선택 불가 AM/PM·시·분 버튼 비활성화 및 경계일 선택 시 `clampDateTime` 즉시 보정.
 - 빠른 프리셋 바(`presets`, `DateTimePickerPreset`, `data-slot="date-time-picker-presets"`, `classNames.presets`) 및 즉시 반영 모드(`needConfirm={false}`) 추가.
@@ -159,11 +174,13 @@
 - Gherkin BDD 테스트 확장(70건, 도메인 뮤테이션 96.24%) 및 Storybook `PresetsAndInstantApply` 스토리 추가.
 
 ### 수정
+
 - 24시간제 연속 타이핑(`"14"` 등) 시 포커스 중 draft가 덮어씌워지는 문제를 수정하고, 2자리 시 입력 후 분 자동 포커스 이동, `ArrowLeft`/`ArrowRight` 세그먼트 이동, 12시간제 `a`/`p` 단축키 전환, 선택 시/분 항목 자동 스크롤(`scrollIntoView({ block: "nearest" })`)을 추가했습니다.
 
 ## 1.0.0 — 2026-12-20
 
 ### 추가
+
 - `shadcn/ui` (`new-york`) · React 19(peer `^18 || ^19`) · TypeScript · Tailwind CSS v4 · Radix UI · `react-day-picker` v10 · `date-fns` v4 기반으로 전면 재구축했습니다.
 - `DateTimePicker`: 기본 `mode="popover"`와 모달 `mode="dialog"`(트리거 방식 및 `hideTrigger` + 외부 `open` / `onOpenChange` 제어 방식) 지원.
 - 단독 임베딩용 `DateTimePickerPanel`, `TimePickerPanel`: `ScrollArea` 스크롤 컬럼 선택, `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑 지원.
@@ -174,6 +191,7 @@
 - `@amiceli/vitest-cucumber` Gherkin BDD 테스트(55건) 및 StrykerJS 뮤테이션 테스트(95.81%) 구축.
 
 ### 수정
+
 - 기존 취소 버튼 텍스트 투명 오류 수정.
 - 초기 AM/PM 반전 및 정오(`12:00 PM`) / 자정(`12:00 AM`) 12시간제 매핑 오류 수정.
 - 윤년 `dayOfYear` 날짜 계산 오차 해결.

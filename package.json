@@ -40,7 +40,9 @@
   "types": "./dist/index.d.ts",
   "typesVersions": {
     "*": {
-      "utils": ["./dist/utils.d.ts"]
+      "utils": [
+        "./dist/utils.d.ts"
+      ]
     }
   },
   "exports": {
@@ -86,8 +88,10 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "^8.0.1",
     "@arethetypeswrong/cli": "^0.18.6",
+    "@biomejs/biome": "^2.6.12",
     "@microsoft/api-extractor": "^7.61.1",
     "@playwright/test": "^1.66.1",
+    "@size-limit/file": "^14.3.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-themes": "^11.0.7",
@@ -104,6 +108,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
     "jsdom": "^26.0.0",
     "publint": "^0.3.25",
@@ -111,6 +116,7 @@
     "react-docgen": "^8.0.5",
     "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1",
+    "size-limit": "^14.3.0",
     "storybook": "^11.0.7",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",
@@ -121,6 +127,9 @@
   },
   "scripts": {
     "dev": "vite",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
     "build:registry": "node scripts/build-registry.mjs",
     "check:registry": "node scripts/build-registry.mjs --check",
@@ -133,7 +142,9 @@
     "preview:pages": "vite preview --outDir build-pages",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "size": "size-limit",
     "test:mutation:domain": "stryker run stryker.domain.config.json",
     "test:mutation:ui:time": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/time-picker-panel.tsx",
     "test:mutation:ui:panel": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-picker-panel.tsx",
@@ -143,6 +154,7 @@
     "test:mutation:ui": "pnpm run test:mutation:ui:time && pnpm run test:mutation:ui:panel && pnpm run test:mutation:ui:picker && pnpm run test:mutation:ui:field && pnpm run test:mutation:ui:range",
     "test:mutation": "pnpm run test:mutation:domain && pnpm run test:mutation:ui",
     "check:packages": "publint --strict && attw --pack . --exclude-entrypoints ./styles.css",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "check:release": "pnpm run lint && pnpm run typecheck && pnpm run test:coverage && pnpm run build && pnpm run check:registry && pnpm run check:packages && pnpm run size && pnpm run pack:check"
   }
 }

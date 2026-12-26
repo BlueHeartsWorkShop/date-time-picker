@@ -3,13 +3,8 @@
   "testRunner": "vitest",
   "timeoutMS": 15000,
   "timeoutFactor": 2.5,
-  "plugins": [
-    "@stryker-mutator/vitest-runner",
-    "@stryker-mutator/typescript-checker"
-  ],
-  "checkers": [
-    "typescript"
-  ],
+  "plugins": ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
+  "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
   "mutate": [
     "src/lib/date-time.ts",
@@ -20,12 +15,7 @@
     "!src/**/*.stories.tsx",
     "!src/stories/**/*"
   ],
-  "reporters": [
-    "clear-text",
-    "progress",
-    "html",
-    "json"
-  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
   "concurrency": 4,
   "thresholds": {
     "high": 85,

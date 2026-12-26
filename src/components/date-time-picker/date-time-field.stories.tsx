@@ -1,11 +1,8 @@
-import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
 import { faIR } from "date-fns/locale";
-import {
-  CalendarFieldComparison,
-  GregorianIsoResult
-} from "@/stories/CalendarFieldComparison";
+import * as React from "react";
+import { CalendarFieldComparison, GregorianIsoResult } from "@/stories/CalendarFieldComparison";
 import { Bi, bi, useStoryDateFnsLocale } from "@/stories/i18n";
 import { DateTimeField, type DateTimeFieldProps } from "./date-time-field";
 import { DateTimePicker } from "./date-time-picker";
@@ -27,9 +24,7 @@ function ControlledDateTimeField(
         value={value}
         onChange={setValue}
       />
-      <p className="sb-result">
-        {value ? format(value, "yyyy-MM-dd HH:mm:ss") : "null"}
-      </p>
+      <p className="sb-result">{value ? format(value, "yyyy-MM-dd HH:mm:ss") : "null"}</p>
     </div>
   );
 }
@@ -63,12 +58,7 @@ export const Default: Story = {
 
 export const Hour24WithSecondsAndTimeZone: Story = {
   render: () => (
-    <ControlledDateTimeField
-      hourCycle={24}
-      showSeconds
-      timeZone="Asia/Seoul"
-      showTimeZone
-    />
+    <ControlledDateTimeField hourCycle={24} showSeconds timeZone="Asia/Seoul" showTimeZone />
   )
 };
 
@@ -88,19 +78,11 @@ export const FormWithLabel: Story = {
     }
   },
   render: () => (
-    <form
-      className="flex flex-col items-start gap-3"
-      onSubmit={event => event.preventDefault()}
-    >
+    <form className="flex flex-col items-start gap-3" onSubmit={(event) => event.preventDefault()}>
       <label htmlFor="story-appointment">
         <Bi en="Appointment" ko="예약 일시" />
       </label>
-      <DateTimePicker
-        id="story-appointment"
-        name="appointment"
-        required
-        editableTrigger
-      />
+      <DateTimePicker id="story-appointment" name="appointment" required editableTrigger />
       <button type="submit">
         <Bi en="Submit" ko="제출" />
       </button>
@@ -133,9 +115,7 @@ export const NonGregorianCalendars: Story = {
 };
 
 function EditablePersianPickerDemo() {
-  const [value, setValue] = React.useState<Date | null>(
-    () => new Date(2026, 4, 15, 14, 30)
-  );
+  const [value, setValue] = React.useState<Date | null>(() => new Date(2026, 4, 15, 14, 30));
 
   return (
     <div className="flex flex-col items-start gap-3">

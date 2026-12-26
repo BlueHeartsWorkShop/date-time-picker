@@ -1,5 +1,5 @@
-import * as React from "react";
 import { enUS, ko } from "date-fns/locale";
+import * as React from "react";
 
 export interface L {
   readonly en: React.ReactNode;
@@ -17,9 +17,7 @@ export function useStoryLocale(): "en" | "ko" {
 
   React.useEffect(() => {
     const sync = () => {
-      setLocale(
-        document.documentElement.dataset.locale === "ko" ? "ko" : "en"
-      );
+      setLocale(document.documentElement.dataset.locale === "ko" ? "ko" : "en");
     };
     sync();
     const observer = new MutationObserver(sync);
@@ -71,18 +69,12 @@ export const bi = (en: string, koText: string): string =>
   `<span lang="en" data-i18n>${en}</span><span lang="ko" data-i18n>${koText}</span>`;
 
 /** Cross-page Storybook link that preserves the active `locale` global. */
-export function Go({
-  to,
-  children
-}: {
-  readonly to: string;
-  readonly children?: React.ReactNode;
-}) {
+export function Go({ to, children }: { readonly to: string; readonly children?: React.ReactNode }) {
   return (
     <a
       href={`./?path=/${to}`}
       target="_top"
-      onClick={event => {
+      onClick={(event) => {
         if (document.documentElement.dataset.locale !== "ko") return;
         const link = event.currentTarget;
         const href = link.getAttribute("href") ?? "";

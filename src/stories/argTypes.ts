@@ -87,8 +87,8 @@ export const timePickerPanelArgTypes = {
   },
   className: {
     description: bi(
-      "Additional class name merged onto `[data-slot=\"time-picker-panel\"]`.",
-      "`[data-slot=\"time-picker-panel\"]`에 병합되는 클래스 이름입니다."
+      'Additional class name merged onto `[data-slot="time-picker-panel"]`.',
+      '`[data-slot="time-picker-panel"]`에 병합되는 클래스 이름입니다.'
     ),
     control: "text" as const,
     table: { category: "Theming & Slots", type: { summary: "string" } }
@@ -531,10 +531,7 @@ export const dateTimePickerArgTypes = {
     control: false as const
   },
   defaultValue: {
-    description: bi(
-      "Initial value for uncontrolled usage.",
-      "비제어 모드의 초기 선택 값입니다."
-    ),
+    description: bi("Initial value for uncontrolled usage.", "비제어 모드의 초기 선택 값입니다."),
     table: {
       category: "Value",
       type: { summary: "Date | null" },
@@ -603,10 +600,7 @@ export const dateTimePickerArgTypes = {
     }
   },
   open: {
-    description: bi(
-      "Controlled overlay open state.",
-      "제어 모드의 오버레이 열림 상태입니다."
-    ),
+    description: bi("Controlled overlay open state.", "제어 모드의 오버레이 열림 상태입니다."),
     control: "boolean" as const,
     table: { category: "Overlay & Layout", type: { summary: "boolean" } }
   },

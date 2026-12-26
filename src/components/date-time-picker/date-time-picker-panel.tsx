@@ -1,44 +1,41 @@
-import * as React from "react";
 import { constructFrom, isSameDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarDayButton } from "@/components/ui/calendar";
 import {
-  getLocaleDirection,
   type CalendarNumerals,
   type CalendarSystem,
+  getLocaleDirection,
   type TextDirection
 } from "@/lib/calendar-systems";
+import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import {
   clampDateTime,
+  type DateTimeGranularity,
   formatDateTimeDisplay,
   fromZonedWallDate,
   generateMinuteOptions,
   generateSecondOptions,
   getDateTimeBounds,
+  type HourCycle,
   isDateDisabled,
   isDateTimeDisabled,
   isValidDate,
   mergeDatePreserveTime,
   normalizeToGranularity,
-  toZonedWallDate,
-  type DateTimeGranularity,
-  type HourCycle
+  toZonedWallDate
 } from "@/lib/date-time";
-import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import { cn } from "@/lib/utils";
 import {
-  dateTimePickerStyles as styles,
+  type DateTimePickerClassNames,
+  type DateTimePickerDesignProps,
   resolveDefaultLabels,
   resolveDesignClasses,
   resolveDesignDataAttrs,
-  type DateTimePickerClassNames,
-  type DateTimePickerDesignProps
+  dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
-import {
-  TimePickerPanel,
-  type TimePickerPanelLabels
-} from "./time-picker-panel";
+import { TimePickerPanel, type TimePickerPanelLabels } from "./time-picker-panel";
 
 export interface DateTimePickerPanelLabels extends TimePickerPanelLabels {
   selected?: string;
@@ -123,7 +120,7 @@ export function useSummaryTick(summary: string): "0" | "1" | undefined {
       return;
     }
     previousRef.current = summary;
-    setTick(current => (current === "0" ? "1" : "0"));
+    setTick((current) => (current === "0" ? "1" : "0"));
   }, [summary]);
 
   return tick;
@@ -194,9 +191,7 @@ export function DateTimePickerPanel({
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
 
-  const resolvedGranularity: DateTimeGranularity = showSeconds
-    ? "second"
-    : granularity;
+  const resolvedGranularity: DateTimeGranularity = showSeconds ? "second" : granularity;
   const preserveSeconds = resolvedGranularity === "second";
 
   const toWall = React.useCallback(
@@ -323,9 +318,10 @@ export function DateTimePickerPanel({
   const summaryTick = useSummaryTick(summaryText);
 
   // DayPicker snaps these to month bounds in the active calendar.
-  const monthBound = (year: number, month: number) => draft instanceof WallDate
-    ? new WallDate(createUtcDate(year, month, 1).getTime())
-    : createLocalDate(year, month, 1);
+  const monthBound = (year: number, month: number) =>
+    draft instanceof WallDate
+      ? new WallDate(createUtcDate(year, month, 1).getTime())
+      : createLocalDate(year, month, 1);
   const startMonth = wallMinDate ?? monthBound(draft.getFullYear() - 50, 0);
   const endMonth = wallMaxDate ?? monthBound(draft.getFullYear() + 50, 11);
 
@@ -339,12 +335,7 @@ export function DateTimePickerPanel({
       dir={resolvedDir}
       {...designAttrs}
       style={style}
-      className={cn(
-        styles.panelRoot,
-        designClasses,
-        classNames?.panel,
-        className
-      )}
+      className={cn(styles.panelRoot, designClasses, classNames?.panel, className)}
     >
       {headerVariant !== "none" &&
         (CustomHeader ? (
@@ -358,9 +349,7 @@ export function DateTimePickerPanel({
             data-slot="date-time-picker-header"
             className={cn(styles.panelHeader, classNames?.header)}
           >
-            <span
-              className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}
-            >
+            <span className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}>
               {headerLabel}
             </span>
             <span
@@ -373,13 +362,7 @@ export function DateTimePickerPanel({
           </div>
         ))}
 
-      <div
-        className={
-          orientation === "vertical"
-            ? styles.panelBodyVertical
-            : styles.panelBody
-        }
-      >
+      <div className={orientation === "vertical" ? styles.panelBodyVertical : styles.panelBody}>
         <div
           data-slot="date-time-picker-calendar"
           className={cn(styles.calendarWrapper, classNames?.calendar)}
@@ -404,11 +387,7 @@ export function DateTimePickerPanel({
             selected={draft}
             onSelect={handleSelectDay}
             disabled={isDayDisabled}
-            components={
-              components?.DayButton
-                ? { DayButton: components.DayButton }
-                : undefined
-            }
+            components={components?.DayButton ? { DayButton: components.DayButton } : undefined}
           />
         </div>
 
@@ -440,11 +419,8 @@ export function DateTimePickerPanel({
           data-slot="date-time-picker-presets"
           className={cn(styles.presetsBar, classNames?.presets)}
         >
-          {presets.map(preset => {
-            const resolved =
-              typeof preset.value === "function"
-                ? preset.value(now)
-                : preset.value;
+          {presets.map((preset) => {
+            const resolved = typeof preset.value === "function" ? preset.value(now) : preset.value;
             const resolvedWall = toWall(resolved);
             return (
               <Button

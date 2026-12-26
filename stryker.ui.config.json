@@ -6,13 +6,8 @@
   },
   "timeoutMS": 15000,
   "timeoutFactor": 2.5,
-  "plugins": [
-    "@stryker-mutator/vitest-runner",
-    "@stryker-mutator/typescript-checker"
-  ],
-  "checkers": [
-    "typescript"
-  ],
+  "plugins": ["@stryker-mutator/vitest-runner", "@stryker-mutator/typescript-checker"],
+  "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
   "mutate": [
     "src/components/date-time-picker/**/*.tsx",
@@ -22,12 +17,7 @@
     "!src/**/*.stories.tsx",
     "!src/stories/**/*"
   ],
-  "reporters": [
-    "clear-text",
-    "progress",
-    "html",
-    "json"
-  ],
+  "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutation/ui/mutation.html"
   },

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -31,9 +30,7 @@ describe("Accessibility (axe-core)", () => {
   const baseDate = new Date(2026, 4, 15, 14, 30, 0, 0);
 
   it("DateTimePicker trigger has no axe violations", async () => {
-    const { container } = render(
-      <DateTimePicker locale={enUS} value={baseDate} clearable />
-    );
+    const { container } = render(<DateTimePicker locale={enUS} value={baseDate} clearable />);
     await expectNoA11yViolations(container);
   });
 
@@ -73,8 +70,26 @@ describe("Accessibility (axe-core)", () => {
   });
 
   it.each([
-    ["DateTimeField", <DateTimeField id="appointment" locale={enUS} dateOrder="dmy" value={baseDate} onChange={() => {}} />],
-    ["editable DateTimePicker", <DateTimePicker id="appointment" locale={enUS} dateOrder="dmy" value={baseDate} editableTrigger />]
+    [
+      "DateTimeField",
+      <DateTimeField
+        id="appointment"
+        locale={enUS}
+        dateOrder="dmy"
+        value={baseDate}
+        onChange={() => {}}
+      />
+    ],
+    [
+      "editable DateTimePicker",
+      <DateTimePicker
+        id="appointment"
+        locale={enUS}
+        dateOrder="dmy"
+        value={baseDate}
+        editableTrigger
+      />
+    ]
   ])("connects an external label to the first segment of %s", async (_, field) => {
     const user = userEvent.setup();
     const { container } = render(
@@ -104,7 +119,12 @@ describe("Accessibility (axe-core)", () => {
     rerender(
       <>
         <span id="appointment-name">Departure</span>
-        <DateTimePicker locale={enUS} value={baseDate} editableTrigger aria-labelledby="appointment-name" />
+        <DateTimePicker
+          locale={enUS}
+          value={baseDate}
+          editableTrigger
+          aria-labelledby="appointment-name"
+        />
       </>
     );
     expect(screen.getByRole("group", { name: "Departure" })).toBeInTheDocument();
@@ -137,7 +157,9 @@ describe("Accessibility (axe-core)", () => {
       expect(panel).toHaveAttribute("aria-labelledby", active.id);
       expect(inactive).toHaveAttribute("aria-selected", "false");
       expect(inactive).toHaveAttribute("tabindex", "-1");
-      expect(document.getElementById(inactive.getAttribute("aria-controls")!)).toHaveAttribute("hidden");
+      expect(document.getElementById(inactive.getAttribute("aria-controls")!)).toHaveAttribute(
+        "hidden"
+      );
     }
 
     await user.click(start);
@@ -153,7 +175,9 @@ describe("Accessibility (axe-core)", () => {
     await user.keyboard("{Home}");
     await waitFor(() => expect(start).toHaveFocus());
     await user.tab();
-    expect(within(screen.getByRole("tabpanel", { name: "Start" })).getByRole("textbox", { name: "Hour" })).toHaveFocus();
+    expect(
+      within(screen.getByRole("tabpanel", { name: "Start" })).getByRole("textbox", { name: "Hour" })
+    ).toHaveFocus();
     await user.keyboard("{ArrowUp}");
     expect(summary).toHaveTextContent("2026-05-15 15:30 → 2026-05-18 18:00");
   });
@@ -171,15 +195,11 @@ describe("Accessibility (axe-core)", () => {
       />
     );
     await user.click(
-      container.querySelector<HTMLElement>(
-        '[data-slot="date-time-picker-trigger"]'
-      )!
+      container.querySelector<HTMLElement>('[data-slot="date-time-picker-trigger"]')!
     );
 
     // The overlay is portalled outside `container`.
-    const content = document.querySelector<HTMLElement>(
-      '[data-slot="popover-content"]'
-    );
+    const content = document.querySelector<HTMLElement>('[data-slot="popover-content"]');
     expect(content).toHaveAttribute("dir", "rtl");
     await expectNoA11yViolations(container);
     await expectNoA11yViolations(content!);
