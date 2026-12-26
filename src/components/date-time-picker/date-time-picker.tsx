@@ -4,6 +4,7 @@ import { CalendarClockIcon, XIcon } from "lucide-react";
 import { Direction } from "radix-ui";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { keepOverlayOpenForQuickJump } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +44,7 @@ import {
   type DateTimePickerPanelLabels,
   type DateTimePickerPreset
 } from "./date-time-picker-panel";
+import type { TimePickerStyle } from "./time-picker-panel";
 
 export type DateTimePickerMode = "popover" | "dialog" | "auto";
 
@@ -144,9 +146,12 @@ export interface DateTimePickerProps extends DateTimePickerDesignProps {
   disableFuture?: boolean;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
+  quickJump?: boolean;
+  timePickerStyle?: TimePickerStyle;
   disabledDate?: (date: Date) => boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimePickerPreset[];
+  presetLayout?: "row" | "sidebar";
   components?: DateTimePickerComponents;
   labels?: DateTimePickerLabels;
   nowProvider?: () => Date;
@@ -201,9 +206,12 @@ export function DateTimePicker({
   disableFuture = false,
   weekStartsOn,
   numberOfMonths,
+  quickJump,
+  timePickerStyle,
   disabledDate,
   disabledTime,
   presets,
+  presetLayout,
   components,
   labels,
   nowProvider = getCurrentDate,
@@ -393,6 +401,7 @@ export function DateTimePicker({
       onConfirm={handleConfirm}
       onCancel={handleCancel}
       hourCycle={hourCycle}
+      timePickerStyle={timePickerStyle}
       minuteStep={minuteStep}
       granularity={resolvedGranularity}
       showSeconds={showSeconds}
@@ -413,9 +422,11 @@ export function DateTimePicker({
       disableFuture={disableFuture}
       weekStartsOn={weekStartsOn}
       numberOfMonths={numberOfMonths}
+      quickJump={quickJump}
       disabledDate={disabledDate}
       disabledTime={disabledTime}
       presets={presets}
+      presetLayout={presetLayout}
       showActions={needsPanelConfirmation}
       components={components}
       labels={labels}
@@ -536,6 +547,7 @@ export function DateTimePicker({
         <Dialog open={isOpen} onOpenChange={setOpenState}>
           {renderTriggerArea(DialogTrigger)}
           <DialogContent
+            onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
             dir={resolvedDir}
             showCloseButton={false}
             closeLabel={labels?.close ?? defaults.close}
@@ -563,6 +575,7 @@ export function DateTimePicker({
       <Popover open={isOpen} onOpenChange={setOpenState}>
         {renderTriggerArea(PopoverTrigger)}
         <PopoverContent
+          onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
           dir={resolvedDir}
           aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
           {...designAttrs}

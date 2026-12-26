@@ -5,7 +5,12 @@ import {
   type DayButton,
   DayPicker,
   type Formatters,
-  getDefaultClassNames
+  getDefaultClassNames,
+  MonthCaption,
+  type MonthCaptionProps,
+  Months,
+  type MonthsProps,
+  useDayPicker
 } from "react-day-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -14,6 +19,9 @@ import {
   type CalendarSystem,
   createCalendarDateLibOverrides,
   createCalendarFormatters,
+  getCalendarDateParts,
+  getCalendarMonthsInYear,
+  getLocaleDirection,
   getLocaleWeekendDays,
   type TextDirection
 } from "@/lib/calendar-systems";
@@ -86,10 +94,12 @@ function Calendar({
   labels,
   numerals,
   rangePreview,
+  quickJump = false,
   onDayHover,
   ...props
 }: DistributiveOmit<React.ComponentProps<typeof DayPicker>, "numerals"> & {
   rangePreview?: RangePreview;
+  quickJump?: boolean;
   onDayHover?: (date: Date | null) => void;
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
   calendar?: CalendarSystem;
@@ -99,6 +109,7 @@ function Calendar({
 }) {
   const defaultClassNames = getDefaultClassNames();
   const localeCode = props.locale?.code;
+  const resolvedDir = dir ?? (quickJump ? getLocaleDirection(props.locale) : undefined);
 
   const usesWallDates = (props.month ?? props.defaultMonth ?? props.today) instanceof WallDate;
   const mergedDateLib = React.useMemo(() => {
@@ -191,14 +202,16 @@ function Calendar({
     <WeekendDaysContext.Provider value={weekendDays ?? getLocaleWeekendDays(props.locale)}>
       <MonthTransitionContext.Provider value={monthTransition}>
         <RangePreviewContext.Provider value={{ preview: rangePreview, onDayHover }}>
-          <CalendarDirContext.Provider value={dir}>
+          <CalendarContext.Provider
+            value={{ calendar: calendar ?? "gregory", numerals, components, dir: resolvedDir }}
+          >
             <DayPicker
               showOutsideDays={showOutsideDays}
               className={cn(
                 "group/calendar bg-[var(--dtp-surface,var(--background))] p-3 [--cell-size:var(--dtp-cell-size,2rem)]",
                 className
               )}
-              captionLayout={captionLayout}
+              captionLayout={quickJump ? "label" : captionLayout}
               formatters={{
                 formatMonthDropdown: (date) =>
                   date.toLocaleString(buildCalendarLocaleTag(localeCode ?? "ko-KR", "gregory"), {
@@ -246,7 +259,7 @@ function Calendar({
                 ),
                 caption_label: cn(
                   "select-none font-medium",
-                  captionLayout === "label"
+                  quickJump || captionLayout === "label"
                     ? "text-sm"
                     : "flex h-8 items-center gap-1 rounded-md pe-1 ps-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
                   defaultClassNames.caption_label
@@ -288,24 +301,335 @@ function Calendar({
                 Chevron: CalendarChevron,
                 DayButton: CalendarDayButton,
                 MonthGrid: CalendarMonthGrid,
-                ...components
+                ...components,
+                ...(quickJump
+                  ? { Months: QuickJumpMonths, MonthCaption: QuickJumpMonthCaption }
+                  : {})
               }}
               {...props}
-              dir={dir}
+              dir={resolvedDir}
               // `hanidec` is not a DayPicker numeral system; `Intl` formatters handle it.
               numerals={numerals === "hanidec" ? undefined : numerals}
               dateLib={mergedDateLib}
               labels={{ ...calendarLabels, ...labels }}
               onMonthChange={handleMonthChange}
             />
-          </CalendarDirContext.Provider>
+          </CalendarContext.Provider>
         </RangePreviewContext.Provider>
       </MonthTransitionContext.Provider>
     </WeekendDaysContext.Provider>
   );
 }
 
-const CalendarDirContext = React.createContext<"ltr" | "rtl" | undefined>(undefined);
+type QuickJumpView = "day" | "month" | "year";
+
+const CalendarContext = React.createContext<{
+  calendar: CalendarSystem;
+  dir?: TextDirection;
+  numerals?: CalendarNumerals;
+  components?: React.ComponentProps<typeof DayPicker>["components"];
+}>({ calendar: "gregory" });
+
+const QuickJumpOpen = React.createContext<(month: Date) => void>(() => {});
+
+function QuickJumpCaption({
+  date,
+  view,
+  onClick
+}: {
+  date: Date;
+  view: QuickJumpView;
+  onClick: () => void;
+}) {
+  const { calendar, numerals } = React.useContext(CalendarContext);
+  const { dayPickerProps } = useDayPicker();
+  const tag = buildCalendarLocaleTag(dayPickerProps.locale?.code ?? "en-US", calendar, numerals);
+  const label = new Intl.DateTimeFormat(tag, {
+    year: "numeric",
+    month: "long",
+    timeZone: "UTC"
+  }).format(toDayTime(date));
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      data-slot="calendar-quick-jump-caption"
+      aria-pressed={view !== "day"}
+      aria-label={label}
+      disabled={dayPickerProps.disableNavigation}
+      className="h-auto min-h-7 gap-1 px-1.5 whitespace-normal"
+      onClick={onClick}
+    >
+      {label}
+      <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+    </Button>
+  );
+}
+
+function QuickJumpMonthCaption(props: MonthCaptionProps) {
+  const { components } = React.useContext(CalendarContext);
+  const open = React.useContext(QuickJumpOpen);
+  const Caption = components?.MonthCaption ?? MonthCaption;
+  const date = props.calendarMonth.date;
+  return (
+    <Caption {...props}>
+      <QuickJumpCaption date={date} view="day" onClick={() => open(date)} />
+    </Caption>
+  );
+}
+
+function QuickJumpMonths({ children, ...props }: MonthsProps) {
+  const { calendar, numerals, components } = React.useContext(CalendarContext);
+  const { dayPickerProps, goToMonth, months } = useDayPicker();
+  const { startMonth, endMonth, locale, dir, dateLib, timeZone } = dayPickerProps;
+  const [view, setView] = React.useState<QuickJumpView>("day");
+  const [anchor, setAnchor] = React.useState<Date>();
+  const [decadeOffset, setDecadeOffset] = React.useState(0);
+  const root = React.useRef<HTMLDivElement>(null);
+  const focusCaption = React.useRef(false);
+  const captionIndex = React.useRef(0);
+  const MonthsComponent = components?.Months ?? Months;
+  const captionSelector = '[data-slot="calendar-quick-jump-caption"]';
+
+  React.useLayoutEffect(() => {
+    if (focusCaption.current) {
+      const captions = root.current?.querySelectorAll<HTMLButtonElement>(captionSelector);
+      (captions?.[view === "day" ? captionIndex.current : 0] ?? captions?.[0])?.focus();
+      focusCaption.current = false;
+    }
+  }, [view, captionSelector]);
+
+  const changeView = (next: QuickJumpView) => {
+    focusCaption.current = true;
+    setView(next);
+  };
+  const open = (month: Date) => {
+    captionIndex.current = months.findIndex(({ date }) => date.getTime() === month.getTime());
+    setAnchor(month);
+    changeView("month");
+  };
+
+  return (
+    <div
+      ref={root}
+      data-slot="calendar-quick-jump"
+      data-view={view}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && view !== "day") {
+          event.preventDefault();
+          event.stopPropagation();
+          changeView("day");
+        }
+      }}
+    >
+      {view === "day" || !anchor ? (
+        <QuickJumpOpen.Provider value={open}>
+          <MonthsComponent {...props}>{children}</MonthsComponent>
+        </QuickJumpOpen.Provider>
+      ) : (
+        <QuickJumpOptions
+          anchor={anchor}
+          view={view}
+          decadeOffset={decadeOffset}
+          setDecadeOffset={setDecadeOffset}
+          calendar={calendar}
+          tag={buildCalendarLocaleTag(locale?.code ?? "en-US", calendar, numerals)}
+          dir={dir}
+          lib={new DateLib({ timeZone }, dateLib)}
+          startMonth={startMonth}
+          endMonth={endMonth}
+          selectedMonth={months[captionIndex.current]?.date ?? months[0]?.date}
+          onCaptionClick={() => {
+            setDecadeOffset(0);
+            changeView(view === "month" ? "year" : "day");
+          }}
+          onSelect={(date) => {
+            if (view === "year") {
+              setAnchor(date);
+              changeView("month");
+            } else {
+              captionIndex.current = 0;
+              goToMonth(date);
+              changeView("day");
+            }
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function QuickJumpOptions({
+  anchor,
+  view,
+  decadeOffset,
+  setDecadeOffset,
+  calendar,
+  tag,
+  dir,
+  lib,
+  startMonth,
+  endMonth,
+  selectedMonth,
+  onCaptionClick,
+  onSelect
+}: {
+  anchor: Date;
+  view: "month" | "year";
+  decadeOffset: number;
+  setDecadeOffset: (offset: number) => void;
+  calendar: CalendarSystem;
+  tag: string;
+  dir?: string;
+  lib: DateLib;
+  startMonth?: Date;
+  endMonth?: Date;
+  selectedMonth?: Date;
+  onCaptionClick: () => void;
+  onSelect: (date: Date) => void;
+}) {
+  const isYear = view === "year";
+  const yearStart = lib.startOfYear(anchor);
+  const decadeYear =
+    calendar === "japanese" || calendar === "roc"
+      ? anchor.getFullYear()
+      : getCalendarDateParts(anchor, calendar).year;
+  const decadeStart = (offset: number) =>
+    lib.startOfYear(lib.addYears(yearStart, offset - (decadeYear % 10)));
+  const first = isYear ? decadeStart(decadeOffset - 1) : yearStart;
+  const monthStart = startMonth && lib.startOfMonth(startMonth);
+  const monthEnd = endMonth && lib.startOfMonth(endMonth);
+  const overlapsBounds = (start: Date, end: Date) =>
+    (!monthStart || end >= monthStart) && (!monthEnd || start <= monthEnd);
+  const language = new Intl.Locale(tag).language;
+  const decadeLabel = (step: number) => {
+    if (language === "ko") return step < 0 ? "이전 10년" : "다음 10년";
+    if (language === "en") return step < 0 ? "Previous decade" : "Next decade";
+    return new Intl.RelativeTimeFormat(tag).format(step, "year");
+  };
+  const yearFormat = new Intl.DateTimeFormat(tag, { year: "numeric", timeZone: "UTC" });
+  const monthFormat = new Intl.DateTimeFormat(tag, { month: "short", timeZone: "UTC" });
+  const formatYear = (date: Date) =>
+    yearFormat.formatToParts(toDayTime(date)).find(({ type }) => (type as string) === "relatedYear")
+      ?.value ?? yearFormat.format(toDayTime(date));
+
+  return (
+    <div className="w-[calc(7*var(--cell-size))] space-y-2">
+      <div className="flex justify-center">
+        <QuickJumpCaption date={anchor} view={view} onClick={onCaptionClick} />
+      </div>
+      {isYear && (
+        <div className="flex items-center justify-between gap-1">
+          {([-10, 10] as const).map((step) => {
+            const offset = decadeOffset + step;
+            const available = overlapsBounds(
+              decadeStart(offset),
+              lib.endOfYear(decadeStart(offset + 9))
+            );
+            return (
+              <Button
+                key={step}
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={cn("size-8 aria-disabled:opacity-50", step > 0 && "order-last")}
+                aria-label={decadeLabel(step)}
+                aria-disabled={!available}
+                onClick={() => {
+                  if (available) setDecadeOffset(offset);
+                }}
+              >
+                <CalendarChevron
+                  orientation={step < 0 === (dir !== "rtl") ? "left" : "right"}
+                  aria-hidden="true"
+                />
+              </Button>
+            );
+          })}
+          <span className="text-center text-xs" aria-live="polite">
+            {formatYear(decadeStart(decadeOffset))} – {formatYear(decadeStart(decadeOffset + 9))}
+          </span>
+        </div>
+      )}
+      <div
+        role="group"
+        aria-label={new Intl.DisplayNames(tag, { type: "dateTimeField" }).of(view)}
+        className="grid grid-cols-3 gap-1"
+        onKeyDown={(event) => {
+          const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+          const index = buttons.indexOf(event.target as HTMLButtonElement);
+          const inline = dir === "rtl" ? -1 : 1;
+          const steps: Record<string, number> = {
+            ArrowLeft: -inline,
+            ArrowRight: inline,
+            ArrowUp: -3,
+            ArrowDown: 3
+          };
+          const step = steps[event.key];
+          if (index < 0) return;
+          if (event.key === "Home" || event.key === "End") {
+            event.preventDefault();
+            const enabled = buttons.filter((button) => !button.disabled);
+            (event.key === "Home" ? enabled[0] : enabled.at(-1))?.focus();
+            return;
+          }
+          if (step === undefined) return;
+          event.preventDefault();
+          for (let next = index + step; next >= 0 && next < buttons.length; next += step) {
+            const option = buttons[next];
+            if (option && !option.disabled) {
+              option.focus();
+              break;
+            }
+          }
+        }}
+      >
+        {Array.from(
+          { length: isYear ? 12 : getCalendarMonthsInYear(anchor, calendar) },
+          (_, index) => {
+            const date = isYear
+              ? lib.startOfYear(lib.addYears(first, index))
+              : lib.addMonths(first, index);
+            const selected = Boolean(
+              selectedMonth &&
+                (isYear
+                  ? lib.isSameYear(date, selectedMonth)
+                  : lib.isSameMonth(date, selectedMonth))
+            );
+            const label = isYear ? formatYear(date) : monthFormat.format(toDayTime(date));
+            return (
+              <Button
+                key={index}
+                type="button"
+                size="sm"
+                variant={selected ? "default" : "ghost"}
+                aria-label={label}
+                aria-pressed={selected}
+                disabled={!overlapsBounds(date, isYear ? lib.endOfYear(date) : date)}
+                className="h-auto min-h-8 px-1 text-xs whitespace-normal"
+                onClick={() => onSelect(date)}
+              >
+                {label}
+              </Button>
+            );
+          }
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Radix observes Escape during capture. Let the calendar consume it first.
+export function keepOverlayOpenForQuickJump(event: KeyboardEvent) {
+  if (
+    event.target instanceof Element &&
+    event.target.closest('[data-slot="calendar-quick-jump"]:not([data-view="day"])')
+  ) {
+    event.preventDefault();
+  }
+}
 
 function CalendarChevron({
   className: iconClassName,
@@ -314,7 +638,7 @@ function CalendarChevron({
 }: React.ComponentProps<"svg"> & {
   orientation?: "left" | "right" | "up" | "down";
 }) {
-  const dir = React.useContext(CalendarDirContext);
+  const { dir } = React.useContext(CalendarContext);
   // DayPicker already swaps left/right for `dir="rtl"`; undo that so
   // the CSS `rtl:rotate-180` mirrors the icon exactly once.
   const side =

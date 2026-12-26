@@ -37,6 +37,8 @@ import {
   dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
 
+export type TimePickerStyle = "list" | "wheel";
+
 export interface TimePickerPanelLabels {
   hour?: string;
   minute?: string;
@@ -50,6 +52,7 @@ export interface TimePickerPanelProps {
   value: Date;
   onChange: (next: Date) => void;
   hourCycle?: HourCycle;
+  timePickerStyle?: TimePickerStyle;
   minuteStep?: number;
   showSeconds?: boolean;
   secondStep?: number;
@@ -74,6 +77,7 @@ export function TimePickerPanel({
   value,
   onChange,
   hourCycle = 12,
+  timePickerStyle = "list",
   minuteStep = 1,
   showSeconds = false,
   secondStep = 1,
@@ -90,6 +94,7 @@ export function TimePickerPanel({
   style,
   motion
 }: TimePickerPanelProps) {
+  const wheel = timePickerStyle === "wheel";
   const defaults = resolveDefaultLabels(locale);
   const hourLabel = labels?.hour ?? defaults.hour;
   const minuteLabel = labels?.minute ?? defaults.minute;
@@ -151,6 +156,7 @@ export function TimePickerPanel({
   const hasMountedRef = React.useRef(false);
 
   React.useEffect(() => {
+    if (wheel) return;
     let behavior: ScrollBehavior | undefined;
     if (hasMountedRef.current) {
       const reduceMotion =
@@ -173,7 +179,7 @@ export function TimePickerPanel({
       scrollSelected(secondListRef.current);
     }
     // `motion` is read at scroll time only; changing it must not scroll.
-  }, [currentDisplayHour, currentMinute, currentSecond, hideMinutes, showSeconds]);
+  }, [currentDisplayHour, currentMinute, currentSecond, hideMinutes, showSeconds, wheel]);
 
   const hourOptions = React.useMemo(() => generateHourOptions(hourCycle), [hourCycle]);
   const minuteOptions = React.useMemo(() => generateMinuteOptions(minuteStep), [minuteStep]);
@@ -312,11 +318,20 @@ export function TimePickerPanel({
     showSeconds ? styles.timeInputCompact : styles.timeInput,
     classNames?.timeInput
   );
-  const visibleColumns = showSeconds ? 3 : hideMinutes ? 1 : 2;
+  const visibleColumns =
+    1 + Number(!hideMinutes) + Number(showSeconds) + Number(wheel && hourCycle === 12);
+  const columnClassNames = [
+    "",
+    "grid grid-cols-1 gap-2",
+    styles.timeColumnsWrapper,
+    styles.timeColumnsWrapper3,
+    "grid grid-cols-4 gap-1"
+  ];
 
   return (
     <div
       data-slot="time-picker-panel"
+      data-time-picker-style={wheel ? "wheel" : undefined}
       data-motion={motion}
       dir={resolvedDir}
       className={cn(
@@ -413,7 +428,7 @@ export function TimePickerPanel({
           )}
         </div>
 
-        {hourCycle === 12 && (
+        {hourCycle === 12 && !wheel && (
           <div
             role="group"
             data-slot="time-picker-meridiem"
@@ -447,140 +462,291 @@ export function TimePickerPanel({
         )}
       </div>
 
-      <div
-        data-slot="time-picker-columns"
-        dir="ltr"
-        className={
-          visibleColumns === 3
-            ? styles.timeColumnsWrapper3
-            : visibleColumns === 1
-              ? "grid grid-cols-1 gap-2"
-              : styles.timeColumnsWrapper
-        }
-      >
+      <div data-slot="time-picker-columns" dir="ltr" className={columnClassNames[visibleColumns]}>
         <div className={styles.timeColumn}>
           <span className={styles.timeColumnHeader}>{hourLabel}</span>
-          <ScrollArea
-            data-slot="time-picker-scroll"
+          <TimeOptionColumn
+            wheel={wheel}
             dir={resolvedDir}
-            className={styles.timeScrollArea}
+            listRef={hourListRef}
+            label={`${hourLabel} ${listSuffix}`}
+            anchorIndex={closestOptionIndex(hourOptions, currentDisplayHour)}
           >
-            <div
-              data-slot="time-picker-list"
-              ref={hourListRef}
-              role="group"
-              aria-label={`${hourLabel} ${listSuffix}`}
-              className={styles.timeList}
+            {hourOptions.map((hour) => {
+              const isSelected = hour === currentDisplayHour;
+              const candidate = setHourInCycle(
+                value,
+                hour,
+                hourCycle,
+                currentMeridiem,
+                preserveSeconds
+              );
+              return (
+                <Button
+                  key={hour}
+                  className={cn(
+                    styles.timeOptionButton,
+                    wheel && "snap-center shrink-0",
+                    classNames?.timeOption
+                  )}
+                  type="button"
+                  size="sm"
+                  variant={isSelected ? "default" : "ghost"}
+                  disabled={isOptionDisabled(candidate)}
+                  data-selected={isSelected ? "true" : "false"}
+                  aria-pressed={isSelected}
+                  aria-label={`${padTwoDigits(hour)}${wheel ? " " : ""}${hourLabel}`}
+                  onClick={() => emitIfAllowed(candidate)}
+                >
+                  {padTwoDigits(hour)}
+                </Button>
+              );
+            })}
+          </TimeOptionColumn>
+        </div>
+
+        {!hideMinutes && (
+          <div className={styles.timeColumn}>
+            <span className={styles.timeColumnHeader}>{minuteLabel}</span>
+            <TimeOptionColumn
+              wheel={wheel}
+              dir={resolvedDir}
+              listRef={minuteListRef}
+              label={`${minuteLabel} ${listSuffix}`}
+              anchorIndex={closestOptionIndex(minuteOptions, currentMinute)}
             >
-              {hourOptions.map((hour) => {
-                const isSelected = hour === currentDisplayHour;
-                const candidate = setHourInCycle(
-                  value,
-                  hour,
-                  hourCycle,
-                  currentMeridiem,
-                  preserveSeconds
-                );
+              {minuteOptions.map((minute) => {
+                const isSelected = minute === currentMinute;
+                const candidate = setMinutesValue(value, minute, preserveSeconds);
                 return (
                   <Button
-                    key={hour}
+                    key={minute}
+                    className={cn(
+                      styles.timeOptionButton,
+                      wheel && "snap-center shrink-0",
+                      classNames?.timeOption
+                    )}
                     type="button"
                     size="sm"
                     variant={isSelected ? "default" : "ghost"}
                     disabled={isOptionDisabled(candidate)}
                     data-selected={isSelected ? "true" : "false"}
                     aria-pressed={isSelected}
-                    aria-label={`${padTwoDigits(hour)}${hourLabel}`}
+                    aria-label={`${padTwoDigits(minute)}${wheel ? " " : ""}${minuteLabel}`}
                     onClick={() => emitIfAllowed(candidate)}
-                    className={cn(styles.timeOptionButton, classNames?.timeOption)}
                   >
-                    {padTwoDigits(hour)}
+                    {padTwoDigits(minute)}
                   </Button>
                 );
               })}
-            </div>
-          </ScrollArea>
-        </div>
-
-        {!hideMinutes && (
-          <div className={styles.timeColumn}>
-            <span className={styles.timeColumnHeader}>{minuteLabel}</span>
-            <ScrollArea
-              data-slot="time-picker-scroll"
-              dir={resolvedDir}
-              className={styles.timeScrollArea}
-            >
-              <div
-                data-slot="time-picker-list"
-                ref={minuteListRef}
-                role="group"
-                aria-label={`${minuteLabel} ${listSuffix}`}
-                className={styles.timeList}
-              >
-                {minuteOptions.map((minute) => {
-                  const isSelected = minute === currentMinute;
-                  const candidate = setMinutesValue(value, minute, preserveSeconds);
-                  return (
-                    <Button
-                      key={minute}
-                      type="button"
-                      size="sm"
-                      variant={isSelected ? "default" : "ghost"}
-                      disabled={isOptionDisabled(candidate)}
-                      data-selected={isSelected ? "true" : "false"}
-                      aria-pressed={isSelected}
-                      aria-label={`${padTwoDigits(minute)}${minuteLabel}`}
-                      onClick={() => emitIfAllowed(candidate)}
-                      className={cn(styles.timeOptionButton, classNames?.timeOption)}
-                    >
-                      {padTwoDigits(minute)}
-                    </Button>
-                  );
-                })}
-              </div>
-            </ScrollArea>
+            </TimeOptionColumn>
           </div>
         )}
 
         {showSeconds && (
           <div className={styles.timeColumn}>
             <span className={styles.timeColumnHeader}>{secondLabel}</span>
-            <ScrollArea
-              data-slot="time-picker-scroll"
+            <TimeOptionColumn
+              wheel={wheel}
               dir={resolvedDir}
-              className={styles.timeScrollArea}
+              listRef={secondListRef}
+              label={`${secondLabel} ${listSuffix}`}
+              anchorIndex={closestOptionIndex(secondOptions, currentSecond)}
             >
-              <div
-                data-slot="time-picker-list"
-                ref={secondListRef}
-                role="group"
-                aria-label={`${secondLabel} ${listSuffix}`}
-                className={styles.timeList}
-              >
-                {secondOptions.map((second) => {
-                  const isSelected = second === currentSecond;
-                  const candidate = setSecondsValue(value, second);
-                  return (
-                    <Button
-                      key={second}
-                      type="button"
-                      size="sm"
-                      variant={isSelected ? "default" : "ghost"}
-                      data-selected={isSelected ? "true" : "false"}
-                      aria-pressed={isSelected}
-                      aria-label={`${padTwoDigits(second)}${secondLabel}`}
-                      disabled={isOptionDisabled(candidate)}
-                      onClick={() => emitIfAllowed(candidate)}
-                      className={cn(styles.timeOptionButton, classNames?.timeOption)}
-                    >
-                      {padTwoDigits(second)}
-                    </Button>
-                  );
-                })}
-              </div>
-            </ScrollArea>
+              {secondOptions.map((second) => {
+                const isSelected = second === currentSecond;
+                const candidate = setSecondsValue(value, second);
+                return (
+                  <Button
+                    key={second}
+                    className={cn(
+                      styles.timeOptionButton,
+                      wheel && "snap-center shrink-0",
+                      classNames?.timeOption
+                    )}
+                    type="button"
+                    size="sm"
+                    variant={isSelected ? "default" : "ghost"}
+                    data-selected={isSelected ? "true" : "false"}
+                    aria-pressed={isSelected}
+                    aria-label={`${padTwoDigits(second)}${wheel ? " " : ""}${secondLabel}`}
+                    disabled={isOptionDisabled(candidate)}
+                    onClick={() => emitIfAllowed(candidate)}
+                  >
+                    {padTwoDigits(second)}
+                  </Button>
+                );
+              })}
+            </TimeOptionColumn>
           </div>
         )}
+        {wheel && hourCycle === 12 && (
+          <div className={styles.timeColumn}>
+            <span className={cn(styles.timeColumnHeader, "truncate")}>{meridiemLabel}</span>
+            <WheelColumn label={meridiemLabel} anchorIndex={currentMeridiem === "PM" ? 1 : 0}>
+              {(["AM", "PM"] as const).map((target) => {
+                const selected = target === currentMeridiem;
+                return (
+                  <Button
+                    key={target}
+                    type="button"
+                    size="sm"
+                    variant={selected ? "default" : "ghost"}
+                    aria-pressed={selected}
+                    data-selected={selected ? "true" : "false"}
+                    disabled={target === "AM" ? amDisabled : pmDisabled}
+                    onClick={() => handleMeridiemClick(target)}
+                    className={cn(
+                      styles.timeOptionButton,
+                      "snap-center shrink-0 px-0.5",
+                      classNames?.meridiemButton
+                    )}
+                  >
+                    {target === "AM" ? amLabel : pmLabel}
+                  </Button>
+                );
+              })}
+            </WheelColumn>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function closestOptionIndex(options: number[], value: number) {
+  return options.reduce(
+    (closest, option, index) =>
+      Math.abs(option - value) < Math.abs((options[closest] ?? value) - value) ? index : closest,
+    0
+  );
+}
+
+function TimeOptionColumn({
+  wheel,
+  dir,
+  listRef,
+  label,
+  anchorIndex,
+  children
+}: {
+  wheel: boolean;
+  dir: TextDirection;
+  listRef: React.Ref<HTMLDivElement>;
+  label: string;
+  anchorIndex: number;
+  children: React.ReactNode;
+}) {
+  return wheel ? (
+    <WheelColumn label={label} anchorIndex={anchorIndex}>
+      {children}
+    </WheelColumn>
+  ) : (
+    <ScrollArea data-slot="time-picker-scroll" dir={dir} className={styles.timeScrollArea}>
+      <div
+        data-slot="time-picker-list"
+        ref={listRef}
+        role="group"
+        aria-label={label}
+        className={styles.timeList}
+      >
+        {children}
+      </div>
+    </ScrollArea>
+  );
+}
+
+function wheelDistance(column: HTMLDivElement, option: HTMLButtonElement) {
+  const item = option.getBoundingClientRect();
+  const center = column.getBoundingClientRect().top + column.clientTop + column.clientHeight / 2;
+  return item.top + item.height / 2 - center;
+}
+
+function WheelColumn({
+  anchorIndex,
+  label,
+  children
+}: {
+  anchorIndex: number;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const columnRef = React.useRef<HTMLDivElement>(null);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const programmaticTop = React.useRef<number | undefined>(undefined);
+
+  const center = (column: HTMLDivElement, option: HTMLButtonElement) => {
+    clearTimeout(timer.current);
+    // Scroll only this column. An instant update avoids a second selection during momentum.
+    column.scrollTop += wheelDistance(column, option);
+    programmaticTop.current = column.scrollTop;
+  };
+
+  const optionCount = React.Children.count(children);
+  React.useLayoutEffect(() => {
+    const column = columnRef.current;
+    const option = column?.querySelectorAll("button")[anchorIndex];
+    if (column && option) center(column, option);
+    return () => clearTimeout(timer.current);
+  }, [anchorIndex, optionCount]);
+
+  return (
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-8 -translate-y-1/2 rounded-sm border border-[var(--dtp-border,var(--border))] bg-[var(--dtp-accent,var(--primary))]/5"
+      />
+      <div
+        data-slot="time-picker-wheel"
+        ref={columnRef}
+        role="group"
+        aria-label={label}
+        className={cn(
+          styles.timeScrollArea,
+          "flex flex-col snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
+        )}
+        onScroll={(event) => {
+          const column = event.currentTarget;
+          clearTimeout(timer.current);
+          if (column.scrollTop === programmaticTop.current) return;
+          programmaticTop.current = undefined;
+          timer.current = setTimeout(() => {
+            let closest: HTMLButtonElement | undefined;
+            let distance = Infinity;
+            for (const option of column.querySelectorAll<HTMLButtonElement>(
+              "button:not(:disabled)"
+            )) {
+              const offset = Math.abs(wheelDistance(column, option));
+              if (offset < distance) {
+                distance = offset;
+                closest = option;
+              }
+            }
+            if (!closest) return;
+            if (closest.dataset.selected === "true") center(column, closest);
+            else closest.click();
+          }, 120);
+        }}
+        onClick={(event) => {
+          const option = (event.target as HTMLElement).closest<HTMLButtonElement>(
+            "button:not(:disabled)"
+          );
+          if (option) center(event.currentTarget, option);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          const options = Array.from(
+            event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")
+          );
+          const index = options.indexOf(event.target as HTMLButtonElement);
+          if (index < 0) return;
+          event.preventDefault();
+          const next = options[index + (event.key === "ArrowDown" ? 1 : -1)];
+          next?.focus({ preventScroll: true });
+          next?.click();
+        }}
+      >
+        {children}
       </div>
     </div>
   );

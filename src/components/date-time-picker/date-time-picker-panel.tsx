@@ -1,4 +1,4 @@
-import { constructFrom, isSameDay, type Locale } from "date-fns";
+import { addDays, constructFrom, isSameDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
   type HourCycle,
   isDateDisabled,
   isDateTimeDisabled,
+  isKoreanLocale,
   isValidDate,
   mergeDatePreserveTime,
   normalizeToGranularity,
@@ -35,7 +36,11 @@ import {
   resolveDesignDataAttrs,
   dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
-import { TimePickerPanel, type TimePickerPanelLabels } from "./time-picker-panel";
+import {
+  TimePickerPanel,
+  type TimePickerPanelLabels,
+  type TimePickerStyle
+} from "./time-picker-panel";
 
 export interface DateTimePickerPanelLabels extends TimePickerPanelLabels {
   selected?: string;
@@ -66,6 +71,22 @@ export interface DateTimePickerPreset {
   value: Date | ((now: Date) => Date);
 }
 
+export function createDefaultDateTimePresets(locale?: Locale): DateTimePickerPreset[] {
+  const korean = isKoreanLocale(locale);
+  const atNine = (now: Date, days: number) => {
+    const date = addDays(now, days);
+    date.setHours(9, 0, 0, 0);
+    return date;
+  };
+
+  return [
+    { label: korean ? "지금" : "Now", value: (now) => constructFrom(now, now.getTime()) },
+    { label: korean ? "오늘 09:00" : "Today 09:00", value: (now) => atNine(now, 0) },
+    { label: korean ? "내일 09:00" : "Tomorrow 09:00", value: (now) => atNine(now, 1) },
+    { label: korean ? "다음 주 09:00" : "Next Week 09:00", value: (now) => atNine(now, 7) }
+  ];
+}
+
 export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   value: Date;
   onChange?: (next: Date) => void;
@@ -94,9 +115,12 @@ export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   disableFuture?: boolean;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
+  quickJump?: boolean;
+  timePickerStyle?: TimePickerStyle;
   disabledDate?: (date: Date) => boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimePickerPreset[];
+  presetLayout?: "row" | "sidebar";
   components?: DateTimePickerComponents;
   labels?: DateTimePickerPanelLabels;
   showFooter?: boolean;
@@ -154,9 +178,12 @@ export function DateTimePickerPanel({
   disableFuture = false,
   weekStartsOn,
   numberOfMonths,
+  quickJump,
+  timePickerStyle,
   disabledDate,
   disabledTime,
   presets,
+  presetLayout = "row",
   components,
   labels,
   showFooter = true,
@@ -329,6 +356,97 @@ export function DateTimePickerPanel({
   const CustomFooter = components?.Footer;
   const headerLabel = labels?.selected ?? defaults.selected;
 
+  const pickerBody = (
+    <div className={orientation === "vertical" ? styles.panelBodyVertical : styles.panelBody}>
+      <div
+        data-slot="date-time-picker-calendar"
+        className={cn(styles.calendarWrapper, classNames?.calendar)}
+      >
+        <Calendar
+          mode="single"
+          today={nowWall}
+          locale={locale}
+          dir={resolvedDir}
+          calendar={calendar}
+          numerals={numerals}
+          showWeekNumber={showWeekNumber}
+          ISOWeek={ISOWeek}
+          weekendDays={weekendDays}
+          weekStartsOn={weekStartsOn}
+          numberOfMonths={numberOfMonths}
+          quickJump={quickJump}
+          captionLayout="dropdown"
+          startMonth={startMonth}
+          endMonth={endMonth}
+          month={month}
+          onMonthChange={setMonth}
+          selected={draft}
+          onSelect={handleSelectDay}
+          disabled={isDayDisabled}
+          components={components?.DayButton ? { DayButton: components.DayButton } : undefined}
+        />
+      </div>
+
+      {resolvedGranularity !== "day" && (
+        <TimePickerPanel
+          value={draft}
+          onChange={updateDraft}
+          hourCycle={hourCycle}
+          timePickerStyle={timePickerStyle}
+          minuteStep={minuteStep}
+          showSeconds={preserveSeconds}
+          secondStep={secondStep}
+          hideMinutes={resolvedGranularity === "hour"}
+          locale={locale}
+          dir={resolvedDir}
+          labels={labels}
+          minDate={timeZone ? undefined : wallMinDate}
+          maxDate={timeZone ? undefined : wallMaxDate}
+          disabled={disabled}
+          disabledTime={isCandidateDisabled}
+          className={classNames?.timePanel}
+          classNames={classNames}
+          motion={motion}
+        />
+      )}
+    </div>
+  );
+
+  const presetButtons = presets && presets.length > 0 && (
+    <div
+      data-slot="date-time-picker-presets"
+      data-preset-layout={presetLayout}
+      className={cn(
+        presetLayout === "sidebar"
+          ? "flex flex-col items-stretch gap-1.5 border-b min-[420px]:border-e min-[420px]:border-b-0 bg-[var(--dtp-muted,var(--muted))]/20 px-2 py-3"
+          : styles.presetsBar,
+        classNames?.presets
+      )}
+    >
+      {presets.map((preset) => {
+        const resolved = typeof preset.value === "function" ? preset.value(now) : preset.value;
+        const resolvedWall = toWall(resolved);
+        return (
+          <Button
+            key={preset.label}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isCandidateDisabled(resolvedWall, resolved)}
+            onClick={() => updateDraft(resolvedWall, nowProvider(), resolved)}
+            className={cn(
+              styles.presetButton,
+              presetLayout === "sidebar" && "justify-start",
+              classNames?.presetButton
+            )}
+          >
+            {preset.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div
       data-slot="date-time-picker-panel"
@@ -362,81 +480,16 @@ export function DateTimePickerPanel({
           </div>
         ))}
 
-      <div className={orientation === "vertical" ? styles.panelBodyVertical : styles.panelBody}>
-        <div
-          data-slot="date-time-picker-calendar"
-          className={cn(styles.calendarWrapper, classNames?.calendar)}
-        >
-          <Calendar
-            mode="single"
-            today={nowWall}
-            locale={locale}
-            dir={resolvedDir}
-            calendar={calendar}
-            numerals={numerals}
-            showWeekNumber={showWeekNumber}
-            ISOWeek={ISOWeek}
-            weekendDays={weekendDays}
-            weekStartsOn={weekStartsOn}
-            numberOfMonths={numberOfMonths}
-            captionLayout="dropdown"
-            startMonth={startMonth}
-            endMonth={endMonth}
-            month={month}
-            onMonthChange={setMonth}
-            selected={draft}
-            onSelect={handleSelectDay}
-            disabled={isDayDisabled}
-            components={components?.DayButton ? { DayButton: components.DayButton } : undefined}
-          />
+      {presetLayout === "sidebar" && presetButtons ? (
+        <div className="flex flex-col min-[420px]:flex-row items-stretch">
+          {presetButtons}
+          {pickerBody}
         </div>
-
-        {resolvedGranularity !== "day" && (
-          <TimePickerPanel
-            value={draft}
-            onChange={updateDraft}
-            hourCycle={hourCycle}
-            minuteStep={minuteStep}
-            showSeconds={preserveSeconds}
-            secondStep={secondStep}
-            hideMinutes={resolvedGranularity === "hour"}
-            locale={locale}
-            dir={resolvedDir}
-            labels={labels}
-            minDate={timeZone ? undefined : wallMinDate}
-            maxDate={timeZone ? undefined : wallMaxDate}
-            disabled={disabled}
-            disabledTime={isCandidateDisabled}
-            className={classNames?.timePanel}
-            classNames={classNames}
-            motion={motion}
-          />
-        )}
-      </div>
-
-      {presets && presets.length > 0 && (
-        <div
-          data-slot="date-time-picker-presets"
-          className={cn(styles.presetsBar, classNames?.presets)}
-        >
-          {presets.map((preset) => {
-            const resolved = typeof preset.value === "function" ? preset.value(now) : preset.value;
-            const resolvedWall = toWall(resolved);
-            return (
-              <Button
-                key={preset.label}
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isCandidateDisabled(resolvedWall, resolved)}
-                onClick={() => updateDraft(resolvedWall, nowProvider(), resolved)}
-                className={cn(styles.presetButton, classNames?.presetButton)}
-              >
-                {preset.label}
-              </Button>
-            );
-          })}
-        </div>
+      ) : (
+        <>
+          {pickerBody}
+          {presetButtons}
+        </>
       )}
 
       {showFooter &&

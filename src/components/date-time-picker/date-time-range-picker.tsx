@@ -5,7 +5,7 @@ import { Direction, Tabs } from "radix-ui";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, keepOverlayOpenForQuickJump } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogContent,
@@ -53,7 +53,7 @@ import {
   dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
 import { type DateTimePickerComponents, useSummaryTick } from "./date-time-picker-panel";
-import { TimePickerPanel } from "./time-picker-panel";
+import { TimePickerPanel, type TimePickerStyle } from "./time-picker-panel";
 
 export interface DateTimeRangePreset {
   label: string;
@@ -94,6 +94,8 @@ export interface DateTimeRangePickerPanelProps extends DateTimePickerDesignProps
   disableFuture?: boolean;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
+  quickJump?: boolean;
+  timePickerStyle?: TimePickerStyle;
   disabledDate?: (date: Date) => boolean;
   excludeDisabled?: boolean;
   disabledTime?: (date: Date) => boolean;
@@ -135,6 +137,8 @@ export function DateTimeRangePickerPanel({
   disableFuture = false,
   weekStartsOn,
   numberOfMonths = 2,
+  quickJump,
+  timePickerStyle,
   disabledDate,
   excludeDisabled = false,
   disabledTime,
@@ -413,6 +417,7 @@ export function DateTimeRangePickerPanel({
             weekendDays={weekendDays}
             weekStartsOn={weekStartsOn}
             numberOfMonths={numberOfMonths}
+            quickJump={quickJump}
             captionLayout="dropdown"
             startMonth={startMonth}
             endMonth={endMonth}
@@ -468,6 +473,7 @@ export function DateTimeRangePickerPanel({
                   value={activeTimeValue}
                   onChange={handleTimeChange}
                   hourCycle={hourCycle}
+                  timePickerStyle={timePickerStyle}
                   minuteStep={minuteStep}
                   showSeconds={preserveSeconds}
                   secondStep={secondStep}
@@ -602,6 +608,8 @@ export interface DateTimeRangePickerProps extends DateTimePickerDesignProps {
   disableFuture?: boolean;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
+  quickJump?: boolean;
+  timePickerStyle?: TimePickerStyle;
   disabledDate?: (date: Date) => boolean;
   excludeDisabled?: boolean;
   disabledTime?: (date: Date) => boolean;
@@ -655,6 +663,8 @@ export function DateTimeRangePicker({
   disableFuture = false,
   weekStartsOn,
   numberOfMonths = 2,
+  quickJump,
+  timePickerStyle,
   disabledDate,
   excludeDisabled = false,
   disabledTime,
@@ -805,6 +815,7 @@ export function DateTimeRangePicker({
       }}
       onCancel={() => setOpenState(false)}
       hourCycle={hourCycle}
+      timePickerStyle={timePickerStyle}
       minuteStep={minuteStep}
       granularity={resolvedGranularity}
       showSeconds={showSeconds}
@@ -825,6 +836,7 @@ export function DateTimeRangePicker({
       disableFuture={disableFuture}
       weekStartsOn={weekStartsOn}
       numberOfMonths={numberOfMonths}
+      quickJump={quickJump}
       disabledDate={disabledDate}
       excludeDisabled={excludeDisabled}
       disabledTime={disabledTime}
@@ -874,6 +886,7 @@ export function DateTimeRangePicker({
         <Dialog open={isOpen} onOpenChange={setOpenState}>
           {triggerWrapper(DialogTrigger)}
           <DialogContent
+            onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
             dir={resolvedDir}
             showCloseButton={false}
             closeLabel={labels?.close ?? defaults.close}
@@ -901,6 +914,7 @@ export function DateTimeRangePicker({
       <Popover open={isOpen} onOpenChange={setOpenState}>
         {triggerWrapper(PopoverTrigger)}
         <PopoverContent
+          onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
           dir={resolvedDir}
           aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
           {...designAttrs}

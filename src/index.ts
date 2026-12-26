@@ -3,6 +3,7 @@
 import "./styles/lib.css";
 
 export {
+  createDefaultDateTimePresets,
   DateTimeField,
   type DateTimeFieldProps,
   DateTimePicker,
@@ -47,6 +48,7 @@ export {
   TimePickerPanel,
   type TimePickerPanelLabels,
   type TimePickerPanelProps,
+  type TimePickerStyle,
   useResolvedOverlayMode
 } from "./components/date-time-picker";
 

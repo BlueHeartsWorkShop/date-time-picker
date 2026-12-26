@@ -961,3 +961,10 @@
 [data-motion="none"] [data-slot="time-picker-scroll"] [data-slot="scroll-area-viewport"] {
   scroll-snap-type: none;
 }
+
+[data-slot="time-picker-wheel"] {
+  padding-block: max(0px, calc((var(--dtp-time-height, 13.5rem) - 2px - 2rem) / 2));
+  padding-inline: 0.25rem;
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
