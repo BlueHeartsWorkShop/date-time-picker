@@ -1,4 +1,4 @@
-# @blueheart0/date-time-picker
+# @blueheartsworkshop/date-time-picker
 
 > Modern shadcn/ui-based DateTimePicker component library for React 18 & 19 (plus zero-dependency core and Web Components, Vue 3, and Svelte workspace adapters), built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
 
@@ -6,12 +6,12 @@
 - Live Docs (KO): https://blueheartsworkshop.github.io/date-time-picker/ko/
 - Storybook: https://blueheartsworkshop.github.io/date-time-picker/storybook/
 - GitHub: https://github.com/BlueHeartsWorkShop/date-time-picker
-- npm: https://www.npmjs.com/package/@blueheart0/date-time-picker
+- npm: https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker
 
 ## Install
 
 ```bash
-pnpm add @blueheart0/date-time-picker
+pnpm add @blueheartsworkshop/date-time-picker
 ```
 
 Or install via shadcn CLI custom registry:
@@ -22,9 +22,9 @@ npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/da
 
 ## Entrypoints
 
-- `@blueheart0/date-time-picker` — Client components (`'use client'`), CSS automatically included when importing the library or via `@blueheart0/date-time-picker/styles.css`.
-- `@blueheart0/date-time-picker/utils` — Server-safe (RSC-safe) pure domain, DST wall-clock, formatting, constraint, and 15 calendar system utilities with zero React/CSS imports.
-- `@blueheart0/date-time-picker/styles.css` — Isolated `[data-slot]`-scoped stylesheet without Preflight or `:root` token overrides.
+- `@blueheartsworkshop/date-time-picker` — Client components (`'use client'`), CSS automatically included when importing the library or via `@blueheartsworkshop/date-time-picker/styles.css`.
+- `@blueheartsworkshop/date-time-picker/utils` — Server-safe (RSC-safe) pure domain, DST wall-clock, formatting, constraint, and 15 calendar system utilities with zero React/CSS imports.
+- `@blueheartsworkshop/date-time-picker/styles.css` — Isolated `[data-slot]`-scoped stylesheet without Preflight or `:root` token overrides.
 
 ## Main Components
 
@@ -38,10 +38,10 @@ npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/da
 
 ## Workspace Multi-Framework Packages
 
-- `packages/core` (`@blueheart0/date-time-core`) — Zero-dependency pure domain engine (15 calendar systems, DST wall-clock, constraints, `DateTimeController`).
-- `packages/wc` (`@blueheart0/date-time-picker-wc`) — SSR-safe Web Components (`<dtp-date-time-picker>`, `<dtp-time-picker>`, `defineDateTimePickerElements()`).
-- `packages/vue` (`@blueheart0/date-time-picker-vue`) — Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
-- `packages/svelte` (`@blueheart0/date-time-picker-svelte`) — Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
+- `packages/core` (`@blueheartsworkshop/date-time-core`) — Zero-dependency pure domain engine (15 calendar systems, DST wall-clock, constraints, `DateTimeController`).
+- `packages/wc` (`@blueheartsworkshop/date-time-picker-wc`) — SSR-safe Web Components (`<dtp-date-time-picker>`, `<dtp-time-picker>`, `defineDateTimePickerElements()`).
+- `packages/vue` (`@blueheartsworkshop/date-time-picker-vue`) — Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
+- `packages/svelte` (`@blueheartsworkshop/date-time-picker-svelte`) — Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
 
 ## Key Capabilities
 

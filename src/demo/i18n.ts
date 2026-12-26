@@ -180,7 +180,7 @@ const en: SiteStrings = {
   },
   quick: {
     title: "Quick start",
-    lead: "Ships dual ESM/CJS builds, bundled TypeScript types, and a standalone stylesheet (@blueheart0/date-time-picker/styles.css). Requires React 18 or 19 as peer dependencies.",
+    lead: "Ships dual ESM/CJS builds, bundled TypeScript types, and a standalone stylesheet (@blueheartsworkshop/date-time-picker/styles.css). Requires React 18 or 19 as peer dependencies.",
     tabLabel: "Usage pattern",
     tabPopover: "Popover",
     tabDialog: "Controlled Dialog",
@@ -252,7 +252,7 @@ const en: SiteStrings = {
     body: "The requested documentation route does not exist.",
     home: "Back to home"
   },
-  footer: "MIT License · @blueheart0/date-time-picker"
+  footer: "MIT License · @blueheartsworkshop/date-time-picker"
 };
 
 const ko: SiteStrings = {
@@ -334,7 +334,7 @@ const ko: SiteStrings = {
   },
   quick: {
     title: "빠른 시작",
-    lead: "ESM/CJS 듀얼 빌드, 번들된 TypeScript 타입, 독립 스타일시트(@blueheart0/date-time-picker/styles.css)를 포함합니다. React 18 또는 19가 peerDependencies로 필요합니다.",
+    lead: "ESM/CJS 듀얼 빌드, 번들된 TypeScript 타입, 독립 스타일시트(@blueheartsworkshop/date-time-picker/styles.css)를 포함합니다. React 18 또는 19가 peerDependencies로 필요합니다.",
     tabLabel: "사용 패턴",
     tabPopover: "Popover",
     tabDialog: "외부 제어 모달",
@@ -406,7 +406,7 @@ const ko: SiteStrings = {
     body: "요청하신 문서 경로가 존재하지 않습니다.",
     home: "홈으로 돌아가기"
   },
-  footer: "MIT 라이선스 · @blueheart0/date-time-picker"
+  footer: "MIT 라이선스 · @blueheartsworkshop/date-time-picker"
 };
 
 export function strings(lang: Lang): SiteStrings {

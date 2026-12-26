@@ -1,4 +1,4 @@
-# Publishes @blueheart0/date-time-picker to npm.
+# Publishes @blueheartsworkshop/date-time-picker to npm.
 #
 # Never runs on its own: trigger manually from Actions → Release → Run workflow.
 # "publish" is off by default (dry run): runs all checks and `pnpm publish --dry-run`.

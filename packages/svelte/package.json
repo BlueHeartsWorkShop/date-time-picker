@@ -1,5 +1,5 @@
 {
-  "name": "@blueheart0/date-time-picker-svelte",
+  "name": "@blueheartsworkshop/date-time-picker-svelte",
   "version": "0.1.0",
   "description": "Svelte store and action for date-time picking.",
   "type": "module",
@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "license": "MIT",
-  "author": "blueheart0 (https://github.com/blueheart0)",
+  "author": "BlueHeartsWorkShop (https://github.com/BlueHeartsWorkShop)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git",
@@ -40,7 +40,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@blueheart0/date-time-core": "workspace:*"
+    "@blueheartsworkshop/date-time-core": "workspace:*"
   },
   "peerDependencies": {
     "svelte": "^4.0.0 || ^5.0.0"

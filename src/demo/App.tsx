@@ -74,9 +74,9 @@ const SNIPPETS: Record<SnippetTab, { title: string; code: string }> = {
   popover: {
     title: "AppointmentField.tsx",
     code: `import { useState } from "react";
-import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { enUS } from "date-fns/locale";
-import "@blueheart0/date-time-picker/styles.css";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function AppointmentField() {
   const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
@@ -98,8 +98,8 @@ export function AppointmentField() {
   dialog: {
     title: "ControlledModal.tsx",
     code: `import { useState } from "react";
-import { DateTimePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function ControlledModal() {
   const [open, setOpen] = useState(false);
@@ -127,8 +127,8 @@ export function ControlledModal() {
   inline: {
     title: "InlineSchedulePanel.tsx",
     code: `import { useState } from "react";
-import { DateTimePickerPanel } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimePickerPanel } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function InlineSchedulePanel() {
   const [value, setValue] = useState<Date>(() => new Date(2026, 4, 10, 18, 15));
@@ -147,7 +147,7 @@ export function InlineSchedulePanel() {
   }
 };
 
-const INSTALL_CMD = "npm install @blueheart0/date-time-picker";
+const INSTALL_CMD = "npm install @blueheartsworkshop/date-time-picker";
 
 const MOTION_OPTIONS: readonly DateTimePickerMotion[] = ["default", "spring", "subtle", "none"];
 
@@ -409,7 +409,7 @@ function HomePage({ lang, onNavigate }: { lang: Lang; onNavigate: (to: string) =
   const studioStyle = customAccent
     ? ({ "--dtp-accent": customAccent } as React.CSSProperties)
     : undefined;
-  const liveThemeCss = `import "@blueheart0/date-time-picker/styles.css";
+  const liveThemeCss = `import "@blueheartsworkshop/date-time-picker/styles.css";
 
 // 1. Composable design props (forwarded to Radix portals)
 <DateTimePicker

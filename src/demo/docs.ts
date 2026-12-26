@@ -26,7 +26,7 @@ const enDocs: Record<DocSlug, DocContent> = {
   api: {
     title: "Component API",
     summary:
-      "Props, locale-aware defaults, keyboard behavior, and pure date-time helper exports included in @blueheart0/date-time-picker.",
+      "Props, locale-aware defaults, keyboard behavior, and pure date-time helper exports included in @blueheartsworkshop/date-time-picker.",
     sections: [
       {
         id: "date-time-picker-props",
@@ -296,7 +296,7 @@ const enDocs: Record<DocSlug, DocContent> = {
               "`DateTimeRangePicker` checks both endpoints against the constraints. Add `excludeDisabled` (default `false`) to also reject ranges that span a `disabledDate` day.",
               "Start/End are WAI-ARIA tabs (`ArrowLeft`, `ArrowRight`, `Home`, `End`), and the range summary is announced politely.",
               "`required` and `disabled` take part in native form validation; a range submits `<name>From` and `<name>To` as ISO strings.",
-              "React 18 and 19 are supported. The main entry is `'use client'`; server code imports helpers from `@blueheart0/date-time-picker/utils`."
+              "React 18 and 19 are supported. The main entry is `'use client'`; server code imports helpers from `@blueheartsworkshop/date-time-picker/utils`."
             ]
           },
           {
@@ -329,13 +329,13 @@ const enDocs: Record<DocSlug, DocContent> = {
             items: [
               "`createDefaultDateTimePresets(locale?, timeZone?)`: returns localized quick-selection presets for single pickers.",
               "`keepOverlayOpenForQuickJump`: helper to prevent premature overlay dismissal during quick-jump selection.",
-              "Workspace packages: `@blueheart0/date-time-core` (zero-dependency domain engine & `DateTimeController`), `@blueheart0/date-time-picker-wc` (Web Components), `@blueheart0/date-time-picker-vue` (Vue 3), and `@blueheart0/date-time-picker-svelte` (Svelte 4/5)."
+              "Workspace packages: `@blueheartsworkshop/date-time-core` (zero-dependency domain engine & `DateTimeController`), `@blueheartsworkshop/date-time-picker-wc` (Web Components), `@blueheartsworkshop/date-time-picker-vue` (Vue 3), and `@blueheartsworkshop/date-time-picker-svelte` (Svelte 4/5)."
             ]
           },
           {
             kind: "code",
             title: "InlinePanel.tsx",
-            code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheart0/date-time-picker";
+            code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheartsworkshop/date-time-picker";
 import { enUS } from "date-fns/locale";
 
 <DateTimePickerPanel
@@ -389,7 +389,7 @@ import { enUS } from "date-fns/locale";
           {
             kind: "code",
             title: "PersianPicker.tsx",
-            code: `import { DateTimePicker } from "@blueheart0/date-time-picker";
+            code: `import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { faIR } from "date-fns/locale";
 
 <DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />`
@@ -420,7 +420,7 @@ import { faIR } from "date-fns/locale";
             kind: "code",
             title: "JapaneseCalendarFields.tsx",
             code: `import { useState } from "react";
-import { DateTimeField, DateTimePicker } from "@blueheart0/date-time-picker";
+import { DateTimeField, DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { ja } from "date-fns/locale";
 
 export function JapaneseCalendarFields() {
@@ -559,7 +559,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheart0/date-time-picker/utils` subpath."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheartsworkshop/date-time-picker/utils` subpath."
           }
         ]
       }
@@ -581,7 +581,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "code",
             title: "main.tsx",
-            code: `import "@blueheart0/date-time-picker/styles.css";`
+            code: `import "@blueheartsworkshop/date-time-picker/styles.css";`
           }
         ]
       },
@@ -815,7 +815,7 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
           {
             kind: "code",
             title: "PriceDayButton.tsx",
-            code: `import { CalendarDayButton, DateTimePicker } from "@blueheart0/date-time-picker";
+            code: `import { CalendarDayButton, DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 
 function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   const isPromo = props.day.date.getDate() % 4 === 0 && !props.modifiers.outside;
@@ -896,7 +896,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
               "`mutation.yml`: scheduled weekly StrykerJS mutation run across domain and UI targets.",
               "`check:release`: local all-in-one pre-release gate combining `lint`, `typecheck`, `test:coverage`, `build`, `check:registry`, `check:packages`, `size`, and `pack:check`.",
               "`deploy-pages.yml`: builds the bilingual demo/docs site (`/`, `/ko/`, `/docs/*`), compiled `shadcn` registry (`/r/*.json`), and Storybook 11 (`/storybook/`) into `build-pages/` and deploys to GitHub Pages.",
-              "`release.yml`: manual `workflow_dispatch` with dry-run default (`publish: false`); when enabled, publishes `@blueheart0/date-time-picker` with `--provenance`, pushes tag `v<version>`, and creates a GitHub Release."
+              "`release.yml`: manual `workflow_dispatch` with dry-run default (`publish: false`); when enabled, publishes `@blueheartsworkshop/date-time-picker` with `--provenance`, pushes tag `v<version>`, and creates a GitHub Release."
             ]
           }
         ]
@@ -909,7 +909,7 @@ const koDocs: Record<DocSlug, DocContent> = {
   api: {
     title: "컴포넌트 API",
     summary:
-      "@blueheart0/date-time-picker의 전체 Props, 로케일 자동 기본값, 키보드 조작 규칙, 순수 도메인 유틸 함수 명세입니다.",
+      "@blueheartsworkshop/date-time-picker의 전체 Props, 로케일 자동 기본값, 키보드 조작 규칙, 순수 도메인 유틸 함수 명세입니다.",
     sections: [
       {
         id: "date-time-picker-props",
@@ -1144,7 +1144,7 @@ const koDocs: Record<DocSlug, DocContent> = {
               "`DateTimeRangePicker`는 시작과 종료 모두 제약을 검사합니다. `excludeDisabled`(기본값 `false`)를 켜면 `disabledDate` 날짜를 포함하는 범위도 거부합니다.",
               "시작/종료는 WAI-ARIA 탭(`ArrowLeft`, `ArrowRight`, `Home`, `End`)이며 범위 요약을 정중하게(polite) 알립니다.",
               "`required`와 `disabled`는 기본 폼 검증에 반영되며, 범위는 `<name>From`, `<name>To`를 ISO 문자열로 제출합니다.",
-              "React 18과 19를 지원합니다. 메인 진입점은 `'use client'`이며 서버 코드는 `@blueheart0/date-time-picker/utils`에서 헬퍼를 임포트합니다."
+              "React 18과 19를 지원합니다. 메인 진입점은 `'use client'`이며 서버 코드는 `@blueheartsworkshop/date-time-picker/utils`에서 헬퍼를 임포트합니다."
             ]
           },
           {
@@ -1177,13 +1177,13 @@ const koDocs: Record<DocSlug, DocContent> = {
             items: [
               "`createDefaultDateTimePresets(locale?, timeZone?)`: 단일 피커용 로케일 자동 빠른 선택 프리셋을 생성합니다.",
               "`keepOverlayOpenForQuickJump`: 빠른 점프 선택 시 오버레이가 조기에 닫히지 않도록 보호하는 헬퍼입니다.",
-              "워크스페이스 패키지: `@blueheart0/date-time-core`(무의존성 도메인 엔진·`DateTimeController`), `@blueheart0/date-time-picker-wc`(Web Components), `@blueheart0/date-time-picker-vue`(Vue 3), `@blueheart0/date-time-picker-svelte`(Svelte 4/5)."
+              "워크스페이스 패키지: `@blueheartsworkshop/date-time-core`(무의존성 도메인 엔진·`DateTimeController`), `@blueheartsworkshop/date-time-picker-wc`(Web Components), `@blueheartsworkshop/date-time-picker-vue`(Vue 3), `@blueheartsworkshop/date-time-picker-svelte`(Svelte 4/5)."
             ]
           },
           {
             kind: "code",
             title: "InlinePanel.tsx",
-            code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheart0/date-time-picker";
+            code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheartsworkshop/date-time-picker";
 import { ko } from "date-fns/locale";
 
 <DateTimePickerPanel
@@ -1237,7 +1237,7 @@ import { ko } from "date-fns/locale";
           {
             kind: "code",
             title: "PersianPicker.tsx",
-            code: `import { DateTimePicker } from "@blueheart0/date-time-picker";
+            code: `import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { faIR } from "date-fns/locale";
 
 <DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />`
@@ -1268,7 +1268,7 @@ import { faIR } from "date-fns/locale";
             kind: "code",
             title: "JapaneseCalendarFields.tsx",
             code: `import { useState } from "react";
-import { DateTimeField, DateTimePicker } from "@blueheart0/date-time-picker";
+import { DateTimeField, DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { ja } from "date-fns/locale";
 
 export function JapaneseCalendarFields() {
@@ -1403,7 +1403,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheart0/date-time-picker/utils`에서도 임포트할 수 있습니다."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheartsworkshop/date-time-picker/utils`에서도 임포트할 수 있습니다."
           }
         ]
       }
@@ -1425,7 +1425,7 @@ export function JapaneseCalendarFields() {
           {
             kind: "code",
             title: "main.tsx",
-            code: `import "@blueheart0/date-time-picker/styles.css";`
+            code: `import "@blueheartsworkshop/date-time-picker/styles.css";`
           }
         ]
       },
@@ -1616,7 +1616,7 @@ document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
           {
             kind: "code",
             title: "PriceDayButton.tsx",
-            code: `import { CalendarDayButton, DateTimePicker } from "@blueheart0/date-time-picker";
+            code: `import { CalendarDayButton, DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 
 function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   const isPromo = props.day.date.getDate() % 4 === 0 && !props.modifiers.outside;

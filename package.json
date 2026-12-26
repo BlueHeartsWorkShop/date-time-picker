@@ -1,6 +1,6 @@
 {
-  "name": "@blueheart0/date-time-picker",
-  "version": "1.8.0",
+  "name": "@blueheartsworkshop/date-time-picker",
+  "version": "1.8.1",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -14,7 +14,7 @@
     "url": "https://github.com/BlueHeartsWorkShop/date-time-picker/issues"
   },
   "license": "MIT",
-  "author": "blueheart0 (https://github.com/blueheart0)",
+  "author": "BlueHeartsWorkShop (https://github.com/BlueHeartsWorkShop)",
   "keywords": [
     "react",
     "date-time-picker",

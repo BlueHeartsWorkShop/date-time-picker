@@ -5,7 +5,7 @@ import {
   type Meridiem,
   parseDateTimeInput,
   toDateTimeInputValue
-} from "@blueheart0/date-time-core";
+} from "@blueheartsworkshop/date-time-core";
 
 export interface DateTimePickerStore {
   /** Svelte store contract: emits the current state immediately, then every change. */

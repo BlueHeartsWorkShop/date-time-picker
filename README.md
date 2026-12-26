@@ -1,7 +1,7 @@
 # date-time-picker
 
-[![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
-[![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+[![npm](https://img.shields.io/npm/v/@blueheartsworkshop/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
+[![npm downloads](https://img.shields.io/npm/dm/@blueheartsworkshop/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
@@ -15,18 +15,18 @@ Accessible date and time picker component library for **React 18 / 19**, built w
 
 ## Why date-time-picker?
 
-| Feature                  | Highlights                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| **Install your way**     | npm package **or** 1-line `npx shadcn@latest add` registry install               |
-| **Display modes**        | Popover & Dialog modes with 12h / 24h cycles and custom minute steps             |
-| **RSC & Timezone ready** | `'use client'` main entry + pure helpers at `@blueheart0/date-time-picker/utils` |
-| **Accessibility**        | Built on Radix UI & `react-day-picker` v10 with full keyboard navigation         |
-| **Modern stack**         | React 18 / 19, Tailwind CSS v4, shadcn/ui (`new-york`), `date-fns` v4            |
+| Feature                  | Highlights                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| **Install your way**     | npm package **or** 1-line `npx shadcn@latest add` registry install                       |
+| **Display modes**        | Popover & Dialog modes with 12h / 24h cycles and custom minute steps                     |
+| **RSC & Timezone ready** | `'use client'` main entry + pure helpers at `@blueheartsworkshop/date-time-picker/utils` |
+| **Accessibility**        | Built on Radix UI & `react-day-picker` v10 with full keyboard navigation                 |
+| **Modern stack**         | React 18 / 19, Tailwind CSS v4, shadcn/ui (`new-york`), `date-fns` v4                    |
 
 ## Quick start
 
 ```bash
-npm install @blueheart0/date-time-picker
+npm install @blueheartsworkshop/date-time-picker
 ```
 
 Or copy the source directly into your project via the **shadcn CLI registry**:
@@ -39,8 +39,8 @@ npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/da
 
 ```tsx
 import { useState } from "react";
-import { DateTimePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function AppointmentField() {
   const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
@@ -63,7 +63,7 @@ export function AppointmentField() {
 The main entry is marked `'use client'`. In server code, import pure helpers from the `utils` subpath:
 
 ```ts
-import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-picker/utils";
+import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-time-picker/utils";
 ```
 
 `styles.css` is scoped to the picker: no Tailwind Preflight and no `:root` / `.dark` token declarations. Its default tokens are declared on `[data-slot]` elements (including `popover-content` and `dialog-content`), so your app's `:root` shadcn tokens are not inherited. Set `--dtp-*` variables (for example `--dtp-accent`) to match your brand.
@@ -105,7 +105,7 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
 ## Internationalization (v1.4.0)
 
 ```tsx
-import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { arSA, de, faIR, ja } from "date-fns/locale";
 
 // Right-to-left is detected from the locale
@@ -220,7 +220,7 @@ v1.6.0 polish:
 
 - **Popover · Dialog · Auto · Range · Multiple · Time · Field**: Floating `Popover`, modal `Dialog`, responsive `mode="auto"`, externally controlled `hideTrigger`, inline `DateTimeField` / `editableTrigger`, dual-calendar `DateTimeRangePicker`, multi-date `DateTimeMultiplePicker`, and standalone `TimePicker`.
 - **Quick-Jump & Mobile Wheel**: `quickJump` month/year/decade grid across all 15 calendar systems, `timePickerStyle="wheel"` scroll-snap mobile time picker (including `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel`), and single-picker `presetLayout="sidebar"` with `createDefaultDateTimePresets(locale?, timeZone?)` and `keepOverlayOpenForQuickJump`.
-- **Multi-framework monorepo packages**: Zero-dependency `@blueheart0/date-time-core` (`packages/core`) with `DateTimeController`, plus Web Components (`packages/wc`), Vue 3 (`packages/vue`), and Svelte (`packages/svelte`) adapters.
+- **Multi-framework monorepo packages**: Zero-dependency `@blueheartsworkshop/date-time-core` (`packages/core`) with `DateTimeController`, plus Web Components (`packages/wc`), Vue 3 (`packages/vue`), and Svelte (`packages/svelte`) adapters.
 - **Forms integration**: Official Storybook MDX guides and interactive demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod schema validation.
 - **Embeddable panels**: Compose `DateTimePickerPanel`, `DateTimeMultiplePickerPanel`, and `TimePickerPanel` directly without an overlay.
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.

@@ -18,7 +18,7 @@ import { En, Ko } from "../i18n";
 
 </Ko>
 
-<Source language="bash" dark code="npm install @blueheart0/date-time-picker" />
+<Source language="bash" dark code="npm install @blueheartsworkshop/date-time-picker" />
 
 <En>
 
@@ -59,7 +59,7 @@ Load the bundled CSS once in your application entry point (for example `main.tsx
 <Source
   language="tsx"
   dark
-  code={`import "@blueheart0/date-time-picker/styles.css";`}
+  code={`import "@blueheartsworkshop/date-time-picker/styles.css";`}
 />
 
 <En>
@@ -80,7 +80,7 @@ In server code, import pure helpers from the `utils` subpath (the main entry is 
 <Source
   language="ts"
   dark
-  code={`import { isDateTimeDisabled } from "@blueheart0/date-time-picker/utils";`}
+  code={`import { isDateTimeDisabled } from "@blueheartsworkshop/date-time-picker/utils";`}
 />
 
 <En>
@@ -98,8 +98,8 @@ In server code, import pure helpers from the `utils` subpath (the main entry is 
   language="tsx"
   dark
   code={`import { useState } from "react";
-import { DateTimePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function AppointmentField() {
   const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
@@ -160,7 +160,7 @@ Set `calendar` on `DateTimeField` or on `DateTimePicker` with `editableTrigger`.
 <Source
   language="tsx"
   dark
-  code={`import { DateTimePicker } from "@blueheart0/date-time-picker";
+  code={`import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { ja } from "date-fns/locale";
 
 <DateTimePicker

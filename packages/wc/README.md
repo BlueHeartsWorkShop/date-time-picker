@@ -1,10 +1,10 @@
-# @blueheart0/date-time-picker-wc
+# @blueheartsworkshop/date-time-picker-wc
 
 SSR-safe Web Components rendered in the light DOM. They ship without styles; target
 `[data-dtp-root]` and `[data-dtp-part]`.
 
 ```ts
-import { defineDateTimePickerElements } from "@blueheart0/date-time-picker-wc";
+import { defineDateTimePickerElements } from "@blueheartsworkshop/date-time-picker-wc";
 
 defineDateTimePickerElements();
 ```

@@ -1,7 +1,7 @@
 # date-time-picker
 
-[![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
-[![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+[![npm](https://img.shields.io/npm/v/@blueheartsworkshop/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
+[![npm downloads](https://img.shields.io/npm/dm/@blueheartsworkshop/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
@@ -16,7 +16,7 @@
 ## 빠른 시작
 
 ```bash
-npm install @blueheart0/date-time-picker
+npm install @blueheartsworkshop/date-time-picker
 ```
 
 또는 **shadcn CLI 레지스트리**로 소스를 프로젝트에 직접 설치할 수도 있습니다.
@@ -29,8 +29,8 @@ npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/da
 
 ```tsx
 import { useState } from "react";
-import { DateTimePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function AppointmentField() {
   const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
@@ -53,7 +53,7 @@ export function AppointmentField() {
 메인 진입점은 `'use client'`입니다. 서버 코드에서는 `utils` 서브패스의 순수 헬퍼를 임포트하세요.
 
 ```ts
-import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-picker/utils";
+import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-time-picker/utils";
 ```
 
 `styles.css`는 피커 범위로 격리되어 Tailwind Preflight와 `:root` / `.dark` 토큰 선언이 없습니다. 기본 토큰을 `[data-slot]` 요소(`popover-content`, `dialog-content` 포함)에 선언하므로 앱 `:root`의 shadcn 토큰은 상속되지 않습니다. 브랜드 색은 `--dtp-accent` 같은 `--dtp-*` 변수로 지정하세요.
@@ -95,7 +95,7 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-pic
 ## 국제화 (v1.4.0)
 
 ```tsx
-import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
 import { arSA, de, faIR, ja } from "date-fns/locale";
 
 // 오른쪽→왼쪽 방향은 로케일에서 자동 감지
@@ -210,7 +210,7 @@ v1.6.0 마감 효과:
 
 - **Popover · Dialog · Auto · Range · Multiple · Time · Field 지원**: 기본 `mode="popover"`, 모달 `mode="dialog"`, 반응형 `mode="auto"`, 외부 제어 `hideTrigger`, 인라인 세그먼트 입력 `DateTimeField` / `editableTrigger`, 2개월 범위 선택 `DateTimeRangePicker`, 다중 날짜 선택 `DateTimeMultiplePicker`, 독립 시간 선택 `TimePicker`.
 - **빠른 점프 뷰 & 모바일 휠 타임피커**: 15종 달력 전체에서 동작하는 `quickJump` 연/월/10년 빠른 점프 그리드, CSS scroll-snap 기반 `timePickerStyle="wheel"`(`DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` 포함), 단일 피커 `presetLayout="sidebar"`, `createDefaultDateTimePresets(locale?, timeZone?)`, `keepOverlayOpenForQuickJump`.
-- **멀티 프레임워크 모노레포 패키지**: 무의존성 `@blueheart0/date-time-core` (`packages/core`, `DateTimeController`)와 Web Components (`packages/wc`), Vue 3 (`packages/vue`), Svelte (`packages/svelte`) 어댑터.
+- **멀티 프레임워크 모노레포 패키지**: 무의존성 `@blueheartsworkshop/date-time-core` (`packages/core`, `DateTimeController`)와 Web Components (`packages/wc`), Vue 3 (`packages/vue`), Svelte (`packages/svelte`) 어댑터.
 - **폼 라이브러리 통합**: React Hook Form (`Controller`), TanStack Form (`form.Field`), Zod 검증용 한/영 Storybook MDX 가이드와 인터랙티브 데모.
 - **단독 임베딩 패널**: 오버레이 없이 `DateTimePickerPanel`, `DateTimeMultiplePickerPanel`, `TimePickerPanel`을 직접 조합해 사용 가능.
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.

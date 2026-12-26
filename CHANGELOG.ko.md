@@ -1,6 +1,18 @@
 # 변경 이력
 
-`@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
+`@blueheartsworkshop/date-time-picker`의 주요 변경 사항을 기록합니다.
+
+## [1.8.1] - 2026-12-27
+
+### 변경
+
+- 저장소를 `BlueHeartsWorkShop` GitHub 조직으로, npm 스코프를 `@blueheartsworkshop`으로 이전했습니다(이전 패키지명 `@blueheart0/date-time-picker`):
+  - `@blueheartsworkshop/date-time-picker`
+  - `@blueheartsworkshop/date-time-core`
+  - `@blueheartsworkshop/date-time-picker-wc`
+  - `@blueheartsworkshop/date-time-picker-vue`
+  - `@blueheartsworkshop/date-time-picker-svelte`
+- 문서, 레지스트리 매니페스트, Storybook 가이드, 데모 앱, 테스트, 릴리스 워크플로 참조를 새 스코프로 갱신했습니다.
 
 ## [1.8.0] - 2026-12-27
 

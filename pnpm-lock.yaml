@@ -158,7 +158,7 @@ importers:
 
   packages/svelte:
     dependencies:
-      '@blueheart0/date-time-core':
+      '@blueheartsworkshop/date-time-core':
         specifier: workspace:*
         version: link:../core
       svelte:
@@ -167,7 +167,7 @@ importers:
 
   packages/vue:
     dependencies:
-      '@blueheart0/date-time-core':
+      '@blueheartsworkshop/date-time-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -177,7 +177,7 @@ importers:
 
   packages/wc:
     dependencies:
-      '@blueheart0/date-time-core':
+      '@blueheartsworkshop/date-time-core':
         specifier: workspace:*
         version: link:../core
 

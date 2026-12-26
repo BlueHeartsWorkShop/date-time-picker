@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "@blueheart0/date-time-picker",
+  "name": "@blueheartsworkshop/date-time-picker",
   "homepage": "https://blueheartsworkshop.github.io/date-time-picker/",
   "items": [
     {

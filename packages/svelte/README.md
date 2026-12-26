@@ -1,10 +1,10 @@
-# @blueheart0/date-time-picker-svelte
+# @blueheartsworkshop/date-time-picker-svelte
 
 A Svelte 4/5 compatible store and action written in plain TypeScript.
 
 ```svelte
 <script lang="ts">
-  import { createDateTimePickerStore, dateTimePicker } from "@blueheart0/date-time-picker-svelte";
+  import { createDateTimePickerStore, dateTimePicker } from "@blueheartsworkshop/date-time-picker-svelte";
 
   const picker = createDateTimePickerStore({ locale: "ko-KR" });
 </script>

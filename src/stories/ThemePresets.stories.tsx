@@ -91,8 +91,8 @@ const meta: Meta<typeof ThemePair> = {
     docs: {
       description: {
         component: bi(
-          "Ten built-in OKLCH theme presets and five appearance variants ship inside `@blueheart0/date-time-picker/styles.css`.",
-          "`@blueheart0/date-time-picker/styles.css`에 포함된 10종의 OKLCH 테마 프리셋과 5종의 외형 variant입니다."
+          "Ten built-in OKLCH theme presets and five appearance variants ship inside `@blueheartsworkshop/date-time-picker/styles.css`.",
+          "`@blueheartsworkshop/date-time-picker/styles.css`에 포함된 10종의 OKLCH 테마 프리셋과 5종의 외형 variant입니다."
         )
       }
     }

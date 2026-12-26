@@ -13,7 +13,7 @@ import {
   type LocaleInput,
   type Meridiem,
   padTwoDigits
-} from "@blueheart0/date-time-core";
+} from "@blueheartsworkshop/date-time-core";
 import {
   computed,
   defineComponent,

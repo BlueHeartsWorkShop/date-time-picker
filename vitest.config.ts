@@ -8,7 +8,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
       // Tests run against package sources, so no prior package build is needed.
-      "@blueheart0/date-time-core": path.resolve(
+      "@blueheartsworkshop/date-time-core": path.resolve(
         import.meta.dirname,
         "./packages/core/src/index.ts"
       )

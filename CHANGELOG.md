@@ -1,6 +1,18 @@
 # Changelog
 
-All notable changes to `@blueheart0/date-time-picker` are documented in this file.
+All notable changes to `@blueheartsworkshop/date-time-picker` are documented in this file.
+
+## [1.8.1] - 2026-12-27
+
+### Changed
+
+- Migrated the repository to the `BlueHeartsWorkShop` GitHub organization and the `@blueheartsworkshop` npm scope (previously published as `@blueheart0/date-time-picker`):
+  - `@blueheartsworkshop/date-time-picker`
+  - `@blueheartsworkshop/date-time-core`
+  - `@blueheartsworkshop/date-time-picker-wc`
+  - `@blueheartsworkshop/date-time-picker-vue`
+  - `@blueheartsworkshop/date-time-picker-svelte`
+- Updated documentation, registry manifest, Storybook guides, demo app, tests, and release workflow references to the new scope.
 
 ## [1.8.0] - 2026-12-27
 

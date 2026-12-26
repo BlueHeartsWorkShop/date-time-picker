@@ -31,8 +31,8 @@ Install `react-hook-form` in your app. Bind `Controller` to the picker's control
 </Ko>
 
 <Source language="tsx" dark code={`import { Controller, useForm } from "react-hook-form";
-import { TimePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { TimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 type Booking = { startTime: Date | null };
 
@@ -92,8 +92,8 @@ Install `@tanstack/react-form` in your app. In `form.Field`, pass `field.state.v
 </Ko>
 
 <Source language="tsx" dark code={`import { useForm } from "@tanstack/react-form";
-import { DateTimeMultiplePicker } from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+import { DateTimeMultiplePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 export function AvailabilityForm() {
   const form = useForm({
@@ -161,8 +161,8 @@ import {
   DateTimeRangePicker,
   TimePicker,
   type DateTimeRange
-} from "@blueheart0/date-time-picker";
-import "@blueheart0/date-time-picker/styles.css";
+} from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
 
 const schedule = z.object({
   time: z.date({ error: "Choose a time." }),

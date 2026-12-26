@@ -1,14 +1,14 @@
-# AGENTS.md — `@blueheart0/date-time-picker`
+# AGENTS.md — `@blueheartsworkshop/date-time-picker`
 
-이 문서는 AI 에이전트와 로컬 개발자가 `@blueheart0/date-time-picker` 저장소에서 일관된 컨텍스트로 작업하기 위한 요약 가이드입니다.
+이 문서는 AI 에이전트와 로컬 개발자가 `@blueheartsworkshop/date-time-picker` 저장소에서 일관된 컨텍스트로 작업하기 위한 요약 가이드입니다.
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.8.0` (`quickJump`, `timePickerStyle="wheel"`, `presetLayout="sidebar"`, `TimePicker`, `DateTimeMultiplePicker`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `public/llms.txt`, 멀티 프레임워크 워크스페이스 패키지 `core`/`wc`/`vue`/`svelte`, 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
+- **패키지명 / 버전**: `@blueheartsworkshop/date-time-picker@1.8.1` (`quickJump`, `timePickerStyle="wheel"`, `presetLayout="sidebar"`, `TimePicker`, `DateTimeMultiplePicker`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `public/llms.txt`, 멀티 프레임워크 워크스페이스 패키지 `core`/`wc`/`vue`/`svelte`, 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
 - **저장소**: `https://github.com/BlueHeartsWorkShop/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `main`)
-- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.8.0` (`v1.8.0`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
+- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.8.1` (`v1.8.1`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheartsworkshop.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
-- **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
+- **조직 프로필 저장소**: BlueHeartsWorkShop/.github · https://blueheartsworkshop.github.io
 
 ## 2. 기술 스택
 

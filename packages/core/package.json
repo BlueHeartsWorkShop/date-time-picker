@@ -1,5 +1,5 @@
 {
-  "name": "@blueheart0/date-time-core",
+  "name": "@blueheartsworkshop/date-time-core",
   "version": "0.1.0",
   "description": "Zero-dependency date-time picker core: 15 calendar systems, time zone utilities and a framework-agnostic controller.",
   "type": "module",
@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "license": "MIT",
-  "author": "blueheart0 (https://github.com/blueheart0)",
+  "author": "BlueHeartsWorkShop (https://github.com/BlueHeartsWorkShop)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git",

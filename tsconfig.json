@@ -16,7 +16,7 @@
     "types": ["node"],
     "paths": {
       "@/*": ["./src/*"],
-      "@blueheart0/date-time-core": ["./packages/core/src/index.ts"]
+      "@blueheartsworkshop/date-time-core": ["./packages/core/src/index.ts"]
     }
   },
   "include": [

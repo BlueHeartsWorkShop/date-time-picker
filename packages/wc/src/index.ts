@@ -9,7 +9,7 @@ import {
   type HourCycle,
   type Meridiem,
   padTwoDigits
-} from "@blueheart0/date-time-core";
+} from "@blueheartsworkshop/date-time-core";
 
 export interface DtpChangeDetail {
   value: Date | null;
