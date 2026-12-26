@@ -85,6 +85,7 @@ interface OverlayProps {
   formValues: Date[];
   icon: React.ReactNode;
   onClear?: () => void;
+  onFormReset?: () => void;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   labels: Required<PickerOverlayLabels>;
   children: React.ReactNode;
@@ -99,6 +100,7 @@ export function PickerOverlay({
   formValues,
   icon,
   onClear,
+  onFormReset,
   onEscapeKeyDown,
   labels,
   children
@@ -118,6 +120,19 @@ export function PickerOverlay({
   React.useEffect(() => {
     if (hasValue || !required || disabled) setValidationMessage("");
   }, [hasValue, required, disabled]);
+
+  const onFormResetRef = React.useRef(onFormReset);
+  onFormResetRef.current = onFormReset;
+
+  React.useEffect(() => {
+    const form = trigger.current?.form ?? trigger.current?.closest("form");
+    if (!form) return;
+    const handleReset = () => {
+      onFormResetRef.current?.();
+    };
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
+  }, []);
 
   const designAttrs = resolveDesignDataAttrs(options);
   const designClasses = resolveDesignClasses(options);

@@ -60,7 +60,7 @@ export {
   useResolvedOverlayMode
 } from "./components/date-time-picker";
 
-export { Calendar, CalendarDayButton } from "./components/ui/calendar";
+export { Calendar, CalendarDayButton, keepOverlayOpenForQuickJump } from "./components/ui/calendar";
 export {
   buildCalendarLocaleTag,
   type CalendarDateParts,

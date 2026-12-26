@@ -4,9 +4,9 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.7.1` (세그먼트 draft 타이핑, 제약 일원화, `excludeDisabled`, 네이티브 폼 검증, DST·달력 수정, 서버 안전 `./utils`, 격리된 `styles.css`. 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.8.0` (`quickJump`, `timePickerStyle="wheel"`, `presetLayout="sidebar"`, `TimePicker`, `DateTimeMultiplePicker`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `public/llms.txt`, 멀티 프레임워크 워크스페이스 패키지 `core`/`wc`/`vue`/`svelte`, 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
-- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.7.1` (`v1.7.1`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
+- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.8.0` (`v1.8.0`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
 
@@ -22,33 +22,37 @@
 
 ## 3. 디렉토리 구조
 
-| 경로                                                       | 역할                                                                                                                                                      |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.ts`                                             | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트)                                                                                   |
-| `packages/{core,wc,vue,svelte}/`                           | pnpm 워크스페이스 `0.1.0` 패키지(의존성 없는 core와 어댑터). core의 달력·시간 로직은 `src/lib`의 사본이므로 함께 수정                                     |
-| `src/utils.ts`                                             | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지)                                                                                             |
-| `src/lib/date-construction.ts`                             | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate`                                                                                                         |
-| `src/styles/lib.css`, `theme.css`                          | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용                    |
-| `src/lib/date-time.ts`                                     | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터                                                                              |
-| `src/lib/calendar-systems.ts`                              | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음)                                      |
-| `src/styles/globals.css`, `date-time-picker.css`           | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`) |
-| `src/components/ui/calendar.tsx`                           | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`)                                                             |
-| `src/components/date-time-picker/`                         | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리                                |
-| `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물                                                                                        |
-| `src/demo/`                                                | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`)                                                              |
-| `scripts/assemble-pages.mjs`                               | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성                                                                                   |
-| `.storybook/`                                              | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리)                                                                          |
-| `src/stories/`                                             | 한/영 MDX 가이드(`docs/`), 국제화/모션(`Motion.stories.tsx`)/테마/커스터마이징/플레이그라운드 스토리                                                      |
-| `tests/features/`, `tests/specs/`                          | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증                                                                                     |
-| `e2e/`, `playwright.config.ts`                             | Playwright Chromium 실브라우저 E2E 테스트                                                                                                                 |
-| `.github/workflows/`                                       | `ci.yml`, `deploy-pages.yml`, `release.yml`                                                                                                               |
+| 경로                                                       | 역할                                                                                                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/index.ts`                                             | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트)                                                                                            |
+| `packages/{core,wc,vue,svelte}/`                           | pnpm 워크스페이스 `0.1.0` 패키지(의존성 없는 core와 어댑터). core의 달력·시간 로직은 `src/lib`의 사본이므로 함께 수정                                              |
+| `src/utils.ts`                                             | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지)                                                                                                      |
+| `src/lib/date-construction.ts`                             | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate`                                                                                                                  |
+| `src/styles/lib.css`, `theme.css`                          | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용                             |
+| `src/lib/date-time.ts`                                     | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터                                                                                       |
+| `src/lib/calendar-systems.ts`                              | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음)                                               |
+| `src/styles/globals.css`, `date-time-picker.css`           | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`)          |
+| `src/components/ui/calendar.tsx`                           | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`)                                                                      |
+| `src/components/date-time-picker/`                         | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeMultiplePicker`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리 |
+| `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물                                                                                                 |
+| `public/llms.txt`                                          | LLM/에이전트용 라이브러리 요약 문서                                                                                                                                |
+| `src/demo/`                                                | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`)                                                                       |
+| `scripts/assemble-pages.mjs`                               | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성                                                                                            |
+| `.storybook/`                                              | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리)                                                                                   |
+| `src/stories/`                                             | 한/영 MDX 가이드(`docs/`), 국제화/모션(`Motion.stories.tsx`)/테마/커스터마이징/플레이그라운드 스토리                                                               |
+| `tests/features/`, `tests/specs/`                          | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증                                                                                              |
+| `e2e/`, `playwright.config.ts`                             | Playwright Chromium 실브라우저 E2E 테스트                                                                                                                          |
+| `.github/workflows/`                                       | `ci.yml`, `deploy-pages.yml`, `release.yml`                                                                                                                        |
 
 ## 4. 주요 스크립트
 
 ```bash
 pnpm run dev                   # 데모 개발 서버
 pnpm run storybook             # Storybook 개발 서버 (http://localhost:6006)
+pnpm run lint                  # Biome 린트·포맷 검사 (biome check .)
 pnpm run typecheck             # TypeScript 타입 검사 (tsc --noEmit)
+pnpm run size                  # size-limit 번들 크기 가드
+pnpm run check:release         # 릴리스 전 전체 게이트 (lint/typecheck/coverage/build/registry/packages/size/pack)
 pnpm run test:run              # Vitest + @amiceli/vitest-cucumber BDD · axe-core · 레지스트리 테스트
 pnpm run test:e2e              # Playwright Chromium 실브라우저 E2E 테스트
 pnpm run build:registry        # shadcn 레지스트리(public/r/*.json) 생성

@@ -2,15 +2,16 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
-## [Unreleased]
+## [1.8.0] - 2026-12-27
 
 ### 추가
 
 - **달력 연/월/10년 빠른 점프 뷰 (`quickJump`)**: `Calendar`, `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeMultiplePicker`에서 `quickJump`를 활성화하면 15종 달력 전체에서 `일 -> 월 -> 연도(12년 10년 그리드)` 빠른 전환과 RTL·`Escape` 복귀를 지원합니다.
-- **모바일 휠 타임피커 (`timePickerStyle="wheel"`)**: `TimePickerPanel`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`에 CSS scroll-snap 휠 컬럼, 중앙 선택 밴드, 스크롤/클릭/키보드 및 숫자 직접 입력 옵션을 추가했습니다.
-- **단일 피커 프리셋 사이드바 및 헬퍼**: `presetLayout="row" | "sidebar"`와 한/영 자동 로케일 `createDefaultDateTimePresets(locale)`을 추가했습니다.
+- **모바일 휠 타임피커 (`timePickerStyle="wheel"`)**: `TimePickerPanel`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`에 CSS scroll-snap 휠 컬럼, 중앙 선택 밴드, 스크롤/클릭/키보드 및 숫자 직접 입력 옵션을 추가했습니다.
+- **단일 피커 프리셋 사이드바 및 헬퍼**: `presetLayout="row" | "sidebar"`와 한/영 자동 로케일 `createDefaultDateTimePresets(locale?, timeZone?)`을 추가했습니다.
+- **빠른 점프 오버레이 헬퍼**: 빠른 점프 그리드 선택 시 오버레이가 조기에 닫히지 않도록 `keepOverlayOpenForQuickJump`를 export했습니다.
 - **독립 `TimePicker` 컴포넌트**: 날짜 없이 시간만 선택하는 Popover/Dialog/Auto 컴포넌트(`forwardRef`, `timePickerStyle`, `presets`, `clearable`, 네이티브 폼 검증, shadcn 레지스트리 `time-picker`).
-- **다중 날짜 선택 (`DateTimeMultiplePicker` · `DateTimeMultiplePickerPanel`)**: `minSelected`/`maxSelected`, 선택 날짜 칩 제거, 선택적 공통 `showTime`, `quickJump`, 다중 hidden input 폼 제출 지원(shadcn 레지스트리 `date-time-multiple-picker`).
+- **다중 날짜 선택 (`DateTimeMultiplePicker` · `DateTimeMultiplePickerPanel`)**: `minSelected`/`maxSelected`, 선택 날짜 칩 제거, 선택적 공통 `showTime`, `timePickerStyle="wheel"`, `quickJump`, 다중 hidden input 폼 제출 지원(shadcn 레지스트리 `date-time-multiple-picker`).
 - **폼 라이브러리 통합 가이드**: React Hook Form (`Controller`), TanStack Form (`form.Field`), Zod 검증용 한/영 Storybook MDX 문서와 인터랙티브 데모를 추가했습니다.
 - **무의존성 코어 및 멀티 프레임워크 워크스페이스 패키지**:
   - `packages/core` (`@blueheart0/date-time-core`): 무의존성 15종 달력·DST 벽시계·제약 엔진 및 프레임워크 무관 `DateTimeController`.
@@ -18,6 +19,17 @@
   - `packages/vue` (`@blueheart0/date-time-picker-vue`): Vue 3 `useDateTimePicker` 컴포저블 및 `DateTimePicker` / `TimePicker` 컴포넌트.
   - `packages/svelte` (`@blueheart0/date-time-picker-svelte`): Svelte 4/5 `createDateTimePickerStore` 스토어 및 `dateTimePicker` 액션.
 - **품질·CI 인프라**: Biome 린트(`pnpm run lint`), Vitest v8 커버리지 임계값(`pnpm run test:coverage`), `size-limit` 번들 가드(`pnpm run size`), `pnpm run check:release`, `public/llms.txt`, 주간 `mutation.yml`, CI 멀티 타임존(`UTC`, `America/Los_Angeles`) 및 React 18 실런타임 매트릭스 잡을 추가했습니다.
+
+### 수정
+
+- `TimePicker`의 잘못된 `timeZone` 폴백 처리와 타임존 적용 초기 draft 클램핑을 보강했습니다.
+- `DateTimeMultiplePicker`에서 `minSelected` 검사 시 무효 날짜를 제거하고 경계일 선택 가능 상태를 유지하도록 수정했습니다.
+- 피커 컴포넌트의 네이티브 `<form>` reset 연동을 추가했습니다.
+- `WheelColumn`에 `Home`/`End` 키보드 이동과 소수점 스크롤 루프 방지를 추가했습니다.
+- `mode="auto"`의 초기 모바일 환경 감지를 보강했습니다.
+- `DateTimeController`에서 `autoConfirm` 시 단일 publish만 발생하도록 수정했습니다.
+- `packages/wc`의 Shadow DOM 포커스 처리와 Vue/Svelte 어댑터 생명주기 정리를 보강했습니다.
+- CI에 워크스페이스 패키지 검증 단계를 추가했습니다.
 
 ## [1.7.1] - 2026-12-26
 

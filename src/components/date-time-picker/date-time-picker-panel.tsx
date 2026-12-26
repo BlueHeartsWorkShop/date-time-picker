@@ -69,12 +69,16 @@ export interface DateTimePickerComponents {
 
 export type { DateTimePickerPreset } from "./date-time-picker.types";
 
-export function createDefaultDateTimePresets(locale?: Locale): DateTimePickerPreset[] {
+export function createDefaultDateTimePresets(
+  locale?: Locale,
+  timeZone?: string
+): DateTimePickerPreset[] {
   const korean = isKoreanLocale(locale);
   const atNine = (now: Date, days: number) => {
-    const date = addDays(now, days);
+    const base = timeZone ? toZonedWallDate(now, timeZone) : now;
+    const date = addDays(base, days);
     date.setHours(9, 0, 0, 0);
-    return date;
+    return timeZone ? fromZonedWallDate(date, timeZone, now) : date;
   };
 
   return [
@@ -416,17 +420,17 @@ export function DateTimePickerPanel({
       data-preset-layout={presetLayout}
       className={cn(
         presetLayout === "sidebar"
-          ? "flex flex-col items-stretch gap-1.5 border-b min-[420px]:border-e min-[420px]:border-b-0 bg-[var(--dtp-muted,var(--muted))]/20 px-2 py-3"
+          ? "flex shrink-0 flex-col items-stretch gap-1.5 border-b sm:border-e sm:border-b-0 bg-[var(--dtp-muted,var(--muted))]/20 px-2 py-3"
           : styles.presetsBar,
         classNames?.presets
       )}
     >
-      {presets.map((preset) => {
+      {presets.map((preset, index) => {
         const resolved = typeof preset.value === "function" ? preset.value(now) : preset.value;
         const resolvedWall = toWall(resolved);
         return (
           <Button
-            key={preset.label}
+            key={`${preset.label}-${index}`}
             type="button"
             variant="outline"
             size="sm"
@@ -479,7 +483,7 @@ export function DateTimePickerPanel({
         ))}
 
       {presetLayout === "sidebar" && presetButtons ? (
-        <div className="flex flex-col min-[420px]:flex-row items-stretch">
+        <div className="flex flex-col sm:flex-row items-stretch">
           {presetButtons}
           {pickerBody}
         </div>

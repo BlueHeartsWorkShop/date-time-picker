@@ -10,11 +10,15 @@ export function useResolvedOverlayMode(
   open = false
 ): "popover" | "dialog" {
   const [mobile, setMobile] = React.useState(false);
+  const [mediaResolved, setMediaResolved] = React.useState(false);
 
   React.useEffect(() => {
     if (mode !== "auto" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia(desktopModeMediaQuery);
-    const update = () => setMobile(!mq.matches);
+    const update = () => {
+      setMobile(!mq.matches);
+      setMediaResolved(true);
+    };
     update();
     if (typeof mq.addEventListener === "function") {
       mq.addEventListener("change", update);
@@ -23,10 +27,8 @@ export function useResolvedOverlayMode(
   }, [mode, desktopModeMediaQuery]);
 
   const preferredMode = mode === "auto" ? (mobile ? "dialog" : "popover") : mode;
-  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(() =>
-    open ? preferredMode : null
-  );
-  if (open && activeMode === null) setActiveMode(preferredMode);
+  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(null);
+  if (open && activeMode === null && mediaResolved) setActiveMode(preferredMode);
   if (!open && activeMode !== null) setActiveMode(null);
 
   return open && mode === "auto" ? (activeMode ?? preferredMode) : preferredMode;

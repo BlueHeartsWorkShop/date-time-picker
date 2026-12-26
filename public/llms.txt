@@ -28,10 +28,10 @@ npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-
 
 ## Main Components
 
-- `DateTimePicker` — Single date & time picker with popover/dialog/auto mode, `forwardRef`, native `<input>` form validation (`name`, `required`), `quickJump` (Month/Year/Decade grid), `timePickerStyle="list" | "wheel"`, `presets` + `presetLayout="row" | "sidebar"`, `createDefaultDateTimePresets()`, `disabled`, `minDate`/`maxDate`, `timeZone`, `calendar`, `motion`, `theme`, `variant`, `density`.
+- `DateTimePicker` — Single date & time picker with popover/dialog/auto mode, `forwardRef`, native `<input>` form validation (`name`, `required`), `quickJump` (Month/Year/Decade grid), `timePickerStyle="list" | "wheel"`, `presets` + `presetLayout="row" | "sidebar"`, `createDefaultDateTimePresets(locale?, timeZone?)`, `keepOverlayOpenForQuickJump`, `disabled`, `minDate`/`maxDate`, `timeZone`, `calendar`, `motion`, `theme`, `variant`, `density`.
 - `DateTimePickerPanel` — Inline calendar + time picker panel.
 - `DateTimeRangePicker` / `DateTimeRangePickerPanel` — Start/end date-time range picker with presets, live hover preview, `excludeDisabled`, `quickJump`, `timePickerStyle`, and constraint validation.
-- `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` — Multi-date picker with `minSelected`/`maxSelected`, optional shared `showTime`, removable date chips, `quickJump`, and repeated hidden form inputs.
+- `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` — Multi-date picker with `minSelected`/`maxSelected`, optional shared `showTime`, `timePickerStyle="wheel"`, removable date chips, `quickJump`, and repeated hidden form inputs.
 - `TimePicker` — Standalone time-only picker with popover/dialog/auto modes, `forwardRef`, `timePickerStyle="list" | "wheel"`, `presets`, `clearable`, and native form validation.
 - `TimePickerPanel` — Standalone scrollable / scroll-snap wheel time column selector (12h/24h, optional seconds, step intervals).
 - `DateTimeField` — Keyboard-first segmented date & time input supporting all 15 calendar systems and single-key draft typing.
@@ -45,7 +45,7 @@ npx shadcn@latest add https://blueheart0.github.io/date-time-picker/r/date-time-
 
 ## Key Capabilities
 
-- **15 Calendar Systems**: `gregory`, `buddhist`, `hebrew`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `persian`, `ethioaa`, `ethiopic`, `coptic`, `chinese`, `dangi`, `indian`, `japanese`, `roc` via native `Intl` (zero extra runtime dependencies).
+- **15 Calendar Systems**: `gregory`, `buddhist`, `hebrew`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `islamic-rgsa`, `persian`, `ethiopic`, `coptic`, `chinese`, `dangi`, `indian`, `japanese`, `roc` via native `Intl` (zero extra runtime dependencies).
 - **Quick-Jump Calendar Views**: `quickJump` cycles `day` -> `month` -> `year` (12-year decade grid) across all 15 calendar systems with `Escape` return and RTL support.
 - **Mobile Wheel Time Picker**: `timePickerStyle="wheel"` scroll-snap columns with center band, click/scroll/keyboard selection, and direct numeric input.
 - **Forms Integration**: Official Storybook guides & demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod schema validation.

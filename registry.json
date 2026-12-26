@@ -7,7 +7,7 @@
       "name": "date-time-picker",
       "type": "registry:component",
       "title": "DateTimePicker",
-      "description": "Complete accessible shadcn/ui DateTimePicker suite (DateTimePicker, DateTimePickerPanel, DateTimeRangePicker, DateTimeField, TimePicker, TimePickerPanel, DateTimeMultiplePicker) with 10 themes, 5 variants, 15 calendar systems for date selection and segmented date input, timezone conversion, and full keyboard support.",
+      "description": "Complete accessible shadcn/ui DateTimePicker suite (DateTimePicker, DateTimePickerPanel, DateTimeRangePicker, DateTimeField, TimePicker, TimePickerPanel, DateTimeMultiplePicker) with quickJump, timePickerStyle=\"wheel\", presetLayout=\"sidebar\", 10 themes, 5 variants, 15 calendar systems for date selection and segmented date input, timezone conversion, and full keyboard support.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",
@@ -151,7 +151,7 @@
       "name": "date-time-range-picker",
       "type": "registry:component",
       "title": "DateTimeRangePicker",
-      "description": "Start and end date-time range picker with dual-month calendar, range band highlighting, presets, and independent start/end time selection.",
+      "description": "Start and end date-time range picker with dual-month calendar, quickJump, timePickerStyle=\"wheel\", range band highlighting, presets, and independent start/end time selection.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",
@@ -233,7 +233,7 @@
       "name": "time-picker-panel",
       "type": "registry:component",
       "title": "TimePickerPanel",
-      "description": "Standalone accessible time picker panel with 12h/24h cycles, optional seconds, keyboard segment navigation, auto-advance typing, and disabled time constraints.",
+      "description": "Standalone accessible time picker panel with list or scroll-snap wheel style (timePickerStyle=\"wheel\"), 12h/24h cycles, optional seconds, keyboard segment navigation, auto-advance typing, and disabled time constraints.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",
@@ -283,7 +283,7 @@
       "name": "time-picker",
       "type": "registry:component",
       "title": "TimePicker",
-      "description": "Accessible time-only trigger with responsive overlays, time presets, editable time segments, and native forms.",
+      "description": "Accessible time-only trigger with responsive overlays, timePickerStyle=\"wheel\", time presets, editable time segments, and native forms.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",
@@ -353,7 +353,7 @@
       "name": "date-time-multiple-picker",
       "type": "registry:component",
       "title": "DateTimeMultiplePicker",
-      "description": "Select multiple calendar dates with limits, removable chips, shared time, and repeated ISO values for native forms.",
+      "description": "Select multiple calendar dates with quickJump, limits, removable chips, shared time (including timePickerStyle=\"wheel\"), and repeated ISO values for native forms.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",

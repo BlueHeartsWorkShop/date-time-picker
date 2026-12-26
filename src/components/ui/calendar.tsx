@@ -335,20 +335,24 @@ const QuickJumpOpen = React.createContext<(month: Date) => void>(() => {});
 function QuickJumpCaption({
   date,
   view,
+  label: labelOverride,
   onClick
 }: {
   date: Date;
   view: QuickJumpView;
+  label?: string;
   onClick: () => void;
 }) {
   const { calendar, numerals } = React.useContext(CalendarContext);
   const { dayPickerProps } = useDayPicker();
   const tag = buildCalendarLocaleTag(dayPickerProps.locale?.code ?? "en-US", calendar, numerals);
-  const label = new Intl.DateTimeFormat(tag, {
-    year: "numeric",
-    month: "long",
-    timeZone: "UTC"
-  }).format(toDayTime(date));
+  const label =
+    labelOverride ??
+    new Intl.DateTimeFormat(tag, {
+      year: "numeric",
+      month: "long",
+      timeZone: "UTC"
+    }).format(toDayTime(date));
 
   return (
     <Button
@@ -356,6 +360,7 @@ function QuickJumpCaption({
       variant="ghost"
       size="sm"
       data-slot="calendar-quick-jump-caption"
+      aria-expanded={view !== "day"}
       aria-pressed={view !== "day"}
       aria-label={label}
       disabled={dayPickerProps.disableNavigation}
@@ -497,7 +502,7 @@ function QuickJumpOptions({
       ? anchor.getFullYear()
       : getCalendarDateParts(anchor, calendar).year;
   const decadeStart = (offset: number) =>
-    lib.startOfYear(lib.addYears(yearStart, offset - (decadeYear % 10)));
+    lib.startOfYear(lib.addYears(yearStart, offset - (((decadeYear % 10) + 10) % 10)));
   const first = isYear ? decadeStart(decadeOffset - 1) : yearStart;
   const monthStart = startMonth && lib.startOfMonth(startMonth);
   const monthEnd = endMonth && lib.startOfMonth(endMonth);
@@ -515,10 +520,17 @@ function QuickJumpOptions({
     yearFormat.formatToParts(toDayTime(date)).find(({ type }) => (type as string) === "relatedYear")
       ?.value ?? yearFormat.format(toDayTime(date));
 
+  const decadeRange = `${formatYear(decadeStart(decadeOffset))} – ${formatYear(decadeStart(decadeOffset + 9))}`;
+
   return (
     <div className="w-[calc(7*var(--cell-size))] space-y-2">
       <div className="flex justify-center">
-        <QuickJumpCaption date={anchor} view={view} onClick={onCaptionClick} />
+        <QuickJumpCaption
+          date={anchor}
+          view={view}
+          label={isYear ? decadeRange : undefined}
+          onClick={onCaptionClick}
+        />
       </div>
       {isYear && (
         <div className="flex items-center justify-between gap-1">

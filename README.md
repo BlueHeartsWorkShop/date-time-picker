@@ -219,14 +219,14 @@ v1.6.0 polish:
 ## Key features
 
 - **Popover · Dialog · Auto · Range · Multiple · Time · Field**: Floating `Popover`, modal `Dialog`, responsive `mode="auto"`, externally controlled `hideTrigger`, inline `DateTimeField` / `editableTrigger`, dual-calendar `DateTimeRangePicker`, multi-date `DateTimeMultiplePicker`, and standalone `TimePicker`.
-- **Quick-Jump & Mobile Wheel**: `quickJump` month/year/decade grid across all 15 calendar systems, `timePickerStyle="wheel"` scroll-snap mobile time picker, and single-picker `presetLayout="sidebar"` with `createDefaultDateTimePresets()`.
+- **Quick-Jump & Mobile Wheel**: `quickJump` month/year/decade grid across all 15 calendar systems, `timePickerStyle="wheel"` scroll-snap mobile time picker (including `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel`), and single-picker `presetLayout="sidebar"` with `createDefaultDateTimePresets(locale?, timeZone?)` and `keepOverlayOpenForQuickJump`.
 - **Multi-framework monorepo packages**: Zero-dependency `@blueheart0/date-time-core` (`packages/core`) with `DateTimeController`, plus Web Components (`packages/wc`), Vue 3 (`packages/vue`), and Svelte (`packages/svelte`) adapters.
 - **Forms integration**: Official Storybook MDX guides and interactive demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod schema validation.
 - **Embeddable panels**: Compose `DateTimePickerPanel`, `DateTimeMultiplePickerPanel`, and `TimePickerPanel` directly without an overlay.
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
 - **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic `locale` defaults for 18 languages, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
-- **Verification**. Vitest covers Gherkin BDD scenarios, `axe-core` accessibility, and registry synchronization; Playwright has 15 Chromium E2E tests. StrykerJS mutation scores, last recorded at v1.7.0, are 91.52% for the domain and 89.25% for `DateTimeField`.
+- **Verification**. Vitest covers Gherkin BDD scenarios, `axe-core` accessibility, and registry synchronization; Playwright has 15 Chromium E2E tests. v1.8.0 adds Biome `lint`, Vitest coverage thresholds (`test:coverage`), `size-limit` guards (`size`), `check:release`, weekly `mutation.yml`, and CI multi-TZ (`UTC`, `America/Los_Angeles`) + React 18 checks. StrykerJS mutation scores, last recorded at v1.7.0, are 91.52% for the domain and 89.25% for `DateTimeField`.
 
 ## Documentation
 
@@ -247,7 +247,8 @@ pnpm run dev
 # Start Storybook (http://localhost:6006)
 pnpm run storybook
 
-# Type check, BDD/a11y/registry tests, Playwright E2E, builds, package checks
+# Lint, type check, BDD/a11y/registry tests, Playwright E2E, builds, package checks, size guard
+pnpm run lint
 pnpm run typecheck
 pnpm run test:run
 pnpm run test:e2e
@@ -255,6 +256,8 @@ pnpm run build
 pnpm run check:registry
 pnpm run pack:check
 pnpm run check:packages
+pnpm run size
+pnpm run check:release
 
 # Build unified GitHub Pages site (demo at /, registry at /r/, Storybook at /storybook/)
 pnpm run build:pages

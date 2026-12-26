@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "Web Components date-time and time pickers.",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "license": "MIT",
   "author": "blueheart0 (https://github.com/blueheart0)",
   "repository": {

@@ -151,9 +151,12 @@ export function dateTimePicker(
       }
       const { store: _store, value, onChange: _onChange, ...options } = next;
       silent = true;
-      store.setOptions(options);
-      if (value !== undefined) store.setValue(value);
-      silent = false;
+      try {
+        store.setOptions(options);
+        if (value !== undefined) store.setValue(value);
+      } finally {
+        silent = false;
+      }
     },
     destroy() {
       unsubscribe();

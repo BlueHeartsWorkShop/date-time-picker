@@ -53,6 +53,15 @@ jobs:
       - name: Check package exports & types
         run: pnpm run check:packages
 
+      - name: Type check workspace packages
+        run: pnpm run typecheck:packages
+
+      - name: Build workspace packages
+        run: pnpm run build:packages
+
+      - name: SSR import smoke check for workspace packages
+        run: node -e "Promise.all(['./packages/core/dist/index.js','./packages/wc/dist/index.js','./packages/vue/dist/index.js','./packages/svelte/dist/index.js'].map((p)=>import(p))).then(()=>console.log('SSR_OK'))"
+
   timezone-matrix:
     runs-on: ubuntu-latest
     strategy:

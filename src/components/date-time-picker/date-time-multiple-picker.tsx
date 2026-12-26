@@ -57,6 +57,7 @@ export interface DateTimeMultiplePickerLabels extends TimePickerPanelLabels, Pic
 
 export interface DateTimeMultiplePickerPanelProps extends DateTimePickerDesignProps {
   value?: Date[];
+  defaultValue?: Date[];
   onChange?: (dates: Date[]) => void;
   onConfirm?: (dates: Date[]) => void;
   onCancel?: () => void;
@@ -84,6 +85,7 @@ export interface DateTimeMultiplePickerPanelProps extends DateTimePickerDesignPr
   disableFuture?: boolean;
   disabledDate?: (date: Date) => boolean;
   disabled?: boolean;
+  readOnly?: boolean;
   showFooter?: boolean;
   showActions?: boolean;
   labels?: DateTimeMultiplePickerLabels;
@@ -95,9 +97,7 @@ export interface DateTimeMultiplePickerPanelProps extends DateTimePickerDesignPr
 
 export interface DateTimeMultiplePickerProps
   extends DateTimeMultiplePickerPanelProps,
-    PickerOverlayProps {
-  defaultValue?: Date[];
-}
+    PickerOverlayProps {}
 
 const getNow = () => new Date();
 const dayKey = (wall: Date) => startOfDay(wall).getTime();
@@ -131,6 +131,7 @@ function formatDateLabel(
 export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelProps) {
   const {
     value,
+    defaultValue = [],
     onChange,
     onConfirm,
     onCancel,
@@ -158,6 +159,7 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
     disableFuture,
     disabledDate,
     disabled = false,
+    readOnly = false,
     showFooter = true,
     showActions = true,
     labels,
@@ -168,7 +170,8 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
     orientation,
     motion
   } = props;
-  const [localValue, setLocalValue] = React.useState<Date[]>([]);
+  const locked = disabled || readOnly;
+  const [localValue, setLocalValue] = React.useState<Date[]>(defaultValue);
   const [emptyTime, setEmptyTime] = React.useState<Date>();
   const defaults = resolveDefaultLabels(locale);
   const korean = isKoreanLocale(locale);
@@ -194,27 +197,37 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
   const wallMax = bounds.maxDate && toWall(bounds.maxDate);
   const initialMonth = selected[0] ?? nowWall;
   const sharedTime = normalizeToGranularity(selected[0] ?? emptyTime ?? nowWall, granularity);
-  const canRemove = !disabled && dates.length > minSelected;
+  const canRemoveDate = (date: Date) =>
+    !locked && (dates.length > minSelected || isDateTimeDisabled(date, { ...constraints, now }));
   const canConfirm = (actionNow: Date) =>
-    !disabled &&
+    !locked &&
     dates.length >= minSelected &&
     dates.length <= maxSelected &&
     dates.every((date) => !isDateTimeDisabled(date, { ...constraints, now: actionNow }));
 
   const change = (next: Date[]) => {
+    if (locked) return;
     if (value === undefined) setLocalValue(next);
     onChange?.(next);
   };
   const remove = (index: number) => {
-    if (canRemove) change(dates.filter((_, i) => i !== index));
+    const target = dates[index];
+    if (target && canRemoveDate(target)) change(dates.filter((_, i) => i !== index));
   };
   const applyTime = (day: Date, time: Date, reference: Date) =>
     fromWall(mergeDatePreserveTime(day, time, showSeconds), reference);
-  const isDayUnavailable = (day: Date) =>
-    disabled || isDateDisabled(day, wallMin, wallMax, disabledDate);
+  const isDayUnavailable = (day: Date) => {
+    if (locked || isDateDisabled(day, wallMin, wallMax, disabledDate)) return true;
+    if (showTime && dates.length >= 1) {
+      const reference = fromWall(startOfDay(day), now);
+      const candidate = applyTime(day, sharedTime, reference);
+      return isDateTimeDisabled(candidate, { ...constraints, now });
+    }
+    return false;
+  };
 
   const selectDay = (_selection: Date[] | undefined, day: Date) => {
-    if (disabled) return;
+    if (locked) return;
     const index = selected.findIndex((item) => dayKey(item) === dayKey(day));
     if (index !== -1) {
       remove(index);
@@ -238,7 +251,7 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
 
   const withSharedTime = (time: Date) => dates.map((date) => applyTime(toWall(date), time, date));
   const updateTime = (time: Date) => {
-    if (disabled) return;
+    if (locked) return;
     if (dates.length === 0) {
       setEmptyTime(time);
       return;
@@ -294,7 +307,7 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
             locale={locale}
             dir={dir}
             labels={labels}
-            disabled={disabled}
+            disabled={locked}
             disabledTime={(time) =>
               withSharedTime(time).some((date) => isDateTimeDisabled(date, { ...constraints, now }))
             }
@@ -305,26 +318,22 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
         )}
       </div>
       {dates.length > 0 && (
-        <ul
-          aria-label={labels?.selected ?? defaults.selected}
-          className="flex list-none flex-wrap gap-1.5 px-3 py-2"
-        >
+        <ul aria-label={labels?.selected ?? defaults.selected} className={styles.selectedList}>
           {selected.map((day, index) => {
             const formatted = formatDateLabel(day, locale, calendar, numerals);
+            const targetDate = dates[index];
+            const removable = targetDate ? canRemoveDate(targetDate) : false;
             return (
-              <li
-                key={dayKey(day)}
-                className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-sm"
-              >
+              <li key={dayKey(day)} className={styles.selectedChip}>
                 {formatted}
                 <button
                   type="button"
-                  disabled={!canRemove}
+                  disabled={!removable}
                   aria-label={
                     labels?.removeDate?.(formatted) ??
                     (korean ? `${formatted} 제거` : `Remove ${formatted}`)
                   }
-                  className="inline-flex size-6 items-center justify-center rounded-sm hover:bg-accent focus-visible:ring-2 disabled:opacity-50"
+                  className={styles.selectedChipRemove}
                   onClick={() => remove(index)}
                 >
                   <XIcon aria-hidden="true" className="size-3.5" />
@@ -340,7 +349,7 @@ export function DateTimeMultiplePickerPanel(props: DateTimeMultiplePickerPanelPr
           className={cn(styles.panelFooter, classNames?.footer)}
         >
           {dates.length > 0 && minSelected <= 0 && (
-            <Button type="button" variant="ghost" disabled={disabled} onClick={() => change([])}>
+            <Button type="button" variant="ghost" disabled={locked} onClick={() => change([])}>
               {labels?.clearAll ?? (korean ? "모두 지우기" : "Clear all")}
             </Button>
           )}
@@ -422,6 +431,7 @@ export const DateTimeMultiplePicker = React.forwardRef<
       formValues={dates}
       icon={<CalendarDaysIcon className="size-4" />}
       onClear={options.clearable && minSelected <= 0 ? () => commit([]) : undefined}
+      onFormReset={value === undefined ? () => setLocalValue(defaultValue) : undefined}
       onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
       labels={{
         clear: labels?.clear ?? defaults.clear,

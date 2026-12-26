@@ -598,7 +598,7 @@ export function TimePickerPanel({
                     onClick={() => handleMeridiemClick(target)}
                     className={cn(
                       styles.timeOptionButton,
-                      "snap-center shrink-0 px-0.5",
+                      "snap-center shrink-0 px-0.5 truncate",
                       classNames?.meridiemButton
                     )}
                   >
@@ -678,7 +678,16 @@ function WheelColumn({
   const center = (column: HTMLDivElement, option: HTMLButtonElement) => {
     clearTimeout(timer.current);
     // Scroll only this column. An instant update avoids a second selection during momentum.
-    column.scrollTop += wheelDistance(column, option);
+    const target = column.scrollTop + wheelDistance(column, option);
+    if (typeof column.scrollTo === "function") {
+      try {
+        column.scrollTo({ top: target, behavior: "instant" });
+      } catch {
+        column.scrollTop = target;
+      }
+    } else {
+      column.scrollTop = target;
+    }
     programmaticTop.current = column.scrollTop;
   };
 
@@ -708,7 +717,11 @@ function WheelColumn({
         onScroll={(event) => {
           const column = event.currentTarget;
           clearTimeout(timer.current);
-          if (column.scrollTop === programmaticTop.current) return;
+          if (
+            programmaticTop.current !== undefined &&
+            Math.abs(column.scrollTop - programmaticTop.current) <= 1.5
+          )
+            return;
           programmaticTop.current = undefined;
           timer.current = setTimeout(() => {
             let closest: HTMLButtonElement | undefined;
@@ -734,14 +747,25 @@ function WheelColumn({
           if (option) center(event.currentTarget, option);
         }}
         onKeyDown={(event) => {
-          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          if (
+            event.key !== "ArrowUp" &&
+            event.key !== "ArrowDown" &&
+            event.key !== "Home" &&
+            event.key !== "End"
+          )
+            return;
           const options = Array.from(
             event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")
           );
           const index = options.indexOf(event.target as HTMLButtonElement);
           if (index < 0) return;
           event.preventDefault();
-          const next = options[index + (event.key === "ArrowDown" ? 1 : -1)];
+          const next =
+            event.key === "Home"
+              ? options[0]
+              : event.key === "End"
+                ? options.at(-1)
+                : options[index + (event.key === "ArrowDown" ? 1 : -1)];
           next?.focus({ preventScroll: true });
           next?.click();
         }}

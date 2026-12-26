@@ -762,5 +762,10 @@ export const dateTimePickerStyles = {
     "inline-flex flex-wrap items-center gap-0.5 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm tabular-nums text-[var(--dtp-fg,var(--foreground))] focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",
   fieldSegmentInput:
     "h-6 rounded-sm bg-transparent px-0.5 text-center text-sm font-medium tabular-nums outline-none focus:bg-[var(--dtp-accent,var(--primary))]/15",
-  fieldSeparator: "select-none text-[var(--dtp-muted-fg,var(--muted-foreground))]"
+  fieldSeparator: "select-none text-[var(--dtp-muted-fg,var(--muted-foreground))]",
+  selectedList: "flex list-none flex-wrap gap-1.5 px-3 py-2",
+  selectedChip:
+    "inline-flex items-center gap-1 rounded-md bg-[var(--dtp-muted,var(--muted))] px-2 py-1 text-sm",
+  selectedChipRemove:
+    "inline-flex size-6 items-center justify-center rounded-sm hover:bg-[var(--dtp-hover-bg,var(--accent))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] disabled:opacity-50"
 } as const;

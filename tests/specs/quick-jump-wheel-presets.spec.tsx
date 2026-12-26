@@ -13,6 +13,7 @@ import {
   DateTimeRangePicker,
   getCalendarDateParts,
   getCalendarMonthsInYear,
+  keepOverlayOpenForQuickJump,
   TimePickerPanel,
   type TimePickerStyle
 } from "@/index";
@@ -360,5 +361,44 @@ describe("Picker integration and presets", () => {
     await user.keyboard("{Escape}");
     expect(quickJump(overlay)).toHaveAttribute("data-view", "day");
     expect(overlay).toBeVisible();
+  });
+
+  it("exports keepOverlayOpenForQuickJump from the root entry", () => {
+    expect(typeof keepOverlayOpenForQuickJump).toBe("function");
+  });
+
+  it("supports Home and End keyboard navigation on WheelColumn to jump to first/last enabled option", async () => {
+    const user = userEvent.setup();
+    function ControlledWheel() {
+      const [time, setTime] = React.useState(new Date(2026, 4, 15, 9, 30));
+      return (
+        <TimePickerPanel
+          value={time}
+          onChange={setTime}
+          locale={enUS}
+          timePickerStyle="wheel"
+          hourCycle={24}
+          minuteStep={15}
+          disabledTime={(date) => date.getMinutes() === 0 || date.getMinutes() === 45}
+        />
+      );
+    }
+    render(<ControlledWheel />);
+    const column = screen.getByRole("group", { name: "Min list" });
+    const thirty = within(column).getByRole("button", { name: "30 Min" });
+    thirty.focus();
+    await user.keyboard("{Home}");
+    expect(within(column).getByRole("button", { name: "15 Min", pressed: true })).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(within(column).getByRole("button", { name: "30 Min", pressed: true })).toHaveFocus();
+  });
+
+  it("resolves createDefaultDateTimePresets 'Today 09:00' in the configured timeZone", () => {
+    const presets = createDefaultDateTimePresets(enUS, "Asia/Tokyo");
+    const today9 = presets.find((preset) => preset.label === "Today 09:00");
+    expect(today9).toBeDefined();
+    const base = new Date("2026-05-15T14:00:00Z");
+    const resolved = typeof today9!.value === "function" ? today9!.value(base) : today9!.value;
+    expect(resolved.toISOString()).toBe("2026-05-15T00:00:00.000Z");
   });
 });

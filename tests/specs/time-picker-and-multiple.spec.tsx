@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { enUS, ko } from "date-fns/locale";
@@ -246,6 +246,52 @@ describe("TimePicker", () => {
     expect(form.checkValidity()).toBe(true);
     expect(new FormData(form).has("time")).toBe(false);
   });
+
+  it("renders summary safely when given an invalid timeZone", () => {
+    render(<TimePicker locale={enUS} hourCycle={24} value={now()} timeZone="Invalid/Zone" />);
+    expect(screen.getByRole("button")).toHaveTextContent("14:30");
+  });
+
+  it("resets an uncontrolled value back to defaultValue on form reset", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <TimePicker locale={enUS} hourCycle={24} defaultValue={may(15, 9, 30)} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const trigger = screen.getByRole("button", { name: "09:30" });
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "16Hour" }));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(trigger).toHaveTextContent("16:30");
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    act(() => {
+      form.reset();
+    });
+    expect(trigger).toHaveTextContent("09:30");
+  });
+
+  it("normalizes initial draft minutes in the configured timeZone when hideMinutes is true", async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    // 2026-05-15T06:00:00Z is 11:30 in Asia/Kolkata (+05:30).
+    const nowProvider = () => new Date("2026-05-15T06:00:00Z");
+    render(
+      <TimePicker
+        locale={enUS}
+        hourCycle={24}
+        timeZone="Asia/Kolkata"
+        hideMinutes
+        nowProvider={nowProvider}
+        onChange={changed}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Select time" }));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(changed).toHaveBeenLastCalledWith(new Date("2026-05-15T05:30:00.000Z"));
+  });
 });
 
 describe("DateTimeMultiplePicker", () => {
@@ -486,5 +532,70 @@ describe("DateTimeMultiplePicker", () => {
     );
     expect(screen.getAllByRole("grid")).toHaveLength(2);
     await expectNoAxeViolations(container);
+  });
+
+  it("allows removing an invalid selected date even at minSelected while keeping Confirm disabled", async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    const confirmed = vi.fn();
+    render(
+      <DateTimeMultiplePickerPanel
+        locale={enUS}
+        nowProvider={now}
+        defaultValue={[may(10)]}
+        minDate={may(14)}
+        minSelected={1}
+        onChange={changed}
+        onConfirm={confirmed}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+    const removeInvalid = screen.getByRole("button", { name: "Remove May 10, 2026" });
+    expect(removeInvalid).toBeEnabled();
+    await user.click(removeInvalid);
+    expect(changed).toHaveBeenLastCalledWith([]);
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+    await user.click(dayButton(15));
+    expect(changed).toHaveBeenLastCalledWith([may(15)]);
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
+  });
+
+  it("supports defaultValue and readOnly on standalone DateTimeMultiplePickerPanel", async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    const confirmed = vi.fn();
+    render(
+      <DateTimeMultiplePickerPanel
+        locale={enUS}
+        nowProvider={now}
+        defaultValue={[may(15)]}
+        readOnly
+        onChange={changed}
+        onConfirm={confirmed}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Remove May 15, 2026" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+    await user.click(dayButton(16));
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it("resets uncontrolled DateTimeMultiplePicker value back to defaultValue on form reset", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <DateTimeMultiplePicker locale={enUS} nowProvider={now} defaultValue={[may(15)]} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const trigger = screen.getByRole("button", { name: "May 15, 2026" });
+    await user.click(trigger);
+    await user.click(dayButton(16));
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(trigger).toHaveTextContent("2 dates selected");
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    fireEvent.reset(form);
+    expect(trigger).toHaveTextContent("May 15, 2026");
   });
 });

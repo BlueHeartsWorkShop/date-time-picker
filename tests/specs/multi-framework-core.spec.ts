@@ -203,6 +203,52 @@ describe("DateTimeController", () => {
     controller.stepMonth(1);
     expect(controller.getState().month.getMonth()).toBe(5);
   });
+
+  it("notifies subscribers once per action in autoConfirm mode with matching draft and value", () => {
+    const listener = vi.fn();
+    const controller = new core.DateTimeController({
+      value: at(15, 9, 30),
+      autoConfirm: true
+    });
+    controller.subscribe(listener);
+
+    controller.selectDate(at(20));
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].draft).toEqual(listener.mock.calls[0]?.[0].value);
+
+    listener.mockClear();
+    controller.setHour(11, "AM");
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].draft).toEqual(listener.mock.calls[0]?.[0].value);
+
+    listener.mockClear();
+    controller.setMinute(45);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].draft).toEqual(listener.mock.calls[0]?.[0].value);
+
+    listener.mockClear();
+    controller.clear();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0]?.[0].draft).toBeNull();
+    expect(listener.mock.calls[0]?.[0].value).toBeNull();
+  });
+
+  it("returns a shallow copy from getOptions and skips notify for unchanged setOptions", () => {
+    const listener = vi.fn();
+    const controller = new core.DateTimeController({
+      value: at(15),
+      hourCycle: 24,
+      locale: "en-US"
+    });
+    controller.subscribe(listener);
+
+    const snapshot = controller.getOptions() as core.DateTimeControllerOptions;
+    snapshot.hourCycle = 12;
+    expect(controller.getOptions().hourCycle).toBe(24);
+
+    controller.setOptions({ hourCycle: 24, locale: "en-US" });
+    expect(listener).not.toHaveBeenCalled();
+  });
 });
 
 describe("web components", () => {
@@ -255,6 +301,25 @@ describe("web components", () => {
     element.querySelector<HTMLButtonElement>('[aria-label="Clear"]')?.click();
     expect(element.value).toBeNull();
     expect(element.querySelector<HTMLSelectElement>('[aria-label="Hour"]')?.value).toBe("");
+  });
+
+  it("preserves focus when mounted inside a ShadowRoot", () => {
+    defineDateTimePickerElements();
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const element = document.createElement("dtp-date-time-picker");
+    element.setAttribute("value", at(15).toISOString());
+    element.setAttribute("locale", "en-US");
+    shadow.append(element);
+
+    const next = element.querySelector<HTMLButtonElement>('[data-dtp-key="next"]')!;
+    next.focus();
+    expect(shadow.activeElement).toBe(next);
+
+    next.click();
+    const nextAfter = element.querySelector<HTMLButtonElement>('[data-dtp-key="next"]')!;
+    expect(nextAfter).not.toBe(next);
+    expect(shadow.activeElement).toBe(nextAfter);
   });
 });
 
@@ -314,6 +379,15 @@ describe("Vue adapter", () => {
     expect(host.querySelector<HTMLSelectElement>('[aria-label="Hour"]')?.value).toBe("9");
     app.unmount();
   });
+
+  it("exposes dispose() to unsubscribe outside a component scope", () => {
+    const picker = useDateTimePicker({ value: at(15), now: NOW });
+    expect(picker.value.value).toEqual(at(15));
+
+    picker.dispose();
+    picker.controller.setValue(at(20));
+    expect(picker.value.value).toEqual(at(15));
+  });
 });
 
 describe("Svelte adapter", () => {
@@ -371,6 +445,27 @@ describe("Svelte adapter", () => {
     const action = dateTimePicker(node, { store });
     store.selectDate(at(20));
     expect(node.dataset.value).toBe(at(20).toISOString());
+    expect(events).toHaveBeenCalledTimes(1);
+    action.destroy();
+  });
+
+  it("resets silent flag even if store.setOptions throws during update()", () => {
+    const input = document.body.appendChild(document.createElement("input"));
+    input.type = "datetime-local";
+    const store = createDateTimePickerStore({ value: at(15) });
+    const onChange = vi.fn();
+    const events = vi.fn();
+    input.addEventListener("dtp-change", events);
+    const action = dateTimePicker(input, { store, onChange });
+
+    const spy = vi.spyOn(store, "setOptions").mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    expect(() => action.update({ store, disabled: true, onChange })).toThrow("boom");
+    spy.mockRestore();
+
+    store.selectDate(at(20));
+    expect(onChange).toHaveBeenLastCalledWith(at(20));
     expect(events).toHaveBeenCalledTimes(1);
     action.destroy();
   });

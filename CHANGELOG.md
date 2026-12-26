@@ -2,15 +2,16 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
-## [Unreleased]
+## [1.8.0] - 2026-12-27
 
 ### Added
 
 - **Calendar Quick-Jump Grid (`quickJump`)**: `Calendar`, `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, and `DateTimeMultiplePicker` support `quickJump` to drill up `day -> month -> year (12-year decade grid)` across all 15 calendar systems with RTL and `Escape` navigation.
-- **Mobile Wheel Time Picker (`timePickerStyle="wheel"`)**: Scroll-snap wheel columns with center selection band, scroll/click/keyboard selection, and direct numeric input on `TimePickerPanel`, `TimePicker`, `DateTimePicker`, and `DateTimeRangePicker`.
-- **Single Picker Preset Sidebar & Helper**: `presetLayout="row" | "sidebar"` and localized `createDefaultDateTimePresets(locale)`.
+- **Mobile Wheel Time Picker (`timePickerStyle="wheel"`)**: Scroll-snap wheel columns with center selection band, scroll/click/keyboard selection, and direct numeric input on `TimePickerPanel`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`, `DateTimeMultiplePicker`, and `DateTimeMultiplePickerPanel`.
+- **Single Picker Preset Sidebar & Helper**: `presetLayout="row" | "sidebar"` and localized `createDefaultDateTimePresets(locale?, timeZone?)`.
+- **Quick-Jump Overlay Helper**: Exported `keepOverlayOpenForQuickJump` to prevent premature overlay dismissal when selecting from quick-jump grids.
 - **Standalone `TimePicker`**: Dedicated time-only picker with popover/dialog/auto modes, `forwardRef`, `timePickerStyle`, `presets`, `clearable`, and native HTML form validation (`registry.json` item `time-picker`).
-- **Multiple Date Selection (`DateTimeMultiplePicker` & `DateTimeMultiplePickerPanel`)**: Multi-date calendar with `minSelected`/`maxSelected`, removable date chips, optional shared `showTime`, `quickJump`, and repeated hidden inputs (`registry.json` item `date-time-multiple-picker`).
+- **Multiple Date Selection (`DateTimeMultiplePicker` & `DateTimeMultiplePickerPanel`)**: Multi-date calendar with `minSelected`/`maxSelected`, removable date chips, optional shared `showTime`, `timePickerStyle="wheel"`, `quickJump`, and repeated hidden inputs (`registry.json` item `date-time-multiple-picker`).
 - **Forms Integration Guides**: Bilingual Storybook MDX guide and interactive demos for React Hook Form (`Controller`), TanStack Form (`form.Field`), and Zod validation.
 - **Zero-Dependency Core & Multi-Framework Workspace Packages**:
   - `packages/core` (`@blueheart0/date-time-core`): Zero-dependency 15-calendar, DST wall-clock, constraint engine, and framework-agnostic `DateTimeController`.
@@ -18,6 +19,17 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
   - `packages/vue` (`@blueheart0/date-time-picker-vue`): Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
   - `packages/svelte` (`@blueheart0/date-time-picker-svelte`): Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
 - **Quality & CI Infrastructure**: Biome (`pnpm run lint`), Vitest v8 coverage thresholds (`pnpm run test:coverage`), `size-limit` bundle guards (`pnpm run size`), `pnpm run check:release`, `public/llms.txt`, weekly `mutation.yml`, and CI multi-timezone (`UTC`, `America/Los_Angeles`) + React 18 runtime verification jobs.
+
+### Fixed
+
+- Hardened `TimePicker` with invalid `timeZone` fallback and zoned initial draft clamping.
+- Fixed `DateTimeMultiplePicker` to drop invalid dates when enforcing `minSelected` and preserve boundary-day availability.
+- Integrated native `<form>` reset handling across picker components.
+- Added `Home`/`End` keyboard support and a fractional-scroll loop guard in `WheelColumn`.
+- Fixed `mode="auto"` initial mobile surface detection before the first resize/media-query event.
+- Ensured `DateTimeController` publishes once on `autoConfirm`.
+- Fixed Shadow DOM focus handling in `packages/wc` and hardened Vue/Svelte adapter lifecycle cleanup.
+- Added workspace package build/typecheck verification steps to CI.
 
 ## [1.7.1] - 2026-12-26
 

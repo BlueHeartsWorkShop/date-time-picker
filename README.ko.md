@@ -1,6 +1,7 @@
 # date-time-picker
 
 [![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+[![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
 [![CI](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
@@ -208,14 +209,14 @@ v1.6.0 마감 효과:
 ## 핵심 기능
 
 - **Popover · Dialog · Auto · Range · Multiple · Time · Field 지원**: 기본 `mode="popover"`, 모달 `mode="dialog"`, 반응형 `mode="auto"`, 외부 제어 `hideTrigger`, 인라인 세그먼트 입력 `DateTimeField` / `editableTrigger`, 2개월 범위 선택 `DateTimeRangePicker`, 다중 날짜 선택 `DateTimeMultiplePicker`, 독립 시간 선택 `TimePicker`.
-- **빠른 점프 뷰 & 모바일 휠 타임피커**: 15종 달력 전체에서 동작하는 `quickJump` 연/월/10년 빠른 점프 그리드, CSS scroll-snap 기반 `timePickerStyle="wheel"`, 단일 피커 `presetLayout="sidebar"` 및 `createDefaultDateTimePresets()`.
+- **빠른 점프 뷰 & 모바일 휠 타임피커**: 15종 달력 전체에서 동작하는 `quickJump` 연/월/10년 빠른 점프 그리드, CSS scroll-snap 기반 `timePickerStyle="wheel"`(`DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` 포함), 단일 피커 `presetLayout="sidebar"`, `createDefaultDateTimePresets(locale?, timeZone?)`, `keepOverlayOpenForQuickJump`.
 - **멀티 프레임워크 모노레포 패키지**: 무의존성 `@blueheart0/date-time-core` (`packages/core`, `DateTimeController`)와 Web Components (`packages/wc`), Vue 3 (`packages/vue`), Svelte (`packages/svelte`) 어댑터.
 - **폼 라이브러리 통합**: React Hook Form (`Controller`), TanStack Form (`form.Field`), Zod 검증용 한/영 Storybook MDX 가이드와 인터랙티브 데모.
 - **단독 임베딩 패널**: 오버레이 없이 `DateTimePickerPanel`, `DateTimeMultiplePickerPanel`, `TimePickerPanel`을 직접 조합해 사용 가능.
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
 - **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 18개 언어 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **품질 검증**. Vitest로 Gherkin BDD 시나리오, `axe-core` 접근성, 레지스트리 동기화를 검증하며 Playwright Chromium E2E는 15건입니다. v1.7.0에서 마지막으로 측정한 StrykerJS 뮤테이션 점수는 도메인 91.52%, `DateTimeField` 89.25%입니다.
+- **품질 검증**. Vitest로 Gherkin BDD 시나리오, `axe-core` 접근성, 레지스트리 동기화를 검증하며 Playwright Chromium E2E는 15건입니다. v1.8.0에서 Biome `lint`, 커버리지 임계값(`test:coverage`), `size-limit` 가드(`size`), `check:release`, 주간 `mutation.yml`, CI 멀티 타임존(`UTC`, `America/Los_Angeles`) 및 React 18 검증을 추가했습니다. v1.7.0에서 마지막으로 측정한 StrykerJS 뮤테이션 점수는 도메인 91.52%, `DateTimeField` 89.25%입니다.
 
 ## 문서
 
@@ -236,7 +237,8 @@ pnpm run dev
 # Storybook 개발 서버 실행 (http://localhost:6006)
 pnpm run storybook
 
-# 타입 체크, BDD/a11y/레지스트리 테스트, Playwright E2E, 빌드, 배포·타입 점검
+# 린트, 타입 체크, BDD/a11y/레지스트리 테스트, Playwright E2E, 빌드, 배포·타입 점검, 번들 크기 가드
+pnpm run lint
 pnpm run typecheck
 pnpm run test:run
 pnpm run test:e2e
@@ -244,12 +246,14 @@ pnpm run build
 pnpm run check:registry
 pnpm run pack:check
 pnpm run check:packages
+pnpm run size
+pnpm run check:release
 
 # 데모(/) + 문서(/docs/*, /ko/*) + 레지스트리(/r/) + Storybook(/storybook/) 통합 Pages 빌드
 pnpm run build:pages
 pnpm run preview:pages
 
-# StrykerJS 뮤테이션 테스트 (도메인 + UI 3개 파일)
+# StrykerJS 뮤테이션 테스트 (도메인 + UI 5개 파일)
 pnpm run test:mutation
 ```
 

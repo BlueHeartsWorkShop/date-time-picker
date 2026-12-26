@@ -165,7 +165,25 @@ const enDocs: Record<DocSlug, DocContent> = {
                 "presets",
                 "DateTimePickerPreset[]",
                 "-",
-                "Quick selection buttons rendered above the footer."
+                'Quick selection buttons rendered above the footer (or in a sidebar when `presetLayout="sidebar"`).'
+              ],
+              [
+                "presetLayout",
+                '"row" | "sidebar"',
+                '"row"',
+                "Places presets as a horizontal row or a vertical sidebar; pair with `createDefaultDateTimePresets(locale?, timeZone?)`."
+              ],
+              [
+                "quickJump",
+                "boolean",
+                "false",
+                "Enables `day -> month -> year (12-year decade grid)` quick-jump navigation across all 15 calendar systems; see `keepOverlayOpenForQuickJump`."
+              ],
+              [
+                "timePickerStyle",
+                '"list" | "wheel"',
+                '"list"',
+                "Renders scrollable columns (`list`) or scroll-snap mobile wheel columns (`wheel`) with `Home`/`End` keyboard support."
               ],
               [
                 "id / name / required / readOnly",
@@ -300,11 +318,19 @@ const enDocs: Record<DocSlug, DocContent> = {
       },
       {
         id: "panels",
-        heading: "DateTimePickerPanel & TimePickerPanel",
+        heading: "DateTimePickerPanel, TimePicker, DateTimeMultiplePicker & TimePickerPanel",
         blocks: [
           {
             kind: "p",
-            text: "Use `DateTimePickerPanel` to embed the calendar and time selector inline without an overlay, or `TimePickerPanel` when you only need time selection."
+            text: 'Use `DateTimePickerPanel` to embed the calendar and time selector inline without an overlay, `TimePickerPanel` for inline time selection, `TimePicker` for standalone time-only overlays, and `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel` for multi-date selection with `minSelected`/`maxSelected`, removable chips, optional shared `showTime`, `quickJump`, and `timePickerStyle="wheel"`.'
+          },
+          {
+            kind: "ul",
+            items: [
+              "`createDefaultDateTimePresets(locale?, timeZone?)`: returns localized quick-selection presets for single pickers.",
+              "`keepOverlayOpenForQuickJump`: helper to prevent premature overlay dismissal during quick-jump selection.",
+              "Workspace packages: `@blueheart0/date-time-core` (zero-dependency domain engine & `DateTimeController`), `@blueheart0/date-time-picker-wc` (Web Components), `@blueheart0/date-time-picker-vue` (Vue 3), and `@blueheart0/date-time-picker-svelte` (Svelte 4/5)."
+            ]
           },
           {
             kind: "code",
@@ -533,7 +559,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheart0/date-time-picker/utils` subpath."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheart0/date-time-picker/utils` subpath."
           }
         ]
       }
@@ -565,7 +591,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "Five calibrated light/dark OKLCH presets ship in `styles.css`. Pass `theme` and `density` as props (forwarded automatically to Radix portals) or apply the matching class on a parent wrapper."
+            text: "Ten calibrated light/dark OKLCH presets ship in `styles.css`. Pass `theme` and `density` as props (forwarded automatically to Radix portals) or apply the matching class on a parent wrapper."
           },
           {
             kind: "table",
@@ -590,6 +616,23 @@ export function JapaneseCalendarFields() {
               [
                 "rose / .dtp-theme-rose",
                 "Coral/rose accent palette with `0.875rem` rounded surfaces."
+              ],
+              [
+                "violet / .dtp-theme-violet",
+                "Violet accent palette with balanced light/dark contrast."
+              ],
+              [
+                "teal / .dtp-theme-teal",
+                "Teal accent palette suited for dashboards and analytics UIs."
+              ],
+              [
+                "slate / .dtp-theme-slate",
+                "Cool slate neutral palette for dense operational tools."
+              ],
+              ["sunset / .dtp-theme-sunset", "Warm sunset coral-orange accent palette."],
+              [
+                "midnight / .dtp-theme-midnight",
+                "Deep indigo accent palette tuned for dark-first surfaces."
               ],
               [
                 "compact / .dtp-density-compact",
@@ -849,7 +892,9 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
           {
             kind: "ul",
             items: [
-              "`ci.yml`: runs `typecheck`, `test:run`, `build`, `check:registry`, `pack:check`, `check:packages` (`publint` + `attw`), and Playwright Chromium `test:e2e` on pushes and pull requests.",
+              "`ci.yml`: runs Biome `lint`, `typecheck`, `test:coverage`, `build`, `check:registry`, `pack:check`, `check:packages` (`publint` + `attw`), `size` (`size-limit`), workspace package build/typecheck (`build:packages` / `typecheck:packages`), multi-timezone (`UTC`, `America/Los_Angeles`) and React 18 runtime verification jobs, plus Playwright Chromium `test:e2e` on pushes and pull requests.",
+              "`mutation.yml`: scheduled weekly StrykerJS mutation run across domain and UI targets.",
+              "`check:release`: local all-in-one pre-release gate combining `lint`, `typecheck`, `test:coverage`, `build`, `check:registry`, `check:packages`, `size`, and `pack:check`.",
               "`deploy-pages.yml`: builds the bilingual demo/docs site (`/`, `/ko/`, `/docs/*`), compiled `shadcn` registry (`/r/*.json`), and Storybook 11 (`/storybook/`) into `build-pages/` and deploys to GitHub Pages.",
               "`release.yml`: manual `workflow_dispatch` with dry-run default (`publish: false`); when enabled, publishes `@blueheart0/date-time-picker` with `--provenance`, pushes tag `v<version>`, and creates a GitHub Release."
             ]
@@ -978,7 +1023,25 @@ const koDocs: Record<DocSlug, DocContent> = {
                 "presets",
                 "DateTimePickerPreset[]",
                 "-",
-                "푸터 상단에 표시되는 빠른 선택 프리셋 버튼 목록."
+                '푸터 상단(또는 `presetLayout="sidebar"`일 때 사이드바)에 표시되는 빠른 선택 프리셋 버튼 목록.'
+              ],
+              [
+                "presetLayout",
+                '"row" | "sidebar"',
+                '"row"',
+                "프리셋 배치 방식(`row` 가로 행 또는 `sidebar` 세로 사이드바). `createDefaultDateTimePresets(locale?, timeZone?)`와 함께 사용 가능."
+              ],
+              [
+                "quickJump",
+                "boolean",
+                "false",
+                "15종 달력 전체에서 `일 -> 월 -> 연도(12년 그리드)` 빠른 전환을 활성화합니다. `keepOverlayOpenForQuickJump` 헬퍼 참조."
+              ],
+              [
+                "timePickerStyle",
+                '"list" | "wheel"',
+                '"list"',
+                "스크롤 컬럼(`list`) 또는 `Home`/`End` 키보드를 지원하는 모바일 scroll-snap 휠(`wheel`) 스타일."
               ],
               [
                 "id / name / required / readOnly",
@@ -1103,11 +1166,19 @@ const koDocs: Record<DocSlug, DocContent> = {
       },
       {
         id: "panels",
-        heading: "DateTimePickerPanel & TimePickerPanel",
+        heading: "DateTimePickerPanel, TimePicker, DateTimeMultiplePicker & TimePickerPanel",
         blocks: [
           {
             kind: "p",
-            text: "오버레이 없이 달력과 시간 패널을 화면에 직접 임베딩하려면 `DateTimePickerPanel`, 시간 선택기만 단독으로 사용하려면 `TimePickerPanel`을 임포트하세요."
+            text: '오버레이 없이 달력과 시간 패널을 직접 임베딩하려면 `DateTimePickerPanel`, 시간 선택만 단독 임베딩하려면 `TimePickerPanel`, 독립 시간 오버레이 피커는 `TimePicker`, 다중 날짜 선택(`minSelected`/`maxSelected`, 칩 제거, 공통 `showTime`, `quickJump`, `timePickerStyle="wheel"`)은 `DateTimeMultiplePicker` / `DateTimeMultiplePickerPanel`을 사용하세요.'
+          },
+          {
+            kind: "ul",
+            items: [
+              "`createDefaultDateTimePresets(locale?, timeZone?)`: 단일 피커용 로케일 자동 빠른 선택 프리셋을 생성합니다.",
+              "`keepOverlayOpenForQuickJump`: 빠른 점프 선택 시 오버레이가 조기에 닫히지 않도록 보호하는 헬퍼입니다.",
+              "워크스페이스 패키지: `@blueheart0/date-time-core`(무의존성 도메인 엔진·`DateTimeController`), `@blueheart0/date-time-picker-wc`(Web Components), `@blueheart0/date-time-picker-vue`(Vue 3), `@blueheart0/date-time-picker-svelte`(Svelte 4/5)."
+            ]
           },
           {
             kind: "code",
@@ -1332,7 +1403,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheart0/date-time-picker/utils`에서도 임포트할 수 있습니다."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheart0/date-time-picker/utils`에서도 임포트할 수 있습니다."
           }
         ]
       }
@@ -1381,6 +1452,11 @@ export function JapaneseCalendarFields() {
               ],
               ["amber / .dtp-theme-amber", "예약·일정 화면에 어울리는 따뜻한 앰버/골드 팔레트."],
               ["rose / .dtp-theme-rose", "코랄/로즈 강조 팔레트와 `0.875rem` 둥근 표면."],
+              ["violet / .dtp-theme-violet", "균형 잡힌 라이트·다크 대비의 바이올렛 강조 팔레트."],
+              ["teal / .dtp-theme-teal", "대시보드·분석 UI에 어울리는 틸 강조 팔레트."],
+              ["slate / .dtp-theme-slate", "밀도 높은 운영 도구용 쿨 슬레이트 뉴트럴 팔레트."],
+              ["sunset / .dtp-theme-sunset", "따뜻한 코랄-오렌지 선셋 강조 팔레트."],
+              ["midnight / .dtp-theme-midnight", "다크 우선 환경에 맞춘 딥 인디고 강조 팔레트."],
               [
                 "compact / .dtp-density-compact",
                 "좁은 사이드바·백오피스용(`1.75rem` 셀, `2rem` 트리거, `11.5rem` 스크롤 높이)."
@@ -1617,7 +1693,9 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
           {
             kind: "ul",
             items: [
-              "`ci.yml`: 푸시 및 PR마다 `typecheck`, `test:run`, `build`, `check:registry`, `pack:check`, `check:packages`(`publint` + `attw`), Playwright Chromium `test:e2e`를 실행합니다.",
+              "`ci.yml`: 푸시 및 PR마다 Biome `lint`, `typecheck`, `test:coverage`, `build`, `check:registry`, `pack:check`, `check:packages`(`publint` + `attw`), `size`(`size-limit`), 워크스페이스 패키지 검증(`build:packages` / `typecheck:packages`), 멀티 타임존(`UTC`, `America/Los_Angeles`) 및 React 18 런타임 검증 잡, Playwright Chromium `test:e2e`를 실행합니다.",
+              "`mutation.yml`: 도메인 및 UI 대상을 대상으로 매주 StrykerJS 뮤테이션 테스트를 실행합니다.",
+              "`check:release`: `lint`, `typecheck`, `test:coverage`, `build`, `check:registry`, `check:packages`, `size`, `pack:check`를 한 번에 점검하는 릴리스 전 통합 게이트입니다.",
               "`deploy-pages.yml`: 한/영 데모·문서 사이트(`/`, `/ko/`, `/docs/*`), `shadcn` 레지스트리(`/r/*.json`), Storybook 11(`/storybook/`)을 `build-pages/`로 조립해 GitHub Pages에 배포합니다.",
               "`release.yml`: `workflow_dispatch` 수동 실행 전용이며 기본값은 dry-run(`publish: false`)입니다. `publish: true` 선택 시 `--provenance`로 npm에 배포하고 `v<version>` 태그·GitHub Release를 생성합니다."
             ]

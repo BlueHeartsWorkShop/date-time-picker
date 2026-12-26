@@ -89,7 +89,7 @@ export class DtpTimePickerElement extends BaseElement {
   }
 
   private render(): void {
-    const active = this.ownerDocument.activeElement;
+    const active = (this.getRootNode() as Document | ShadowRoot).activeElement;
     const focused = this.contains(active) ? active?.getAttribute("data-dtp-key") : null;
 
     const root = this.el("div", { "data-dtp-root": "", role: "group" });
@@ -98,7 +98,11 @@ export class DtpTimePickerElement extends BaseElement {
     root.append(this.renderTime());
     this.replaceChildren(root);
 
-    if (focused) this.querySelector<HTMLElement>(`[data-dtp-key="${focused}"]`)?.focus();
+    if (focused) {
+      Array.from(this.querySelectorAll<HTMLElement>("[data-dtp-key]"))
+        .find((el) => el.getAttribute("data-dtp-key") === focused)
+        ?.focus();
+    }
   }
 
   private el<K extends keyof HTMLElementTagNameMap>(

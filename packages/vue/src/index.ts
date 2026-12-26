@@ -35,7 +35,16 @@ export function useDateTimePicker(
 ) {
   const resolveOptions = (): DateTimeControllerOptions =>
     typeof options === "function" ? options() : options;
-  const controller = new DateTimeController(resolveOptions());
+  const initial = resolveOptions();
+  // Re-sync a controlled value only when the host actually changes it.
+  let hostValue = initial.value?.getTime();
+  const controller = new DateTimeController({
+    ...initial,
+    onChange: (value) => {
+      hostValue = value?.getTime();
+      resolveOptions().onChange?.(value);
+    }
+  });
   const state = shallowRef<DateTimeControllerState>(controller.getState());
   // Options are not part of the state, so views depend on this counter too.
   const version = shallowRef(0);
@@ -45,12 +54,10 @@ export function useDateTimePicker(
     version.value = ++revision;
   });
 
-  // Re-sync a controlled value only when the host actually changes it.
-  let hostValue = resolveOptions().value?.getTime();
   watch(
     () => ({ ...resolveOptions() }),
     (next) => {
-      const { value, ...rest } = next;
+      const { value, onChange: _onChange, ...rest } = next;
       controller.setOptions(rest);
       if ("value" in next && value?.getTime() !== hostValue) {
         hostValue = value?.getTime();
@@ -84,7 +91,8 @@ export function useDateTimePicker(
     stepMonth: (delta: number) => controller.stepMonth(delta),
     clear: () => controller.clear(),
     confirm: () => controller.confirm(),
-    reset: () => controller.reset()
+    reset: () => controller.reset(),
+    dispose: unsubscribe
   };
 }
 
@@ -122,7 +130,11 @@ function createPicker(name: string, withCalendar: boolean) {
       };
       const picker = useDateTimePicker(() => {
         const { modelValue, ...rest } = props;
-        return { ...rest, value: modelValue, onChange };
+        const defined: Partial<DateTimeControllerOptions> = {};
+        for (const [key, val] of Object.entries(rest)) {
+          if (val !== undefined) (defined as Record<string, unknown>)[key] = val;
+        }
+        return { ...defined, value: modelValue, onChange };
       });
       const { controller } = picker;
 

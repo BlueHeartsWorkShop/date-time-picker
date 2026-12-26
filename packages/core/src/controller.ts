@@ -97,7 +97,7 @@ export class DateTimeController {
   }
 
   getOptions(): Readonly<DateTimeControllerOptions> {
-    return this.options;
+    return { ...this.options };
   }
 
   /** The snapshot is replaced, never mutated, so identity signals a change. */
@@ -112,6 +112,8 @@ export class DateTimeController {
 
   setOptions(options: Partial<DateTimeControllerOptions>): void {
     const previous = this.options;
+    const keys = Object.keys(options) as (keyof DateTimeControllerOptions)[];
+    if (!keys.some((key) => !Object.is(previous[key], options[key]))) return;
     this.options = { ...previous, ...options };
     const viewChanged =
       previous.calendar !== this.options.calendar || previous.timeZone !== this.options.timeZone;
@@ -184,8 +186,13 @@ export class DateTimeController {
 
   clear(): void {
     if (this.options.disabled) return;
+    if (this.options.autoConfirm !== false) {
+      const changed = !sameTime(null, this.state.value);
+      this.publish({ ...this.state, draft: null, value: null });
+      if (changed) this.options.onChange?.(null);
+      return;
+    }
     this.publish({ ...this.state, draft: null });
-    if (this.options.autoConfirm !== false) this.confirm();
   }
 
   confirm(): void {
@@ -321,12 +328,16 @@ export class DateTimeController {
     }
     const math = getCalendarMath(this.options.calendar);
     const shown = this.toWall(next);
-    this.publish({
-      ...this.state,
-      draft: next,
-      month: math.isSameMonth(shown, this.state.month) ? this.state.month : math.startOfMonth(shown)
-    });
-    if (this.options.autoConfirm !== false) this.confirm();
+    const month = math.isSameMonth(shown, this.state.month)
+      ? this.state.month
+      : math.startOfMonth(shown);
+    if (this.options.autoConfirm !== false) {
+      const changed = !sameTime(next, this.state.value);
+      this.publish({ ...this.state, draft: next, value: copy(next), month });
+      if (changed) this.options.onChange?.(copy(next));
+      return true;
+    }
+    this.publish({ ...this.state, draft: next, month });
     return true;
   }
 

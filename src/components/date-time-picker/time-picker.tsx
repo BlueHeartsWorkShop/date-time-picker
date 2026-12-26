@@ -93,15 +93,19 @@ function TimeSelection({ options, value, locale, dir, onSelect, onClose }: TimeS
   const defaults = resolveDefaultLabels(locale);
   const granularity = showSeconds ? "second" : hideMinutes ? "hour" : "minute";
   const [now] = React.useState(nowProvider);
-  const [draft, setDraft] = React.useState(
-    () => value ?? clampDateTime(now, minDate, maxDate, granularity)
-  );
-  const current = needConfirm ? draft : (value ?? draft);
   const toWall = (date: Date) => (timeZone ? toZonedWallDate(date, timeZone) : date);
   const fromWall = (date: Date, reference: Date) => {
     const normalized = normalizeToGranularity(date, granularity);
     return timeZone ? fromZonedWallDate(normalized, timeZone, reference) : normalized;
   };
+  const [draft, setDraft] = React.useState(() => {
+    if (value) return value;
+    const wallNow = toWall(now);
+    const wallMin = minDate ? toWall(minDate) : undefined;
+    const wallMax = maxDate ? toWall(maxDate) : undefined;
+    return fromWall(clampDateTime(wallNow, wallMin, wallMax, granularity), now);
+  });
+  const current = needConfirm ? draft : (value ?? draft);
   const wall = normalizeToGranularity(toWall(current), granularity);
   const isUnavailable = (date: Date) =>
     locked || isDateTimeDisabled(date, { minDate, maxDate, disabledTime, granularity, timeZone });
@@ -219,16 +223,25 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
       if (value === undefined) setLocalValue(next);
       onChange?.(next);
     };
-    const summary = current
-      ? new Intl.DateTimeFormat(locale.code, {
-          hour: hourCycle === 24 ? "2-digit" : "numeric",
-          hourCycle: hourCycle === 24 ? "h23" : "h12",
-          minute: hideMinutes ? undefined : "2-digit",
-          second: showSeconds ? "2-digit" : undefined,
-          timeZone,
-          timeZoneName: showTimeZone ? "short" : undefined
-        }).format(current)
-      : (placeholder ?? title);
+    const formatSummary = (date: Date) => {
+      const formatOptions: Intl.DateTimeFormatOptions = {
+        hour: hourCycle === 24 ? "2-digit" : "numeric",
+        hourCycle: hourCycle === 24 ? "h23" : "h12",
+        minute: hideMinutes ? undefined : "2-digit",
+        second: showSeconds ? "2-digit" : undefined,
+        timeZone,
+        timeZoneName: showTimeZone ? "short" : undefined
+      };
+      try {
+        return new Intl.DateTimeFormat(locale.code, formatOptions).format(date);
+      } catch {
+        return new Intl.DateTimeFormat(locale.code, {
+          ...formatOptions,
+          timeZone: undefined
+        }).format(date);
+      }
+    };
+    const summary = current ? formatSummary(current) : (placeholder ?? title);
 
     return (
       <PickerOverlay
@@ -240,6 +253,7 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
         formValues={current ? [current] : []}
         icon={<ClockIcon className="size-4" />}
         onClear={options.clearable ? () => commit(null) : undefined}
+        onFormReset={value === undefined ? () => setLocalValue(defaultValue) : undefined}
         labels={{
           clear: labels?.clear ?? defaults.clear,
           close: labels?.close ?? defaults.close,
