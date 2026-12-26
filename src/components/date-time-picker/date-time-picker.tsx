@@ -44,48 +44,19 @@ import {
   type DateTimePickerPanelLabels,
   type DateTimePickerPreset
 } from "./date-time-picker-panel";
+import {
+  type DateTimePickerMode,
+  DEFAULT_DESKTOP_MEDIA_QUERY,
+  useOnPickerClose,
+  useResolvedOverlayMode
+} from "./picker-overlay-hooks";
 import type { TimePickerStyle } from "./time-picker-panel";
 
-export type DateTimePickerMode = "popover" | "dialog" | "auto";
-
-const DEFAULT_DESKTOP_MEDIA_QUERY = "(pointer: fine) and (min-width: 640px)";
-
-export function useResolvedOverlayMode(
-  mode: DateTimePickerMode,
-  desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY,
-  open = false
-): "popover" | "dialog" {
-  const [mobile, setMobile] = React.useState(false);
-
-  React.useEffect(() => {
-    if (mode !== "auto" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia(desktopModeMediaQuery);
-    const update = () => setMobile(!mq.matches);
-    update();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
-    }
-  }, [mode, desktopModeMediaQuery]);
-
-  const preferredMode = mode === "auto" ? (mobile ? "dialog" : "popover") : mode;
-  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(() =>
-    open ? preferredMode : null
-  );
-  if (open && activeMode === null) setActiveMode(preferredMode);
-  if (!open && activeMode !== null) setActiveMode(null);
-
-  return open && mode === "auto" ? (activeMode ?? preferredMode) : preferredMode;
-}
-
-export function useOnPickerClose(open: boolean, onClose?: () => void) {
-  const wasOpen = React.useRef(open);
-  React.useEffect(() => {
-    const closed = wasOpen.current && !open;
-    wasOpen.current = open;
-    if (closed) onClose?.();
-  }, [open, onClose]);
-}
+export {
+  type DateTimePickerMode,
+  useOnPickerClose,
+  useResolvedOverlayMode
+} from "./picker-overlay-hooks";
 
 const getCurrentDate = () => new Date();
 

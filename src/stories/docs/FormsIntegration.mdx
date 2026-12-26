@@ -1,0 +1,241 @@
+import { Meta, Source } from "@storybook/addon-docs/blocks";
+import { En, Ko } from "../i18n";
+
+<Meta title="Forms integration" />
+
+<En>
+
+# Forms integration
+
+`TimePicker` uses `Date | null`, `DateTimeMultiplePicker` uses `Date[]`, and `DateTimeRangePicker` uses `{ from: Date | null; to: Date | null }`. Initialize controlled fields with `null`, `[]`, or `{ from: null, to: null }`. Keep dates as `Date` values while editing and serialize them at your submission boundary.
+
+For a native form, set `name` and use `required` to validate empty selections. Read the time with `FormData.get("startTime")` and read multiple dates with `FormData.getAll("dates")`. Both use ISO strings. The picker's `timeZone` controls display and editing, while ISO strings represent the selected instants in UTC.
+
+## React Hook Form
+
+Install `react-hook-form` in your app. Bind `Controller` to the picker's controlled value, change and blur callbacks, and button ref. The ref lets React Hook Form focus the picker on validation failure. [Controller reference](https://react-hook-form.com/docs/usecontroller/controller)
+
+</En>
+<Ko>
+
+# 폼 연동
+
+`TimePicker`의 값은 `Date | null`, `DateTimeMultiplePicker`의 값은 `Date[]`, `DateTimeRangePicker`의 값은 `{ from: Date | null; to: Date | null }`입니다. 제어 필드의 빈 값은 각각 `null`, `[]`, `{ from: null, to: null }`로 초기화하세요. 편집 중에는 `Date` 값을 유지하고 제출할 때 직렬화합니다.
+
+네이티브 폼에서는 `name`을 지정하고, 빈 선택을 검증하려면 `required`를 사용하세요. 시간은 `FormData.get("startTime")`으로, 여러 날짜는 `FormData.getAll("dates")`로 읽습니다. 두 피커 모두 ISO 문자열을 제출합니다. `timeZone`은 표시와 편집에 적용되며 ISO 문자열은 선택한 시점을 UTC로 나타냅니다.
+
+## React Hook Form
+
+앱에 `react-hook-form`을 설치합니다. `Controller`의 값, 변경 및 blur 콜백, 버튼 ref를 피커에 연결하세요. React Hook Form은 검증에 실패하면 이 ref로 피커에 포커스를 이동합니다. [Controller 레퍼런스](https://react-hook-form.com/docs/usecontroller/controller)
+
+</Ko>
+
+<Source language="tsx" dark code={`import { Controller, useForm } from "react-hook-form";
+import { TimePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+type Booking = { startTime: Date | null };
+
+export function BookingForm() {
+  const { control, handleSubmit, reset } = useForm<Booking>({
+    defaultValues: { startTime: null }
+  });
+
+  return (
+    <form onSubmit={handleSubmit(({ startTime }) => {
+      console.log({ startTime: startTime?.toISOString() });
+    })}>
+      <Controller
+        control={control}
+        name="startTime"
+        rules={{ validate: (value) => value !== null || "Choose a start time." }}
+        render={({ field, fieldState }) => (
+          <>
+            <label htmlFor="start-time">Start time</label>
+            <TimePicker
+              id="start-time"
+              placeholder="Choose a time"
+              ref={field.ref}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              disabled={field.disabled}
+              aria-invalid={fieldState.invalid}
+              aria-describedby={fieldState.error ? "start-time-error" : undefined}
+              clearable
+            />
+            {fieldState.error && (
+              <p id="start-time-error" role="alert">{fieldState.error.message}</p>
+            )}
+          </>
+        )}
+      />
+      <button type="submit">Save</button>
+      <button type="button" onClick={() => reset()}>Reset</button>
+    </form>
+  );
+}`} />
+
+<En>
+
+## TanStack Form
+
+Install `@tanstack/react-form` in your app. In `form.Field`, pass `field.state.value` and `field.handleChange` directly to the picker. The field handles the whole `Date[]` selection as one value. [TanStack Form validation guide](https://tanstack.com/form/latest/docs/framework/react/guides/validation)
+
+</En>
+<Ko>
+
+## TanStack Form
+
+앱에 `@tanstack/react-form`을 설치합니다. `form.Field`에서 `field.state.value`와 `field.handleChange`를 피커에 전달하세요. 필드 하나가 전체 `Date[]` 선택 값을 관리합니다. [TanStack Form 검증 가이드](https://tanstack.com/form/latest/docs/framework/react/guides/validation)
+
+</Ko>
+
+<Source language="tsx" dark code={`import { useForm } from "@tanstack/react-form";
+import { DateTimeMultiplePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+export function AvailabilityForm() {
+  const form = useForm({
+    defaultValues: { dates: [] as Date[] },
+    onSubmit: ({ value }) => {
+      console.log({ dates: value.dates.map((date) => date.toISOString()) });
+    }
+  });
+
+  return (
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      void form.handleSubmit();
+    }}>
+      <form.Field
+        name="dates"
+        validators={{
+          onSubmit: ({ value }) => value.length < 2 ? "Choose at least two dates." : undefined
+        }}
+      >
+        {(field) => (
+          <>
+            <label htmlFor="available-dates">Available dates</label>
+            <DateTimeMultiplePicker
+              id="available-dates"
+              placeholder="Choose dates"
+              value={field.state.value}
+              onChange={field.handleChange}
+              onBlur={field.handleBlur}
+              aria-invalid={!field.state.meta.isValid}
+              aria-describedby={field.state.meta.errors.length ? "dates-error" : undefined}
+              maxSelected={5}
+              clearable
+            />
+            {field.state.meta.errors.length > 0 && (
+              <p id="dates-error" role="alert">{field.state.meta.errors.join(", ")}</p>
+            )}
+          </>
+        )}
+      </form.Field>
+      <button type="submit">Save</button>
+    </form>
+  );
+}`} />
+
+<En>
+
+## Zod
+
+Install `zod` in your app. Validate the time, selected dates, and both range endpoints together with `safeParse`. The range rule puts the issue on `range.to` so the form can associate it with the range trigger. After validation, serialize the parsed result for your API. [Zod basics](https://zod.dev/basics)
+
+</En>
+<Ko>
+
+## Zod
+
+앱에 `zod`를 설치합니다. `safeParse`로 시간, 여러 날짜, 범위의 시작과 종료를 함께 검증하세요. 범위 순서 오류는 `range.to`에 연결되어 폼에서 범위 트리거에 오류를 표시할 수 있습니다. 검증을 통과한 값은 API에 맞게 직렬화합니다. [Zod 기본 사용법](https://zod.dev/basics)
+
+</Ko>
+
+<Source language="tsx" dark code={`import { useState } from "react";
+import { z } from "zod";
+import {
+  DateTimeMultiplePicker,
+  DateTimeRangePicker,
+  TimePicker,
+  type DateTimeRange
+} from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+const schedule = z.object({
+  time: z.date({ error: "Choose a time." }),
+  dates: z.array(z.date()).min(1, "Choose at least one date."),
+  range: z.object({
+    from: z.date({ error: "Choose a start." }),
+    to: z.date({ error: "Choose an end." })
+  }).refine(({ from, to }) => to > from, {
+    path: ["to"],
+    message: "End must be after start."
+  })
+});
+
+export function ScheduleForm() {
+  const [time, setTime] = useState<Date | null>(null);
+  const [dates, setDates] = useState<Date[]>([]);
+  const [range, setRange] = useState<DateTimeRange>({ from: null, to: null });
+  const [errors, setErrors] = useState<z.ZodIssue[]>([]);
+
+  function errorFor(field: string) {
+    return errors.find(({ path }) => path[0] === field)?.message;
+  }
+
+  return (
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      const result = schedule.safeParse({ time, dates, range });
+      setErrors(result.success ? [] : result.error.issues);
+      if (result.success) {
+        const { time, dates, range } = result.data;
+        console.log({
+          time: time.toISOString(),
+          dates: dates.map((date) => date.toISOString()),
+          range: { from: range.from.toISOString(), to: range.to.toISOString() }
+        });
+      }
+    }}>
+      <label htmlFor="schedule-time">Time</label>
+      <TimePicker
+        id="schedule-time"
+        placeholder="Choose a time"
+        value={time}
+        onChange={setTime}
+        aria-invalid={Boolean(errorFor("time"))}
+        aria-describedby={errorFor("time") ? "schedule-time-error" : undefined}
+        clearable
+      />
+      {errorFor("time") && <p id="schedule-time-error" role="alert">{errorFor("time")}</p>}
+
+      <label htmlFor="schedule-dates">Dates</label>
+      <DateTimeMultiplePicker
+        id="schedule-dates"
+        placeholder="Choose dates"
+        value={dates}
+        onChange={setDates}
+        aria-invalid={Boolean(errorFor("dates"))}
+        aria-describedby={errorFor("dates") ? "schedule-dates-error" : undefined}
+        clearable
+      />
+      {errorFor("dates") && <p id="schedule-dates-error" role="alert">{errorFor("dates")}</p>}
+
+      <label htmlFor="schedule-range">Date range</label>
+      <DateTimeRangePicker
+        id="schedule-range"
+        placeholder="Choose a date range"
+        value={range}
+        onChange={setRange}
+        aria-invalid={Boolean(errorFor("range"))}
+        aria-describedby={errorFor("range") ? "schedule-range-error" : undefined}
+        clearable
+      />
+      {errorFor("range") && <p id="schedule-range-error" role="alert">{errorFor("range")}</p>}
+      <button type="submit">Save</button>
+    </form>
+  );
+}`} />

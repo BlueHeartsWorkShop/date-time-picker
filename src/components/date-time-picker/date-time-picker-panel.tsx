@@ -36,6 +36,7 @@ import {
   resolveDesignDataAttrs,
   dateTimePickerStyles as styles
 } from "./date-time-picker.styles";
+import type { DateTimePickerPreset } from "./date-time-picker.types";
 import {
   TimePickerPanel,
   type TimePickerPanelLabels,
@@ -66,10 +67,7 @@ export interface DateTimePickerComponents {
   ClearIcon?: React.ComponentType<{ className?: string }>;
 }
 
-export interface DateTimePickerPreset {
-  label: string;
-  value: Date | ((now: Date) => Date);
-}
+export type { DateTimePickerPreset } from "./date-time-picker.types";
 
 export function createDefaultDateTimePresets(locale?: Locale): DateTimePickerPreset[] {
   const korean = isKoreanLocale(locale);

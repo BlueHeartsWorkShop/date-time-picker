@@ -1,6 +1,7 @@
 # date-time-picker
 
 [![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+[![npm downloads](https://img.shields.io/npm/dm/@blueheart0/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
 [![CI](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
@@ -11,6 +12,16 @@ Accessible date and time picker component library for **React 18 / 19**, built w
 [Theming](https://blueheart0.github.io/date-time-picker/docs/theming/) ·
 [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) ·
 [한국어](./README.ko.md)
+
+## Why date-time-picker?
+
+| Feature                  | Highlights                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| **Install your way**     | npm package **or** 1-line `npx shadcn@latest add` registry install               |
+| **Display modes**        | Popover & Dialog modes with 12h / 24h cycles and custom minute steps             |
+| **RSC & Timezone ready** | `'use client'` main entry + pure helpers at `@blueheart0/date-time-picker/utils` |
+| **Accessibility**        | Built on Radix UI & `react-day-picker` v10 with full keyboard navigation         |
+| **Modern stack**         | React 18 / 19, Tailwind CSS v4, shadcn/ui (`new-york`), `date-fns` v4            |
 
 ## Quick start
 
