@@ -1,0 +1,342 @@
+import { Meta, Source } from "@storybook/addon-docs/blocks";
+import { En, Go, Ko } from "../i18n";
+
+<Meta title="Multi-framework" />
+
+<En>
+
+# Multi-framework
+
+Choose the package that matches the UI you need. Across all four packages, a committed `Date` is an instant. `timeZone` controls which wall-clock date and time the user sees and edits. Persist the ISO instant and, when needed, store the IANA zone separately.
+
+| Package | Entry points | UI |
+| --- | --- | --- |
+| `@blueheartsworkshop/date-time-core` | `DateTimeController` and pure utilities | Build your own controls |
+| `@blueheartsworkshop/date-time-picker-wc` | `defineDateTimePickerElements()` | Light DOM custom elements, with application CSS |
+| `@blueheartsworkshop/date-time-picker-vue` | `DateTimePicker`, `TimePicker`, `useDateTimePicker()` | Inline Vue controls or your own UI |
+| `@blueheartsworkshop/date-time-picker-svelte` | `createDateTimePickerStore()`, `dateTimePicker` | Native inputs or your own UI |
+
+See <Go to="docs/getting-started--docs">Getting started</Go> for the React package.
+
+## Headless core
+
+Subscribe before handling user actions. Render the first snapshot explicitly because core subscriptions start on the next publication. Pass a grid cell's `date` to `selectDate`, then confirm the draft or reset it.
+
+</En>
+<Ko>
+
+# 멀티 프레임워크
+
+필요한 UI에 맞춰 패키지를 선택하세요. 네 패키지 모두 확정된 `Date`는 특정 시점을 나타냅니다. `timeZone`은 사용자에게 표시하고 편집할 현지 날짜·시각을 정합니다. 저장할 때는 ISO 시점을 사용하고, 필요한 경우 IANA 타임존도 함께 기록하세요.
+
+| 패키지 | 진입점 | UI |
+| --- | --- | --- |
+| `@blueheartsworkshop/date-time-core` | `DateTimeController`와 순수 유틸리티 | 직접 구현 |
+| `@blueheartsworkshop/date-time-picker-wc` | `defineDateTimePickerElements()` | Light DOM 커스텀 요소와 앱 CSS |
+| `@blueheartsworkshop/date-time-picker-vue` | `DateTimePicker`, `TimePicker`, `useDateTimePicker()` | 인라인 Vue 컨트롤 또는 직접 구현 |
+| `@blueheartsworkshop/date-time-picker-svelte` | `createDateTimePickerStore()`, `dateTimePicker` | 네이티브 입력 또는 직접 구현 |
+
+React 패키지는 <Go to="docs/getting-started--docs">시작하기</Go>를 참고하세요.
+
+## 헤드리스 코어
+
+사용자 입력을 처리하기 전에 구독하세요. 코어 구독은 다음 상태 발행부터 호출되므로 첫 상태는 직접 렌더링합니다. 달력 셀의 `date`를 `selectDate`에 전달한 뒤 초안을 확정하거나 되돌립니다.
+
+</Ko>
+
+<Source language="bash" dark code={`pnpm add @blueheartsworkshop/date-time-core`} />
+
+<Source language="ts" dark code={`import { DateTimeController } from "@blueheartsworkshop/date-time-core";
+
+const picker = new DateTimeController({
+  value: new Date("2026-05-15T00:30:00Z"),
+  timeZone: "Asia/Seoul",
+  locale: "en-US",
+  hourCycle: 24,
+  autoConfirm: false,
+  onChange: (value) => console.log("Saved", value?.toISOString() ?? null)
+});
+
+function render() {
+  const { value, draft } = picker.getState();
+  const { caption, weekdays, weeks } = picker.getCalendarGrid();
+  console.log(caption, weekdays, value, draft);
+  console.table(weeks.map((week) => week.map((day) => day.inMonth ? day.label : "")));
+}
+
+const unsubscribe = picker.subscribe(render);
+render(); // Core subscriptions begin with the next published change.
+picker.stepMonth(1);
+
+const day = picker.getCalendarGrid().weeks.flat().find((day) => day.inMonth && !day.disabled);
+if (day && picker.selectDate(day.date) && picker.setHour(14)) {
+  picker.confirm();
+} else {
+  picker.reset();
+}
+unsubscribe();`} />
+
+<En>
+
+| API | Operation |
+| --- | --- |
+| `value`, `draft`, `month` | Committed instant, draft instant, and visible calendar month in `getState()`. |
+| `getCalendarGrid()`, `getWallTime()`, `formatValue()` | Calendar rows, draft clock fields, and committed display text. |
+| `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem` | Edit wall time. A return value of `false` signals a rejection. |
+| `setMonth`, `stepMonth`, `clear`, `confirm`, `reset` | Navigate or manage a draft. |
+| `getOptions`, `setOptions`, `setValue`, `subscribe` | Inspect configuration, update it, write a host value, or observe state. |
+| `isDateDisabled`, `isTimeDisabled` | Check a wall day or an instant respectively. |
+
+The core supports 15 calendar systems using `Intl`, with independent calendar, locale, numerals, and time-zone options. It can run on the server. For server-rendered UI, seed `now`, `value`, `locale`, and `timeZone` consistently.
+
+## Web Components
+
+Place the markup in an HTML page served by your bundler. Register both elements and wire the date-and-time control in the browser entry.
+
+</En>
+<Ko>
+
+| API | 동작 |
+| --- | --- |
+| `value`, `draft`, `month` | `getState()`의 확정 시점, 초안 시점, 현재 표시 월입니다. |
+| `getCalendarGrid()`, `getWallTime()`, `formatValue()` | 달력 행, 초안의 시각 필드, 확정 값의 표시 문자열을 반환합니다. |
+| `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem` | 현지 날짜·시각을 편집합니다. `false`는 편집이 거부되었다는 뜻입니다. |
+| `setMonth`, `stepMonth`, `clear`, `confirm`, `reset` | 달력을 탐색하거나 초안을 관리합니다. |
+| `getOptions`, `setOptions`, `setValue`, `subscribe` | 설정을 조회·변경하거나 외부 값을 쓰고 상태를 구독합니다. |
+| `isDateDisabled`, `isTimeDisabled` | 각각 현지 날짜와 특정 시점을 검사합니다. |
+
+코어는 `Intl` 기반의 달력 15종을 지원하며 달력, 로케일, 숫자 표기, 타임존을 각각 설정할 수 있습니다. 서버에서도 실행됩니다. 서버에서 UI를 렌더링할 때는 `now`, `value`, `locale`, `timeZone` 초기값을 일치시키세요.
+
+## Web Components
+
+번들러가 제공하는 HTML 페이지에 마크업을 배치하세요. 브라우저 진입점에서 두 요소를 등록하고 날짜·시간 요소에 이벤트를 연결합니다.
+
+</Ko>
+
+<Source language="bash" dark code={`pnpm add @blueheartsworkshop/date-time-picker-wc`} />
+
+<Source language="html" dark code={`<dtp-date-time-picker id="appointment" value="2026-05-15T09:30:00+09:00"
+  locale="ko-KR" calendar="gregory" hour-cycle="24"
+  time-zone="Asia/Seoul"></dtp-date-time-picker>
+<dtp-time-picker hour-cycle="24" time-zone="Asia/Seoul"></dtp-time-picker>
+<output id="saved"></output>
+<script type="module" src="/src/main.ts"></script>`} />
+
+<Source language="ts" dark code={`import {
+  defineDateTimePickerElements,
+  type DtpChangeDetail
+} from "@blueheartsworkshop/date-time-picker-wc";
+
+defineDateTimePickerElements();
+
+const picker = document.querySelector("dtp-date-time-picker")!;
+const output = document.querySelector("output")!;
+
+picker.controller.setOptions({
+  minDate: new Date("2026-05-15T09:00:00+09:00"),
+  minuteStep: 15,
+  disabledTime: (wall) => wall.getHours() < 9 || wall.getHours() >= 18
+});
+
+picker.value = new Date("2026-05-15T10:00:00+09:00");
+output.textContent = picker.value?.toISOString() ?? "No selection";
+picker.addEventListener("dtp-change", (event) => {
+  const { iso } = (event as CustomEvent<DtpChangeDetail>).detail;
+  output.textContent = iso ?? "No selection";
+});`} />
+
+<En>
+
+| API | Operation |
+| --- | --- |
+| `value`, `locale`, `calendar` | Initial date string, locale tag and core calendar ID. Attribute updates are observed. |
+| `hour-cycle`, `time-zone`, `disabled` | Clock cycle, IANA zone and a boolean attribute enabled by presence. |
+| `.value`, `.controller.setOptions()` | Read or write the instant, and configure constraints such as `minDate` and `disabledTime`. |
+| `dtp-change` | Bubbling, composed CustomEvent with `detail.value` and `detail.iso`. Host assignments are silent. |
+| `[data-dtp-root]`, `[data-dtp-part]` | Light DOM CSS hooks. The time row exposes `time`, and the calendar exposes `header`, `caption`, and `grid`. |
+
+Server imports and custom-tag markup are supported. Registration in the browser upgrades the tags and renders their controls.
+
+## Vue 3
+
+Use separate model refs to edit independent values. Both components take `Date | null` and emit the same payload on committed user changes. They render inline with native controls.
+
+</En>
+<Ko>
+
+| API | 동작 |
+| --- | --- |
+| `value`, `locale`, `calendar` | 초기 날짜 문자열, 로케일 태그, 코어 달력 ID입니다. 속성 변경을 반영합니다. |
+| `hour-cycle`, `time-zone`, `disabled` | 시간제, IANA 타임존, 존재 여부로 적용되는 불리언 속성입니다. |
+| `.value`, `.controller.setOptions()` | 시점을 읽고 쓰거나 `minDate`, `disabledTime` 등의 제약을 설정합니다. |
+| `dtp-change` | `detail.value`와 `detail.iso`를 담고 버블링되는 composed CustomEvent입니다. 외부 값 대입 시에는 발생하지 않습니다. |
+| `[data-dtp-root]`, `[data-dtp-part]` | Light DOM의 CSS 선택자입니다. 시간 행은 `time`, 달력은 `header`, `caption`, `grid`를 제공합니다. |
+
+서버에서 모듈을 불러오고 커스텀 태그를 출력할 수 있습니다. 브라우저에서 등록하면 태그가 업그레이드되어 컨트롤을 렌더링합니다.
+
+## Vue 3
+
+별도의 모델 ref로 각각의 값을 편집합니다. 두 컴포넌트는 `Date | null`을 받고 사용자 변경이 확정되면 같은 타입의 값을 emit합니다. 네이티브 컨트롤을 인라인으로 렌더링합니다.
+
+</Ko>
+
+<Source language="bash" dark code={`pnpm add @blueheartsworkshop/date-time-picker-vue`} />
+
+<Source language="vue" dark code={`<script setup lang="ts">
+import { ref } from "vue";
+import { DateTimePicker, TimePicker } from "@blueheartsworkshop/date-time-picker-vue";
+
+const appointment = ref<Date | null>(new Date("2026-05-15T00:30:00Z"));
+const reminder = ref<Date | null>(new Date("2026-05-15T01:00:00Z"));
+const earliest = new Date("2026-05-15T00:00:00Z");
+const saved = ref("");
+function record(value: Date | null) {
+  saved.value = value?.toISOString() ?? "Cleared";
+}
+</script>
+
+<template>
+  <DateTimePicker
+    v-model="appointment"
+    locale="ko-KR"
+    calendar="gregory"
+    time-zone="Asia/Seoul"
+    :hour-cycle="24"
+    :minute-step="15"
+    :min-date="earliest"
+    @change="record"
+  />
+  <TimePicker v-model="reminder" time-zone="Asia/Seoul" :hour-cycle="24" />
+  <output>{{ saved }}</output>
+</template>`} />
+
+<En>
+
+For custom controls, call `useDateTimePicker` in setup with a getter. The example tracks a reactive locale and writes accepted values back to the host.
+
+</En>
+<Ko>
+
+커스텀 컨트롤을 만들 때는 setup에서 getter를 전달하여 `useDateTimePicker`를 호출하세요. 아래 예제는 반응형 로케일을 추적하고 승인된 값을 외부 상태에 다시 씁니다.
+
+</Ko>
+
+<Source language="vue" dark code={`<script setup lang="ts">
+import { ref } from "vue";
+import { useDateTimePicker } from "@blueheartsworkshop/date-time-picker-vue";
+
+const locale = ref("en-US");
+const selected = ref<Date | null>(new Date("2026-05-15T09:00:00Z"));
+
+const { formatted, grid, selectDate, stepMonth } = useDateTimePicker(() => ({
+  locale: locale.value,
+  value: selected.value,
+  timeZone: "UTC",
+  hourCycle: 24,
+  onChange: (value) => { selected.value = value; }
+}));
+</script>
+
+<template>
+  <button type="button" @click="locale = locale === 'en-US' ? 'ko-KR' : 'en-US'">
+    Switch calendar locale
+  </button>
+  <button type="button" @click="stepMonth(-1)">Previous month</button>
+  <span>{{ grid.caption }}</span>
+  <button type="button" @click="stepMonth(1)">Next month</button>
+  <ul v-for="(week, index) in grid.weeks" :key="index">
+    <li v-for="day in week.filter((date) => date.inMonth)" :key="day.date.getTime()">
+      <button type="button" :aria-label="day.ariaLabel" :aria-pressed="day.selected"
+        :disabled="day.disabled" @click="selectDate(day.date)">{{ day.label }}</button>
+    </li>
+  </ul>
+  <output>{{ formatted }}</output>
+</template>`} />
+
+<En>
+
+| API | Operation |
+| --- | --- |
+| `modelValue`, `update:modelValue`, `change` | `v-model` sync and a separate event for side effects. |
+| `locale`, `calendar`, `numerals`, `hourCycle`, `timeZone`, `granularity`, `minuteStep`, `secondStep` | Display and editing options shared by both components. |
+| `minDate`, `maxDate`, `disablePast`, `disableFuture`, `disabledDate`, `disabledTime`, `disabled` | Component constraints. |
+| `controller`, `state`, `value`, `formatted`, `grid` | Composable controller, snapshot ref and computed views. |
+| `setValue`, `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem`, `setMonth`, `stepMonth`, `clear`, `confirm`, `reset`, `dispose` | Composable operations. Setup scopes unsubscribe on disposal. |
+
+Vue components and the composable support server rendering. Give the initial render the same instant, locale and zone on both sides.
+
+## Svelte 4 and 5
+
+Use the store with Svelte's `$picker` auto-subscription. The example uses legacy event syntax and shares one store across three input types and an output element. Changes made in one control appear in the other controls.
+
+</En>
+<Ko>
+
+| API | 동작 |
+| --- | --- |
+| `modelValue`, `update:modelValue`, `change` | `v-model`을 동기화하고 저장 같은 후속 처리에 쓸 이벤트를 제공합니다. |
+| `locale`, `calendar`, `numerals`, `hourCycle`, `timeZone`, `granularity`, `minuteStep`, `secondStep` | 두 컴포넌트의 표시·편집 옵션입니다. |
+| `minDate`, `maxDate`, `disablePast`, `disableFuture`, `disabledDate`, `disabledTime`, `disabled` | 컴포넌트의 제약을 설정합니다. |
+| `controller`, `state`, `value`, `formatted`, `grid` | composable이 제공하는 컨트롤러, 상태 ref, computed 값입니다. |
+| `setValue`, `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem`, `setMonth`, `stepMonth`, `clear`, `confirm`, `reset`, `dispose` | composable의 조작 메서드입니다. setup 스코프가 해제될 때 구독이 정리됩니다. |
+
+Vue 컴포넌트와 composable은 서버 렌더링을 지원합니다. 서버와 클라이언트에 같은 초기 시점, 로케일, 타임존을 사용하세요.
+
+## Svelte 4 및 5
+
+Svelte의 `$picker` 구문으로 스토어를 자동 구독합니다. 아래 예제는 레거시 이벤트 구문을 사용하며 세 입력 타입과 출력 요소가 하나의 스토어를 공유합니다. 한 컨트롤에서 바꾼 값이 나머지 컨트롤에 반영됩니다.
+
+</Ko>
+
+<Source language="bash" dark code={`pnpm add @blueheartsworkshop/date-time-picker-svelte`} />
+
+<Source language="svelte" dark code={`<script lang="ts">
+  import { createDateTimePickerStore, dateTimePicker } from "@blueheartsworkshop/date-time-picker-svelte";
+
+  const picker = createDateTimePickerStore({
+    value: new Date("2026-05-15T00:30:00Z"),
+    timeZone: "Asia/Seoul",
+    hourCycle: 24
+  });
+
+  let lastChange = "";
+  function record(event: Event) {
+    const { iso } = (event as CustomEvent<{ iso: string | null }>).detail;
+    lastChange = iso ?? "Cleared";
+  }
+</script>
+
+<div on:dtp-change={record}>
+  <label>Local date and time <input type="datetime-local" use:dateTimePicker={{ store: picker }} /></label>
+  <label>Date <input type="date" use:dateTimePicker={{ store: picker }} /></label>
+  <label>Date and time text <input type="text" use:dateTimePicker={{ store: picker }} /></label>
+  <output use:dateTimePicker={{ store: picker }}>{$picker.value?.toISOString() ?? "No selection"}</output>
+  <button type="button" on:click={() => picker.setMinute(45)}>Set minute to 45</button>
+  <button type="button" on:click={() => picker.clear()}>Clear</button>
+</div>
+<p>Last change {lastChange}</p>`} />
+
+<En>
+
+| API | Operation |
+| --- | --- |
+| `createDateTimePickerStore(options)`, `subscribe`, `controller` | Create a store with core options. A subscriber receives the current snapshot immediately, followed by changes. |
+| `setOptions`, `setValue`, `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem`, `setMonth`, `stepMonth`, `clear`, `confirm`, `reset` | Store methods for configuration, editing and draft control. |
+| `use:dateTimePicker` with a `store` parameter | Attach to native inputs or share the store with several elements. Non-input nodes receive an ISO instant or an empty string in `data-value`. |
+| `dtp-change` | Each action emits a bubbling event with `detail.value` and `detail.iso` on observed committed changes. |
+
+Native inputs apply on `change`, revert invalid or disabled entries, and write directly to the committed value. A date-only edit preserves the current clock fields, or uses midnight when empty. Store creation is server-safe. Actions touch the DOM after browser mount.
+
+</En>
+<Ko>
+
+| API | 동작 |
+| --- | --- |
+| `createDateTimePickerStore(options)`, `subscribe`, `controller` | 코어 옵션으로 스토어를 만듭니다. 구독자는 현재 상태를 즉시 받고 이후 변경을 받습니다. |
+| `setOptions`, `setValue`, `selectDate`, `setHour`, `setMinute`, `setSecond`, `toggleMeridiem`, `setMonth`, `stepMonth`, `clear`, `confirm`, `reset` | 스토어의 설정, 편집, 초안 제어 메서드입니다. |
+| `use:dateTimePicker`와 `store` 파라미터 | 네이티브 입력에 연결하거나 여러 요소와 스토어를 공유합니다. 입력 이외 요소는 `data-value`에 ISO 시점이나 빈 문자열을 받습니다. |
+| `dtp-change` | 각 action이 관찰한 확정 값이 바뀌면 `detail.value`와 `detail.iso`를 담은 버블링 이벤트를 발생시킵니다. |
+
+네이티브 입력은 `change` 때 적용됩니다. 잘못되었거나 비활성인 입력은 이전 표시로 돌아가며, 유효한 입력은 확정 값을 직접 바꿉니다. 날짜만 바꾸면 기존 시각을 유지하고 값이 비어 있으면 자정을 사용합니다. 서버에서는 스토어를 만들 수 있으며 action은 브라우저에서 마운트된 뒤 DOM에 접근합니다.
+
+</Ko>

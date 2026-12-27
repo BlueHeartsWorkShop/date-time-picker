@@ -562,6 +562,391 @@ export function JapaneseCalendarFields() {
             text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheartsworkshop/date-time-picker/utils` subpath."
           }
         ]
+      },
+      {
+        id: "time-and-multiple-pickers",
+        heading: "TimePicker & DateTimeMultiplePicker",
+        blocks: [
+          {
+            kind: "p",
+            text: '`TimePicker` is a time-only trigger with its own overlay. `DateTimeMultiplePicker` selects several calendar days; `DateTimeMultiplePickerPanel` is the same selector without an overlay. Both pickers share the overlay props `mode` (`"popover"`, the default, `"dialog"`, or `"auto"`), `desktopModeMediaQuery`, `open` / `defaultOpen` / `onOpenChange` / `onClose`, `placeholder`, `clearable`, `disabled`, `readOnly`, `id`, `name`, and `required`, and forward a `ref` to the trigger button.'
+          },
+          {
+            kind: "table",
+            headers: ["TimePicker prop", "Type", "Default", "Description"],
+            rows: [
+              [
+                "value / defaultValue / onChange",
+                "Date | null",
+                "defaultValue: null",
+                "Controlled or uncontrolled value. The time is edited on a `Date`."
+              ],
+              [
+                "needConfirm",
+                "boolean",
+                "true",
+                "Edits stay a draft until Confirm; Cancel discards them. `false` commits each selection immediately and hides the footer."
+              ],
+              ["hourCycle", "12 | 24", "12", "AM/PM or 24-hour clock."],
+              [
+                "minuteStep / secondStep",
+                "number",
+                "1",
+                "Intervals of the minute and second columns."
+              ],
+              ["showSeconds", "boolean", "false", "Adds seconds and uses second granularity."],
+              [
+                "hideMinutes",
+                "boolean",
+                "false",
+                "Hour-only selection. `showSeconds` takes precedence for the value granularity, so do not combine them."
+              ],
+              [
+                "timePickerStyle",
+                '"list" | "wheel"',
+                '"list"',
+                "Scrollable lists or scroll-snap wheels."
+              ],
+              [
+                "presets",
+                "DateTimePickerPreset[]",
+                "-",
+                "`{ label, value }` buttons; `value` is a `Date` or `(now: Date) => Date`. With `needConfirm` a preset only updates the draft."
+              ],
+              [
+                "minDate / maxDate / disabledTime",
+                "Date / (date: Date) => boolean",
+                "-",
+                "Bounds and predicate. Unavailable options and presets are disabled."
+              ],
+              [
+                "timeZone / showTimeZone",
+                "string / boolean",
+                "- / false",
+                "IANA time zone for the clock, and its short name in the trigger."
+              ],
+              [
+                "locale / dir / labels",
+                "Locale / TextDirection / TimePickerLabels",
+                "ko / from locale / auto",
+                "Language, direction, and label overrides."
+              ],
+              [
+                "nowProvider",
+                "() => Date",
+                "() => new Date()",
+                "Clock used for the empty-state draft and presets."
+              ],
+              [
+                "name / required",
+                "string / boolean",
+                "- / false",
+                "Submits one hidden input holding the ISO string and takes part in native validation."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "MeetingTimeForm.tsx",
+            code: `import { useState } from "react";
+import { TimePicker } from "@blueheartsworkshop/date-time-picker";
+
+export function MeetingTimeForm() {
+  const [value, setValue] = useState<Date | null>(null);
+
+  return (
+    <form>
+      <label htmlFor="meeting-time">Meeting time</label>
+      <TimePicker
+        id="meeting-time"
+        name="meetingTime"
+        required
+        clearable
+        value={value}
+        onChange={setValue}
+        mode="auto"
+        timePickerStyle="wheel"
+        showSeconds
+        minuteStep={5}
+        secondStep={15}
+        needConfirm
+        presets={[
+          {
+            label: "09:00",
+            value: now => new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9)
+          }
+        ]}
+      />
+      {/* Hour-only, 24-hour clock */}
+      <TimePicker name="pickupHour" hideMinutes hourCycle={24} />
+      <button type="submit">Save</button>
+    </form>
+  );
+}`
+          },
+          {
+            kind: "table",
+            headers: ["DateTimeMultiplePicker prop", "Type", "Default", "Description"],
+            rows: [
+              [
+                "value / defaultValue",
+                "Date[]",
+                "[]",
+                "One entry per calendar day, in selection order. Duplicate days are removed."
+              ],
+              [
+                "onChange",
+                "(dates: Date[]) => void",
+                "-",
+                "Called on every add, removal, or shared time change, before Confirm."
+              ],
+              [
+                "onConfirm / onCancel",
+                "(dates: Date[]) => void / () => void",
+                "-",
+                "Footer actions. The overlay closes after either; Cancel does not roll back changes already sent to `onChange`."
+              ],
+              [
+                "minSelected / maxSelected",
+                "number",
+                "0 / Infinity",
+                "Confirm is disabled below the minimum, removal stops at it, and no day can be added past the maximum."
+              ],
+              [
+                "showTime",
+                "boolean",
+                "false",
+                "Shows one time panel whose time applies to every selected day. Without it each date is at the start of its day."
+              ],
+              [
+                "hourCycle / minuteStep / showSeconds / timePickerStyle",
+                "time panel props",
+                '12 / 1 / false / "list"',
+                "Configure the shared time panel."
+              ],
+              ["quickJump", "boolean", "false", "Month and year grids from the calendar caption."],
+              [
+                "calendar / numerals / locale / timeZone",
+                "calendar props",
+                '"gregory" / - / ko / -',
+                "Calendar system, digits, language, and time zone."
+              ],
+              [
+                "minDate / maxDate / disablePast / disableFuture / disabledDate",
+                "constraints",
+                "-",
+                "Limit selectable days and times."
+              ],
+              [
+                "showFooter / showActions",
+                "boolean",
+                "true",
+                "Panel only. Cancel and Confirm render when `onCancel` / `onConfirm` are provided."
+              ],
+              [
+                "name / required",
+                "string / boolean",
+                "- / false",
+                "Overlay picker only. One hidden `<input name>` per date (ISO string). `required` asks for at least one date and does not check `minSelected`."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "ShiftForm.tsx",
+            code: `import { useState } from "react";
+import {
+  DateTimeMultiplePicker,
+  DateTimeMultiplePickerPanel
+} from "@blueheartsworkshop/date-time-picker";
+import { enUS } from "date-fns/locale";
+
+export function ShiftForm() {
+  const [dates, setDates] = useState<Date[]>([]);
+
+  return (
+    <form
+      onSubmit={event => {
+        event.preventDefault();
+        // One ISO string per selected date
+        console.log(new FormData(event.currentTarget).getAll("shift"));
+      }}
+    >
+      <DateTimeMultiplePicker
+        name="shift"
+        required
+        value={dates}
+        onChange={setDates}
+        locale={enUS}
+        minSelected={2}
+        maxSelected={5}
+        showTime
+        minuteStep={30}
+        quickJump
+      />
+      <button type="submit">Save</button>
+
+      {/* Inline, without an overlay */}
+      <DateTimeMultiplePickerPanel
+        value={dates}
+        onChange={setDates}
+        locale={enUS}
+        showFooter={false}
+      />
+    </form>
+  );
+}`
+          }
+        ]
+      },
+      {
+        id: "multi-framework",
+        heading: "Multi-framework packages",
+        blocks: [
+          {
+            kind: "p",
+            text: "Four ESM workspace packages bring the picker logic beyond React. The adapters depend on `@blueheartsworkshop/date-time-core` and do not use the React package or its stylesheet."
+          },
+          {
+            kind: "table",
+            headers: ["Package", "Main API", "Notes"],
+            rows: [
+              [
+                "@blueheartsworkshop/date-time-core",
+                "DateTimeController, getCalendarGrid()",
+                "Zero dependencies; 15 calendar systems and IANA time zones."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-wc",
+                "defineDateTimePickerElements()",
+                "`<dtp-date-time-picker>` and `<dtp-time-picker>` in the light DOM."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-vue",
+                "DateTimePicker, TimePicker, useDateTimePicker()",
+                "Vue 3.4+, `v-model`."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-svelte",
+                "createDateTimePickerStore(), dateTimePicker",
+                "Svelte 4/5 store and action."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "Terminal",
+            code: `# Core (DateTimeController)
+pnpm add @blueheartsworkshop/date-time-core
+
+# Web Components
+pnpm add @blueheartsworkshop/date-time-picker-wc
+
+# Vue 3.4+
+pnpm add @blueheartsworkshop/date-time-picker-vue vue
+
+# Svelte 4 / 5
+pnpm add @blueheartsworkshop/date-time-picker-svelte svelte`
+          },
+          {
+            kind: "p",
+            text: "Core: values are instants, while calendar days and clock fields are wall time in `timeZone`. Actions return `false` when a constraint rejects them. With `autoConfirm: false` edits stay in `draft` until `confirm()`, and `reset()` discards them."
+          },
+          {
+            kind: "code",
+            title: "core.ts",
+            code: `import { DateTimeController } from "@blueheartsworkshop/date-time-core";
+
+const picker = new DateTimeController({
+  locale: "en-US",
+  timeZone: "America/New_York",
+  calendar: "gregory",
+  autoConfirm: false
+});
+const unsubscribe = picker.subscribe(({ draft, value }) => console.log(draft, value));
+
+const { caption, weekdays, weeks } = picker.getCalendarGrid();
+picker.selectDate(new Date(2026, 4, 15));
+picker.setHour(3, "PM");
+picker.confirm();
+unsubscribe();`
+          },
+          {
+            kind: "p",
+            text: "Web Components: SSR-safe and unstyled; target `[data-dtp-root]` and `[data-dtp-part]`. Observed attributes are `value`, `locale`, `calendar`, `hour-cycle`, `time-zone`, and `disabled`; set other options with `element.controller.setOptions()`. `dtp-change` carries `{ value, iso }`. Include an offset in a `value` string. Arrow-key grid navigation is not implemented."
+          },
+          {
+            kind: "code",
+            title: "web-components.ts",
+            code: `import { defineDateTimePickerElements } from "@blueheartsworkshop/date-time-picker-wc";
+
+defineDateTimePickerElements();
+
+const element = document.createElement("dtp-date-time-picker");
+element.setAttribute("locale", "en-US");
+element.setAttribute("hour-cycle", "24");
+element.setAttribute("time-zone", "America/New_York");
+element.controller.setOptions({ minDate: new Date(), minuteStep: 5 });
+element.addEventListener("dtp-change", event => {
+  const { value, iso } = (event as CustomEvent).detail;
+  console.log(value, iso);
+});
+document.body.append(element, document.createElement("dtp-time-picker"));`
+          },
+          {
+            kind: "p",
+            text: "Vue: the components ship without styles and emit `update:modelValue` and `change`. Pass a getter to `useDateTimePicker()` to keep options reactive; a `value` key makes it controlled. `value`, `formatted`, and `grid` are computed refs."
+          },
+          {
+            kind: "code",
+            title: "App.vue",
+            code: `<script setup lang="ts">
+import {
+  DateTimePicker,
+  TimePicker,
+  useDateTimePicker
+} from "@blueheartsworkshop/date-time-picker-vue";
+import { ref } from "vue";
+
+const value = ref<Date | null>(null);
+const time = ref<Date | null>(null);
+const locale = ref("en-US");
+const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: locale.value }));
+</script>
+
+<template>
+  <DateTimePicker v-model="value" :locale="locale" :hour-cycle="24" />
+  <TimePicker v-model="time" :minute-step="5" />
+
+  <p>{{ grid.caption }} {{ formatted }}</p>
+  <button type="button" @click="selectDate(new Date())">Today</button>
+</template>`
+          },
+          {
+            kind: "p",
+            text: "Svelte: the store follows the Svelte store contract. The `use:dateTimePicker` action edits `datetime-local`, `date`, or text inputs (`YYYY-MM-DD HH:mm`) and writes `data-value` on other elements. It dispatches `dtp-change`, except for updates made through its own `value` parameter."
+          },
+          {
+            kind: "code",
+            title: "Picker.svelte",
+            code: `<script lang="ts">
+  import {
+    createDateTimePickerStore,
+    dateTimePicker
+  } from "@blueheartsworkshop/date-time-picker-svelte";
+
+  const picker = createDateTimePickerStore({ locale: "en-US" });
+</script>
+
+<input
+  type="datetime-local"
+  use:dateTimePicker={{ store: picker }}
+  on:dtp-change={event => console.log(event.detail.iso)}
+/>
+<button type="button" on:click={() => picker.setMinute(30)}>:30</button>
+<p>{$picker.value?.toISOString()}</p>`
+          }
+        ]
       }
     ]
   },
@@ -898,6 +1283,102 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
               "`deploy-pages.yml`: builds the bilingual demo/docs site (`/`, `/ko/`, `/docs/*`), compiled `shadcn` registry (`/r/*.json`), and Storybook 11 (`/storybook/`) into `build-pages/` and deploys to GitHub Pages.",
               "`release.yml`: manual `workflow_dispatch` with dry-run default (`publish: false`); when enabled, publishes `@blueheartsworkshop/date-time-picker` with `--provenance`, pushes tag `v<version>`, and creates a GitHub Release."
             ]
+          }
+        ]
+      },
+      {
+        id: "troubleshooting-migration",
+        heading: "Troubleshooting & migration checklist",
+        blocks: [
+          {
+            kind: "p",
+            text: "Quick reference: find the symptom, run the action, then verify."
+          },
+          {
+            kind: "table",
+            headers: ["Symptom / condition", "Action", "Verify"],
+            rows: [
+              [
+                "Picker renders unstyled (npm package)",
+                "Import `@blueheartsworkshop/date-time-picker/styles.css` once in the app entry. It is prebuilt, so it works with or without Tailwind, including Tailwind v4 apps.",
+                "The calendar grid and trigger are styled."
+              ],
+              [
+                "Themes missing after a shadcn registry install",
+                'Add `@import "./styles/date-time-picker.css";` to your global CSS, adjusting the path to your project.',
+                '`theme="ocean"` changes the accent color.'
+              ],
+              [
+                "`:root` shadcn tokens are ignored (npm stylesheet)",
+                "Set `--dtp-*` variables (for example `--dtp-accent`, `--dtp-radius`) on `:root`, a wrapper, or the `style` prop.",
+                "The trigger and the portal overlay both use your colors."
+              ],
+              [
+                "Time shifts on a DST spring-forward day",
+                "Expected: a skipped wall time moves forward by the offset change. Pass an IANA `timeZone`.",
+                "Check the submitted ISO string."
+              ],
+              [
+                "Repeated hour on a DST fall-back day",
+                "The current value's offset is kept when it fits; otherwise the earlier occurrence is used.",
+                "Compare the UTC offset of the value."
+              ],
+              [
+                "Value snaps to a limit or is rejected",
+                "`minDate` / `maxDate` are full instants (date and time) and typed time may be clamped to them. `disabledTime` is a predicate that rejects and never picks another time.",
+                "Test both boundaries in the target `timeZone`."
+              ],
+              [
+                "Server Component import fails",
+                "The main entry is `'use client'`. Render pickers in a Client Component and import server-side helpers from `@blueheartsworkshop/date-time-picker/utils`.",
+                "The build passes and function props stay on the client."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "Next.js (App Router)",
+            code: `// app/booking/BookingField.tsx
+"use client";
+
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
+
+export function BookingField() {
+  return <DateTimePicker name="booking" disabledDate={date => date.getDay() === 0} />;
+}
+
+// app/booking/page.tsx (Server Component)
+import { formatDateTimeDisplay } from "@blueheartsworkshop/date-time-picker/utils";`
+          },
+          {
+            kind: "p",
+            text: "Migrating from `@blueheart0/date-time-picker`:"
+          },
+          {
+            kind: "ul",
+            items: [
+              "Replace the npm package and every import path, including the `/utils` subpath.",
+              "Update the CSS import to `@blueheartsworkshop/date-time-picker/styles.css`.",
+              "Change shadcn registry URLs from `blueheart0.github.io` to `https://blueheartsworkshop.github.io/date-time-picker/r/<name>.json`.",
+              "Rename workspace packages from the `@blueheart0/` scope to `@blueheartsworkshop/`.",
+              "Search the codebase and lockfile for `@blueheart0`, then run typecheck, build, and tests."
+            ]
+          },
+          {
+            kind: "code",
+            title: "Terminal",
+            code: `# 1. Swap the package
+pnpm remove @blueheart0/date-time-picker
+pnpm add @blueheartsworkshop/date-time-picker
+
+# 2. Replace import paths
+#    "@blueheart0/date-time-picker"            -> "@blueheartsworkshop/date-time-picker"
+#    "@blueheart0/date-time-picker/utils"      -> "@blueheartsworkshop/date-time-picker/utils"
+#    "@blueheart0/date-time-picker/styles.css" -> "@blueheartsworkshop/date-time-picker/styles.css"
+
+# 3. shadcn registry users: re-add from the new URL and review the diff
+npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json`
           }
         ]
       }
@@ -1406,6 +1887,381 @@ export function JapaneseCalendarFields() {
             text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeMultiplePicker`, `DateTimeMultiplePickerPanel`, `TimePicker`, `DateTimeField`, `TimePickerPanel`, `createDefaultDateTimePresets`, `keepOverlayOpenForQuickJump`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheartsworkshop/date-time-picker/utils`에서도 임포트할 수 있습니다."
           }
         ]
+      },
+      {
+        id: "time-and-multiple-pickers",
+        heading: "TimePicker & DateTimeMultiplePicker",
+        blocks: [
+          {
+            kind: "p",
+            text: '`TimePicker`는 자체 오버레이를 가진 시간 전용 트리거입니다. `DateTimeMultiplePicker`는 여러 날짜를 선택하며, `DateTimeMultiplePickerPanel`은 오버레이 없는 같은 선택기입니다. 두 피커는 오버레이 props `mode`(`"popover"`(기본), `"dialog"`, `"auto"`), `desktopModeMediaQuery`, `open` / `defaultOpen` / `onOpenChange` / `onClose`, `placeholder`, `clearable`, `disabled`, `readOnly`, `id`, `name`, `required`를 공유하고 `ref`를 트리거 버튼에 전달합니다.'
+          },
+          {
+            kind: "table",
+            headers: ["TimePicker prop", "타입", "기본값", "설명"],
+            rows: [
+              [
+                "value / defaultValue / onChange",
+                "Date | null",
+                "defaultValue: null",
+                "제어 / 비제어 값. `Date`의 시간을 편집합니다."
+              ],
+              [
+                "needConfirm",
+                "boolean",
+                "true",
+                "확인 전까지 임시 값이며 취소하면 버립니다. `false`이면 선택 즉시 반영하고 푸터를 숨깁니다."
+              ],
+              ["hourCycle", "12 | 24", "12", "오전/오후 또는 24시간제."],
+              ["minuteStep / secondStep", "number", "1", "분·초 컬럼의 간격."],
+              ["showSeconds", "boolean", "false", "초를 추가하고 초 단위를 사용합니다."],
+              [
+                "hideMinutes",
+                "boolean",
+                "false",
+                "시 단위 선택. 값 단위는 `showSeconds`가 우선하므로 함께 사용하지 마세요."
+              ],
+              ["timePickerStyle", '"list" | "wheel"', '"list"', "스크롤 목록 또는 scroll-snap 휠."],
+              [
+                "presets",
+                "DateTimePickerPreset[]",
+                "-",
+                "`{ label, value }` 버튼. `value`는 `Date` 또는 `(now: Date) => Date`. `needConfirm`일 때는 임시 값만 바꿉니다."
+              ],
+              [
+                "minDate / maxDate / disabledTime",
+                "Date / (date: Date) => boolean",
+                "-",
+                "범위와 판별 함수. 선택할 수 없는 항목과 프리셋은 비활성화합니다."
+              ],
+              [
+                "timeZone / showTimeZone",
+                "string / boolean",
+                "- / false",
+                "시계에 적용할 IANA 타임존과 트리거의 약어 표시."
+              ],
+              [
+                "locale / dir / labels",
+                "Locale / TextDirection / TimePickerLabels",
+                "ko / 로케일 자동 / 자동",
+                "언어, 방향, 라벨 재정의."
+              ],
+              [
+                "nowProvider",
+                "() => Date",
+                "() => new Date()",
+                "빈 상태의 임시 값과 프리셋에 쓰는 시계."
+              ],
+              [
+                "name / required",
+                "string / boolean",
+                "- / false",
+                "ISO 문자열을 담은 hidden input 하나를 제출하며 기본 폼 검증에 참여합니다."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "MeetingTimeForm.tsx",
+            code: `import { useState } from "react";
+import { TimePicker } from "@blueheartsworkshop/date-time-picker";
+
+export function MeetingTimeForm() {
+  const [value, setValue] = useState<Date | null>(null);
+
+  return (
+    <form>
+      <label htmlFor="meeting-time">회의 시간</label>
+      <TimePicker
+        id="meeting-time"
+        name="meetingTime"
+        required
+        clearable
+        value={value}
+        onChange={setValue}
+        mode="auto"
+        timePickerStyle="wheel"
+        showSeconds
+        minuteStep={5}
+        secondStep={15}
+        needConfirm
+        presets={[
+          {
+            label: "09:00",
+            value: now => new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9)
+          }
+        ]}
+      />
+      {/* 시 단위, 24시간제 */}
+      <TimePicker name="pickupHour" hideMinutes hourCycle={24} />
+      <button type="submit">저장</button>
+    </form>
+  );
+}`
+          },
+          {
+            kind: "table",
+            headers: ["DateTimeMultiplePicker prop", "타입", "기본값", "설명"],
+            rows: [
+              [
+                "value / defaultValue",
+                "Date[]",
+                "[]",
+                "날짜당 하나씩, 선택한 순서로 담깁니다. 중복 날짜는 제거합니다."
+              ],
+              [
+                "onChange",
+                "(dates: Date[]) => void",
+                "-",
+                "날짜 추가·제거, 공통 시간 변경 때마다 확인 전에도 호출합니다."
+              ],
+              [
+                "onConfirm / onCancel",
+                "(dates: Date[]) => void / () => void",
+                "-",
+                "푸터 동작. 둘 다 오버레이를 닫으며, 취소는 이미 `onChange`로 전달한 변경을 되돌리지 않습니다."
+              ],
+              [
+                "minSelected / maxSelected",
+                "number",
+                "0 / Infinity",
+                "최소 미만이면 확인을 비활성화하고 그 이하로는 제거할 수 없으며, 최대를 넘겨 추가할 수 없습니다."
+              ],
+              [
+                "showTime",
+                "boolean",
+                "false",
+                "선택한 모든 날짜에 적용하는 공통 시간 패널. 끄면 각 날짜는 하루의 시작 시각입니다."
+              ],
+              [
+                "hourCycle / minuteStep / showSeconds / timePickerStyle",
+                "시간 패널 props",
+                '12 / 1 / false / "list"',
+                "공통 시간 패널 설정."
+              ],
+              ["quickJump", "boolean", "false", "달력 제목에서 월·연도 그리드로 전환합니다."],
+              [
+                "calendar / numerals / locale / timeZone",
+                "달력 props",
+                '"gregory" / - / ko / -',
+                "달력 체계, 숫자 표기, 언어, 타임존."
+              ],
+              [
+                "minDate / maxDate / disablePast / disableFuture / disabledDate",
+                "제약",
+                "-",
+                "선택 가능한 날짜와 시간을 제한합니다."
+              ],
+              [
+                "showFooter / showActions",
+                "boolean",
+                "true",
+                "패널 전용. 취소·확인 버튼은 `onCancel` / `onConfirm`을 전달할 때 표시합니다."
+              ],
+              [
+                "name / required",
+                "string / boolean",
+                "- / false",
+                "오버레이 피커 전용. 날짜마다 hidden `<input name>`(ISO 문자열) 하나. `required`는 날짜 1개 이상만 요구하며 `minSelected`는 검사하지 않습니다."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "ShiftForm.tsx",
+            code: `import { useState } from "react";
+import {
+  DateTimeMultiplePicker,
+  DateTimeMultiplePickerPanel
+} from "@blueheartsworkshop/date-time-picker";
+import { ko } from "date-fns/locale";
+
+export function ShiftForm() {
+  const [dates, setDates] = useState<Date[]>([]);
+
+  return (
+    <form
+      onSubmit={event => {
+        event.preventDefault();
+        // 선택한 날짜마다 ISO 문자열 하나
+        console.log(new FormData(event.currentTarget).getAll("shift"));
+      }}
+    >
+      <DateTimeMultiplePicker
+        name="shift"
+        required
+        value={dates}
+        onChange={setDates}
+        locale={ko}
+        minSelected={2}
+        maxSelected={5}
+        showTime
+        minuteStep={30}
+        quickJump
+      />
+      <button type="submit">저장</button>
+
+      {/* 오버레이 없는 인라인 패널 */}
+      <DateTimeMultiplePickerPanel
+        value={dates}
+        onChange={setDates}
+        locale={ko}
+        showFooter={false}
+      />
+    </form>
+  );
+}`
+          }
+        ]
+      },
+      {
+        id: "multi-framework",
+        heading: "멀티 프레임워크 패키지",
+        blocks: [
+          {
+            kind: "p",
+            text: "ESM 워크스페이스 패키지 4종으로 React 밖에서도 피커 로직을 사용합니다. 어댑터는 `@blueheartsworkshop/date-time-core`에 의존하며 React 패키지와 그 스타일시트를 사용하지 않습니다."
+          },
+          {
+            kind: "table",
+            headers: ["패키지", "주요 API", "비고"],
+            rows: [
+              [
+                "@blueheartsworkshop/date-time-core",
+                "DateTimeController, getCalendarGrid()",
+                "무의존성. 15종 달력과 IANA 타임존."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-wc",
+                "defineDateTimePickerElements()",
+                "light DOM의 `<dtp-date-time-picker>`, `<dtp-time-picker>`."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-vue",
+                "DateTimePicker, TimePicker, useDateTimePicker()",
+                "Vue 3.4+, `v-model`."
+              ],
+              [
+                "@blueheartsworkshop/date-time-picker-svelte",
+                "createDateTimePickerStore(), dateTimePicker",
+                "Svelte 4/5 스토어와 액션."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "Terminal",
+            code: `# Core (DateTimeController)
+pnpm add @blueheartsworkshop/date-time-core
+
+# Web Components
+pnpm add @blueheartsworkshop/date-time-picker-wc
+
+# Vue 3.4+
+pnpm add @blueheartsworkshop/date-time-picker-vue vue
+
+# Svelte 4 / 5
+pnpm add @blueheartsworkshop/date-time-picker-svelte svelte`
+          },
+          {
+            kind: "p",
+            text: "Core: 값은 절대 시각이고 달력 날짜와 시계 필드는 `timeZone`의 벽시계 시간입니다. 제약에 걸린 동작은 `false`를 반환합니다. `autoConfirm: false`이면 `confirm()` 전까지 `draft`에 머물고 `reset()`으로 버립니다."
+          },
+          {
+            kind: "code",
+            title: "core.ts",
+            code: `import { DateTimeController } from "@blueheartsworkshop/date-time-core";
+
+const picker = new DateTimeController({
+  locale: "ko-KR",
+  timeZone: "Asia/Seoul",
+  calendar: "gregory",
+  autoConfirm: false
+});
+const unsubscribe = picker.subscribe(({ draft, value }) => console.log(draft, value));
+
+const { caption, weekdays, weeks } = picker.getCalendarGrid();
+picker.selectDate(new Date(2026, 4, 15));
+picker.setHour(3, "PM");
+picker.confirm();
+unsubscribe();`
+          },
+          {
+            kind: "p",
+            text: "Web Components: SSR에 안전하며 스타일이 없으므로 `[data-dtp-root]`, `[data-dtp-part]`를 대상으로 꾸미세요. 관찰 속성은 `value`, `locale`, `calendar`, `hour-cycle`, `time-zone`, `disabled`이며 나머지는 `element.controller.setOptions()`로 설정합니다. `dtp-change`는 `{ value, iso }`를 전달합니다. `value` 문자열에는 오프셋을 포함하세요. 방향키 그리드 탐색은 구현되어 있지 않습니다."
+          },
+          {
+            kind: "code",
+            title: "web-components.ts",
+            code: `import { defineDateTimePickerElements } from "@blueheartsworkshop/date-time-picker-wc";
+
+defineDateTimePickerElements();
+
+const element = document.createElement("dtp-date-time-picker");
+element.setAttribute("locale", "ko-KR");
+element.setAttribute("hour-cycle", "24");
+element.setAttribute("time-zone", "Asia/Seoul");
+element.controller.setOptions({ minDate: new Date(), minuteStep: 5 });
+element.addEventListener("dtp-change", event => {
+  const { value, iso } = (event as CustomEvent).detail;
+  console.log(value, iso);
+});
+document.body.append(element, document.createElement("dtp-time-picker"));`
+          },
+          {
+            kind: "p",
+            text: "Vue: 컴포넌트는 스타일 없이 제공되며 `update:modelValue`, `change`를 발생시킵니다. `useDateTimePicker()`에 getter를 전달하면 옵션이 반응형으로 유지되고, `value` 키가 있으면 제어 모드가 됩니다. `value`, `formatted`, `grid`는 computed ref입니다."
+          },
+          {
+            kind: "code",
+            title: "App.vue",
+            code: `<script setup lang="ts">
+import {
+  DateTimePicker,
+  TimePicker,
+  useDateTimePicker
+} from "@blueheartsworkshop/date-time-picker-vue";
+import { ref } from "vue";
+
+const value = ref<Date | null>(null);
+const time = ref<Date | null>(null);
+const locale = ref("ko-KR");
+const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: locale.value }));
+</script>
+
+<template>
+  <DateTimePicker v-model="value" :locale="locale" :hour-cycle="24" />
+  <TimePicker v-model="time" :minute-step="5" />
+
+  <p>{{ grid.caption }} {{ formatted }}</p>
+  <button type="button" @click="selectDate(new Date())">오늘</button>
+</template>`
+          },
+          {
+            kind: "p",
+            text: "Svelte: 스토어는 Svelte store 규약을 따릅니다. `use:dateTimePicker` 액션은 `datetime-local`, `date`, 텍스트 입력(`YYYY-MM-DD HH:mm`)을 편집하고 그 외 요소에는 `data-value`를 기록합니다. 액션의 `value` 매개변수로 바꾼 경우를 제외하고 `dtp-change`를 발생시킵니다."
+          },
+          {
+            kind: "code",
+            title: "Picker.svelte",
+            code: `<script lang="ts">
+  import {
+    createDateTimePickerStore,
+    dateTimePicker
+  } from "@blueheartsworkshop/date-time-picker-svelte";
+
+  const picker = createDateTimePickerStore({ locale: "ko-KR" });
+</script>
+
+<input
+  type="datetime-local"
+  use:dateTimePicker={{ store: picker }}
+  on:dtp-change={event => console.log(event.detail.iso)}
+/>
+<button type="button" on:click={() => picker.setMinute(30)}>:30</button>
+<p>{$picker.value?.toISOString()}</p>`
+          }
+        ]
       }
     ]
   },
@@ -1699,6 +2555,102 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
               "`deploy-pages.yml`: 한/영 데모·문서 사이트(`/`, `/ko/`, `/docs/*`), `shadcn` 레지스트리(`/r/*.json`), Storybook 11(`/storybook/`)을 `build-pages/`로 조립해 GitHub Pages에 배포합니다.",
               "`release.yml`: `workflow_dispatch` 수동 실행 전용이며 기본값은 dry-run(`publish: false`)입니다. `publish: true` 선택 시 `--provenance`로 npm에 배포하고 `v<version>` 태그·GitHub Release를 생성합니다."
             ]
+          }
+        ]
+      },
+      {
+        id: "troubleshooting-migration",
+        heading: "문제 해결과 마이그레이션 체크리스트",
+        blocks: [
+          {
+            kind: "p",
+            text: "빠른 참조: 증상을 찾고, 조치를 수행한 뒤 확인합니다."
+          },
+          {
+            kind: "table",
+            headers: ["증상 / 상황", "조치", "확인"],
+            rows: [
+              [
+                "피커에 스타일이 없음(npm 패키지)",
+                "앱 진입점에서 `@blueheartsworkshop/date-time-picker/styles.css`를 한 번 임포트합니다. 미리 빌드된 CSS라 Tailwind v4 앱과 Tailwind를 쓰지 않는 앱 모두에서 동작합니다.",
+                "달력 그리드와 트리거에 스타일이 적용됩니다."
+              ],
+              [
+                "shadcn 레지스트리 설치 후 테마가 적용되지 않음",
+                '전역 CSS에 `@import "./styles/date-time-picker.css";`를 추가합니다(경로는 프로젝트에 맞게 조정).',
+                '`theme="ocean"`에서 강조색이 바뀝니다.'
+              ],
+              [
+                "`:root`의 shadcn 토큰이 무시됨(npm 스타일시트)",
+                "`--dtp-accent`, `--dtp-radius` 같은 `--dtp-*` 변수를 `:root`, 래퍼, `style` prop에 지정합니다.",
+                "트리거와 포털 오버레이 모두 지정한 색을 사용합니다."
+              ],
+              [
+                "서머타임 시작일에 시간이 밀림",
+                "정상 동작입니다. 존재하지 않는 벽시계 시간은 오프셋 변화만큼 앞으로 이동합니다. IANA `timeZone`을 전달하세요.",
+                "제출된 ISO 문자열을 확인합니다."
+              ],
+              [
+                "서머타임 종료일의 반복 시간",
+                "현재 값의 오프셋이 맞으면 유지하고, 그렇지 않으면 먼저 오는 시각을 사용합니다.",
+                "값의 UTC 오프셋을 비교합니다."
+              ],
+              [
+                "값이 경계로 보정되거나 거부됨",
+                "`minDate` / `maxDate`는 날짜와 시간을 포함한 시각이며 직접 입력한 시간은 경계로 보정될 수 있습니다. `disabledTime`은 거부만 하는 판별 함수로 다른 시간을 고르지 않습니다.",
+                "대상 `timeZone`에서 양쪽 경계를 테스트합니다."
+              ],
+              [
+                "Server Component에서 임포트 오류",
+                "메인 진입점은 `'use client'`입니다. 피커는 Client Component에서 렌더링하고 서버에서 쓰는 헬퍼는 `@blueheartsworkshop/date-time-picker/utils`에서 임포트합니다.",
+                "빌드가 통과하고 함수 props는 클라이언트에만 있습니다."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "Next.js (App Router)",
+            code: `// app/booking/BookingField.tsx
+"use client";
+
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
+
+export function BookingField() {
+  return <DateTimePicker name="booking" disabledDate={date => date.getDay() === 0} />;
+}
+
+// app/booking/page.tsx (Server Component)
+import { formatDateTimeDisplay } from "@blueheartsworkshop/date-time-picker/utils";`
+          },
+          {
+            kind: "p",
+            text: "`@blueheart0/date-time-picker`에서 마이그레이션:"
+          },
+          {
+            kind: "ul",
+            items: [
+              "npm 패키지와 `/utils` 서브패스를 포함한 모든 임포트 경로를 바꿉니다.",
+              "CSS 임포트를 `@blueheartsworkshop/date-time-picker/styles.css`로 바꿉니다.",
+              "shadcn 레지스트리 URL을 `blueheart0.github.io`에서 `https://blueheartsworkshop.github.io/date-time-picker/r/<name>.json`으로 바꿉니다.",
+              "워크스페이스 패키지의 `@blueheart0/` 스코프를 `@blueheartsworkshop/`로 바꿉니다.",
+              "코드와 lockfile에서 `@blueheart0`를 검색한 뒤 타입 검사, 빌드, 테스트를 실행합니다."
+            ]
+          },
+          {
+            kind: "code",
+            title: "Terminal",
+            code: `# 1. 패키지 교체
+pnpm remove @blueheart0/date-time-picker
+pnpm add @blueheartsworkshop/date-time-picker
+
+# 2. 임포트 경로 교체
+#    "@blueheart0/date-time-picker"            -> "@blueheartsworkshop/date-time-picker"
+#    "@blueheart0/date-time-picker/utils"      -> "@blueheartsworkshop/date-time-picker/utils"
+#    "@blueheart0/date-time-picker/styles.css" -> "@blueheartsworkshop/date-time-picker/styles.css"
+
+# 3. shadcn 레지스트리 사용자는 새 URL로 다시 추가하고 diff를 검토
+npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json`
           }
         ]
       }

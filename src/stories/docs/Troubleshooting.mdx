@@ -1,0 +1,186 @@
+import { Meta, Source } from "@storybook/addon-docs/blocks";
+import { En, Go, Ko } from "../i18n";
+
+<Meta title="Troubleshooting & migration" />
+
+<En>
+
+# Troubleshooting & migration
+
+Start with the matching symptom, check the cause, then apply the fix. The stylesheet and overlay checks here apply to the React package. For adapter setup, see <Go to="docs/multi-framework--docs">Multi-framework</Go>.
+
+## 1. Styles are missing
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| The npm component renders as plain controls, in an app with or without Tailwind | The built stylesheet is missing from the application CSS bundle. Installing the package alone does not load that stylesheet into the page. | Import the package's `styles.css` once at the application entry. Inspect the page for the stylesheet and the picker's `data-slot` attributes. The stylesheet includes the compiled utilities and omits Tailwind Preflight. |
+| A shadcn CLI copy is unstyled or missing some utility rules | The registry installs source. The app's Tailwind v4 build needs to see the installed JSX and load the installed picker CSS. | Include the generated component directory in Tailwind's source detection and load the registry-installed `styles/date-time-picker.css` from the application CSS. Verify the generated paths and aliases against the application's shadcn configuration. |
+
+## 2. shadcn colors differ or an overlay ignores an override
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| Changing a shadcn token on `:root` leaves picker colors unchanged | A picker preset declares a local `--dtp-*` value. The bundled CSS adds picker fallbacks and leaves global `:root` tokens to the host. | Inspect the computed variable on the affected slot. Set the relevant `--dtp-*` variable on the picker, for example `--dtp-surface` or `--dtp-ring`. |
+| The trigger uses the brand color and the open panel uses a different one | The panel is in a Radix portal under `document.body`. A variable placed only on a surrounding wrapper may be outside the portal's inheritance chain. | Pass the variables as `style` on `DateTimePicker` so they reach the trigger and the portal, or target the content through `classNames.content`. Verify both nodes in computed styles. |
+
+See <Go to="docs/theming-variables--docs">Theming variables</Go> for the picker token reference.
+
+</En>
+<Ko>
+
+# 문제 해결 및 마이그레이션
+
+증상에 해당하는 행을 찾아 원인을 확인하고 해결 절차를 적용하세요. 아래 스타일과 오버레이 점검은 React 패키지에 해당합니다. 어댑터 설정은 <Go to="docs/multi-framework--docs">멀티 프레임워크</Go>를 참고하세요.
+
+## 1. 스타일이 적용되지 않음
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| Tailwind 사용 여부와 관계없이 npm 컴포넌트가 기본 컨트롤로 표시됨 | 빌드된 스타일시트가 앱 CSS 번들에 빠져 있습니다. 패키지 설치만으로는 스타일시트가 페이지에 로드되지 않습니다. | 앱 진입점에서 패키지의 `styles.css`를 한 번 임포트하세요. 페이지에서 스타일시트와 피커의 `data-slot` 속성을 확인하세요. 배포 스타일시트에는 컴파일된 유틸리티가 포함되며 Tailwind Preflight는 생략됩니다. |
+| shadcn CLI로 복사한 컴포넌트에 스타일이나 일부 유틸리티 규칙이 빠짐 | 레지스트리는 소스를 설치합니다. 앱의 Tailwind v4 빌드가 설치된 JSX를 감지하고 피커 CSS를 로드해야 합니다. | Tailwind의 소스 감지 범위에 생성된 컴포넌트 디렉토리를 포함하고 앱 CSS에서 설치된 `styles/date-time-picker.css`를 로드하세요. 생성 경로와 별칭을 앱의 shadcn 설정과 대조하세요. |
+
+## 2. shadcn 색상이 다르거나 오버레이에 재정의가 적용되지 않음
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| `:root`의 shadcn 토큰을 바꿔도 피커 색상이 그대로임 | 피커 프리셋이 로컬 `--dtp-*` 값을 선언합니다. 배포 CSS는 피커용 기본값을 제공하며 전역 `:root` 토큰은 앱에서 관리합니다. | 개발자 도구에서 해당 슬롯의 계산된 변수를 확인하세요. `--dtp-surface`, `--dtp-ring` 등 필요한 `--dtp-*` 변수를 피커에 지정하세요. |
+| 트리거에는 브랜드 색이 적용되지만 열린 패널의 색은 다름 | 패널은 `document.body` 아래의 Radix 포털에 있으므로 바깥 래퍼에만 적용한 변수를 상속받지 못할 수 있습니다. | `DateTimePicker`의 `style`로 변수를 전달해 트리거와 포털에 함께 적용하거나 `classNames.content`로 콘텐츠에 적용하세요. 두 요소의 계산된 스타일을 확인하세요. |
+
+변수 목록은 <Go to="docs/theming-variables--docs">테마 변수</Go>를 참고하세요.
+
+</Ko>
+
+<Source language="tsx" dark code={`import type { CSSProperties } from "react";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import "@blueheartsworkshop/date-time-picker/styles.css";
+
+const brand = {
+  "--dtp-surface": "oklch(0.97 0.02 240)",
+  "--dtp-ring": "oklch(0.55 0.18 250)"
+} as CSSProperties;
+
+export function BrandedPicker() {
+  return <DateTimePicker mode="popover" style={brand} />;
+}`} />
+
+<En>
+
+## 3. A DST transition changes the selected time
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| In New York, selecting 02:30 on March 8, 2026 yields 03:30 | The spring-forward gap skips 02:30. Wall-to-instant conversion moves forward by the offset change. | Use a valid wall time when an exact appointment is required. To detect adjustment, convert the candidate instant back to the configured zone and compare its wall fields with the requested fields. |
+| In New York, 01:30 on November 1, 2026 refers to two instants | Fall-back repeats the hour. Conversion uses the reference instant's offset when it matches an occurrence, and otherwise takes the earlier occurrence. | Preserve the committed instant during edits. When the user needs to choose a specific occurrence, supply a date with its explicit offset or stored ISO instant. Display the zone with `showTimeZone` where helpful and inspect the serialized instant to distinguish the two occurrences. |
+
+The following server-safe check uses UTC wall fields to construct the requested local clock without depending on the host's time zone.
+
+</En>
+<Ko>
+
+## 3. 서머타임 전환일에 선택한 시각이 바뀜
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| 뉴욕에서 2026년 3월 8일 02:30을 선택했는데 03:30이 됨 | 서머타임 시작 때 02:30을 건너뜁니다. 현지 시각을 시점으로 변환할 때 오프셋이 바뀐 만큼 앞으로 이동합니다. | 예약 시각을 그대로 유지해야 하면 실제 존재하는 현지 시각을 사용하세요. 자동 보정 여부를 확인하려면 변환 결과를 다시 지정 타임존의 현지 시각으로 돌려 입력한 필드와 비교하세요. |
+| 뉴욕에서 2026년 11월 1일 01:30에 해당하는 시점이 두 개임 | 서머타임 종료 때 한 시간이 반복됩니다. 변환 시 기준 시점의 오프셋과 일치하는 시점이 있으면 그쪽을 사용하고, 없으면 앞선 시점을 선택합니다. | 편집 중 기존 확정 시점을 유지하세요. 특정 회차를 선택해야 하면 명시적 오프셋이 있는 날짜나 저장한 ISO 시점을 전달하세요. 필요하면 `showTimeZone`으로 타임존을 표시하고 직렬화된 시점으로 두 회차를 구분하세요. |
+
+다음 예제는 UTC의 날짜·시각 필드로 요청한 현지 시각을 구성하므로 실행 환경의 기본 타임존에 좌우되지 않습니다. 서버에서도 실행할 수 있습니다.
+
+</Ko>
+
+<Source language="ts" dark code={`import { fromZonedWallDate, toZonedWallDate } from "@blueheartsworkshop/date-time-picker/utils";
+
+const zone = "America/New_York";
+const gap = toZonedWallDate(new Date("2026-03-08T02:30:00Z"), "UTC");
+console.log(fromZonedWallDate(gap, zone).toISOString()); // 2026-03-08T07:30:00.000Z
+
+const fold = toZonedWallDate(new Date("2026-11-01T01:30:00Z"), "UTC");
+const second = new Date("2026-11-01T01:30:00-05:00");
+console.log(fromZonedWallDate(fold, zone).toISOString()); // 2026-11-01T05:30:00.000Z
+console.log(fromZonedWallDate(fold, zone, second).toISOString()); // 2026-11-01T06:30:00.000Z
+`} />
+
+<En>
+
+## 4. A date is blocked, a value snaps to a bound, or input shakes
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| An entire day is unavailable | The day is outside `minDate` or `maxDate` at day level, or `disabledDate` rejects it. Relative limits from `disablePast` and `disableFuture` can tighten the bounds. | Inspect the bounds in the picker zone. With a configured zone, use the callback's wall fields in `disabledDate`. |
+| A boundary day's time changes after choosing the day | The panel tries to preserve the current clock and clamp it to the same day's bounds. If that fails, the date-and-time panel can look for a selectable time on that day. | Compare the resulting instant with the effective bounds and verify the hour, minute or second granularity. Check both days at the boundaries. |
+| Typing or stepping a time makes the input shake or changes it to the nearest bound | `TimePickerPanel` clamps a candidate to its time bounds, then checks availability. A rejected candidate keeps the previous value. A completed entry or step that clamps can also shake and emit the clamped value. | Inspect the resulting value and both bounds. Return true from `disabledTime` only for blocked wall times. Check the normalized wall time the callback receives. Repeat the test with reduced motion to verify the value independently of the shake. |
+| A filled editable-trigger segment appears to revert | The segment can clamp a numeric field to its legal range, but the outer picker still rejects a resulting instant that fails its constraints. | Use an eligible candidate and verify the result with `isDateTimeDisabled` and the same zone, granularity and callbacks. Validate host-supplied values separately when they must satisfy your policy. |
+
+## 5. Next.js reports a client boundary or hydration mismatch
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| Server code imports a helper from the main entry or tries to run interactive picker logic | The React package's main entry is marked `'use client'`. Interactive state and event handlers need a Client Component. | Import pure helpers from `@blueheartsworkshop/date-time-picker/utils` in server code. Put picker state and handlers in a client file and pass an ISO string as initial data. |
+| The initial date label or visible calendar differs after hydration | The initial value, local time zone, locale or clock differs between server and client. | Seed a stable instant, set an explicit `timeZone`, use the same locale and calendar, and provide a stable `nowProvider` in the client wrapper if the initial view depends on now. Load the package stylesheet at the app entry, for example the root layout. |
+
+</En>
+<Ko>
+
+## 4. 날짜가 비활성화되거나 값이 경계로 바뀌거나 입력 칸이 흔들림
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| 하루 전체를 선택할 수 없음 | 날짜 단위로 `minDate` 또는 `maxDate`를 벗어났거나 `disabledDate`가 거부합니다. `disablePast`와 `disableFuture`가 유효 범위를 좁힐 수도 있습니다. | 피커의 타임존으로 경계를 확인하세요. 타임존을 지정했다면 `disabledDate`에 전달되는 날짜의 현지 필드를 사용하세요. |
+| 경계 날짜를 고르면 시각이 바뀜 | 패널이 기존 시각을 유지하면서 같은 날짜의 경계에 맞추려고 합니다. 이 시각을 사용할 수 없으면 날짜·시간 패널은 같은 날에 선택할 수 있는 시각을 찾을 수 있습니다. | 확정 시점을 유효 경계와 비교하고 시·분·초 정밀도 설정을 확인하세요. 시작일과 종료일을 모두 점검하세요. |
+| 시각을 입력하거나 증감할 때 칸이 흔들리거나 값이 경계로 바뀜 | `TimePickerPanel`은 후보를 시간 경계에 맞춘 뒤 사용 가능 여부를 검사합니다. 거부되면 이전 값을 유지합니다. 입력을 완료하거나 증감할 때 경계로 보정된 값도 흔들림과 함께 반영될 수 있습니다. | 결과값과 두 경계를 확인하세요. `disabledTime`은 차단하려는 현지 시각에만 true를 반환하세요. 콜백이 받는 정규화된 현지 시각을 확인하고, 동작 줄이기 환경에서도 값을 별도로 확인하세요. |
+| 편집형 트리거의 세그먼트에 숫자를 넣었지만 이전 값으로 돌아감 | 세그먼트 숫자는 각 필드의 유효 범위로 보정될 수 있습니다. 결과 시점이 전체 피커 제약을 위반하면 피커가 변경을 거부합니다. | 허용 범위 안의 값을 입력하고 같은 타임존·정밀도·콜백으로 `isDateTimeDisabled` 결과를 확인하세요. 앱에서 주입하는 값에도 정책을 적용해야 한다면 별도로 검증하세요. |
+
+## 5. Next.js에서 클라이언트 경계 오류 또는 hydration 불일치가 발생함
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| 서버 코드에서 메인 진입점의 헬퍼를 호출하거나 피커 상호작용을 실행함 | React 패키지의 메인 진입점에는 `'use client'`가 있습니다. 상호작용 상태와 이벤트 핸들러에는 Client Component가 필요합니다. | 서버 코드에서는 `@blueheartsworkshop/date-time-picker/utils`의 순수 헬퍼를 사용하세요. 피커 상태와 이벤트 핸들러는 클라이언트 파일에 두고 초기 데이터는 ISO 문자열로 전달하세요. |
+| hydration 뒤 최초 날짜 라벨이나 달력 월이 달라짐 | 서버와 클라이언트의 초기 값, 기본 타임존, 로케일 또는 현재 시각이 다릅니다. | 고정된 초기 시점과 명시적 `timeZone`을 사용하고 양쪽의 로케일과 달력을 일치시키세요. 현재 시각이 첫 화면에 영향을 준다면 클라이언트 래퍼에 안정적인 `nowProvider`를 제공하세요. 루트 레이아웃 등 앱 진입점에서 패키지 CSS를 로드하세요. |
+
+</Ko>
+
+<Source language="tsx" dark code={`"use client";
+
+import { useState } from "react";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+
+export function AppointmentPicker({ initialIso }: { initialIso: string }) {
+  const [value, setValue] = useState<Date | null>(() => new Date(initialIso));
+  return (
+    <DateTimePicker
+      value={value}
+      onChange={setValue}
+      timeZone="Asia/Seoul"
+      nowProvider={() => new Date(initialIso)}
+    />
+  );
+}`} />
+
+<En>
+
+## 6. Migrate to the BlueHeartsWorkShop scope
+
+| Symptom | Cause to check | Fix |
+| --- | --- | --- |
+| A project still installs or imports `@blueheart0/date-time-picker` | The React package moved to the `@blueheartsworkshop` scope. | Replace the dependency with `@blueheartsworkshop/date-time-picker`, update all imports including `/styles.css` and `/utils`, and refresh the lockfile. |
+| A non-React app needs a controller or native controls | The workspace publishes distinct packages for those entry points. | Use `@blueheartsworkshop/date-time-core`, `@blueheartsworkshop/date-time-picker-wc`, `@blueheartsworkshop/date-time-picker-vue`, or `@blueheartsworkshop/date-time-picker-svelte` as appropriate. See <Go to="docs/multi-framework--docs">Multi-framework</Go> for examples. |
+| A shadcn recipe still points to the old repository | The hosted registry moved with the project. | Use the current command below. Review the generated changes alongside your locally customized source before accepting updates. |
+
+Check that the trigger and portal are styled, clear and confirm persist the expected values, and an appointment near a DST change round-trips to the same instant.
+
+</En>
+<Ko>
+
+## 6. BlueHeartsWorkShop 스코프로 이전
+
+| 증상 | 확인할 원인 | 해결 |
+| --- | --- | --- |
+| 프로젝트가 여전히 `@blueheart0/date-time-picker`를 설치하거나 임포트함 | React 패키지가 `@blueheartsworkshop` 스코프로 이전했습니다. | 의존성을 `@blueheartsworkshop/date-time-picker`로 바꾸고 `/styles.css`, `/utils`를 포함한 모든 임포트를 갱신한 뒤 lockfile을 새로 생성하세요. |
+| React 이외 앱에서 컨트롤러나 네이티브 컨트롤이 필요함 | 워크스페이스는 해당 진입점을 별도 패키지로 제공합니다. | `@blueheartsworkshop/date-time-core`, `@blueheartsworkshop/date-time-picker-wc`, `@blueheartsworkshop/date-time-picker-vue`, `@blueheartsworkshop/date-time-picker-svelte` 중 필요한 패키지를 사용하세요. 예제는 <Go to="docs/multi-framework--docs">멀티 프레임워크</Go>에 있습니다. |
+| shadcn 레시피가 여전히 이전 저장소를 가리킴 | 프로젝트와 함께 호스팅 레지스트리도 이전했습니다. | 아래 명령을 사용하세요. 갱신을 반영하기 전에 생성된 변경을 기존 커스텀 소스와 비교하세요. |
+
+트리거와 포털에 스타일이 적용되는지, 지우기와 확인이 의도한 값을 저장하는지, DST 전환 전후의 예약 시점이 저장과 복원 후에도 같은지 확인하세요.
+
+</Ko>
+
+<Source language="bash" dark code={`npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json`} />
