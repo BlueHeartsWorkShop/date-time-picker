@@ -8,17 +8,33 @@
   },
   "license": "MIT",
   "author": "BlueHeartsWorkShop (https://github.com/BlueHeartsWorkShop)",
+  "homepage": "https://blueheartsworkshop.github.io/date-time-picker/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git",
     "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/date-time-picker/issues"
   },
   "keywords": [
     "date-time-picker",
     "datepicker",
     "timepicker",
     "calendar",
-    "timezone"
+    "timezone",
+    "zero-dependency",
+    "headless",
+    "framework-agnostic",
+    "i18n",
+    "rtl",
+    "calendar-systems",
+    "hijri",
+    "jalali",
+    "persian-calendar",
+    "typescript",
+    "dst",
+    "date-validation"
   ],
   "publishConfig": {
     "access": "public"

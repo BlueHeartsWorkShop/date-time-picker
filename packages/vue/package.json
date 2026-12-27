@@ -8,16 +8,32 @@
   },
   "license": "MIT",
   "author": "BlueHeartsWorkShop (https://github.com/BlueHeartsWorkShop)",
+  "homepage": "https://blueheartsworkshop.github.io/date-time-picker/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BlueHeartsWorkShop/date-time-picker.git",
     "directory": "packages/vue"
   },
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/date-time-picker/issues"
+  },
   "keywords": [
     "date-time-picker",
     "datepicker",
     "timepicker",
-    "vue"
+    "vue",
+    "vue3",
+    "composable",
+    "date-picker",
+    "time-picker",
+    "typescript",
+    "a11y",
+    "i18n",
+    "rtl",
+    "calendar-systems",
+    "hijri",
+    "jalali",
+    "timezone"
   ],
   "publishConfig": {
     "access": "public"

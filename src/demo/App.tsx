@@ -47,6 +47,7 @@ import {
   routePath,
   STORYBOOK_URL
 } from "./router";
+import { getPageSeo } from "./seo";
 
 type Scheme = "light" | "system" | "dark";
 type DemoMode = "popover" | "dialog" | "external" | "inline" | "range";
@@ -1327,12 +1328,20 @@ export default function App() {
 
   React.useEffect(() => {
     document.documentElement.lang = route.lang;
-    if (route.page === "doc") {
-      document.title = `${t.docs.navTitle[route.slug]} · date-time-picker`;
-    } else {
+    if (route.page === "not-found") {
       document.title = "date-time-picker";
+      return;
     }
-  }, [route, t]);
+
+    const seo = getPageSeo(route.lang, route.page === "doc" ? route.slug : undefined);
+    document.title = seo.title;
+    for (const element of document.head.querySelectorAll<HTMLMetaElement | HTMLLinkElement>(
+      "meta[data-page-seo], link[data-page-seo]"
+    )) {
+      const key = element.dataset.pageSeo as keyof typeof seo;
+      element.setAttribute(element.tagName === "META" ? "content" : "href", seo[key]);
+    }
+  }, [route]);
 
   const handleNavigate = (to: string) => {
     window.history.pushState({}, "", to);

@@ -1,12 +1,23 @@
 # @blueheartsworkshop/date-time-picker
 
-> Modern shadcn/ui-based DateTimePicker component library for React 18 & 19 (plus zero-dependency core and Web Components, Vue 3, and Svelte workspace adapters), built with Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
+> v1.8.1 is an accessible date and time picker library for React 18 and 19, with a zero-dependency core and adapters for Web Components, Vue 3, and Svelte 4 and 5. The React library includes single-date, date-range, multi-date, standalone time, and segmented input components, with 15 calendar systems, RTL, and IANA time zone support.
 
-- Live Docs (EN): https://blueheartsworkshop.github.io/date-time-picker/
-- Live Docs (KO): https://blueheartsworkshop.github.io/date-time-picker/ko/
-- Storybook: https://blueheartsworkshop.github.io/date-time-picker/storybook/
-- GitHub: https://github.com/BlueHeartsWorkShop/date-time-picker
-- npm: https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker
+## Documentation
+
+- [Live demo and docs (English)](https://blueheartsworkshop.github.io/date-time-picker/)
+- [Live demo and docs (한국어)](https://blueheartsworkshop.github.io/date-time-picker/ko/)
+- [API reference](https://blueheartsworkshop.github.io/date-time-picker/docs/api/): Component props, types, configuration, and examples.
+- [Theming](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/): CSS variables, presets, and dark mode.
+- [Customizing](https://blueheartsworkshop.github.io/date-time-picker/docs/customizing/): Slot overrides, layouts, and styling.
+- [Testing](https://blueheartsworkshop.github.io/date-time-picker/docs/testing/): Test tooling and regression coverage.
+- [GitHub repository](https://github.com/BlueHeartsWorkShop/date-time-picker): Source code and MIT license.
+
+## Storybook Guides
+
+- [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/): Interactive examples and bilingual documentation.
+- [Multi-framework](https://blueheartsworkshop.github.io/date-time-picker/storybook/?path=/docs/multi-framework--docs): Use the headless core, Web Components, Vue 3, or Svelte 4 and 5.
+- [Accessibility & keyboard](https://blueheartsworkshop.github.io/date-time-picker/storybook/?path=/docs/accessibility-keyboard--docs): Keyboard controls, quick-jump navigation, screen reader semantics, and focus behavior.
+- [Troubleshooting & migration](https://blueheartsworkshop.github.io/date-time-picker/storybook/?path=/docs/troubleshooting-migration--docs): Resolve styling, DST, date bounds, and Next.js hydration issues, and migrate to the current npm scope.
 
 ## Install
 
@@ -36,12 +47,13 @@ npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/da
 - `TimePickerPanel` — Standalone scrollable / scroll-snap wheel time column selector (12h/24h, optional seconds, step intervals).
 - `DateTimeField` — Keyboard-first segmented date & time input supporting all 15 calendar systems and single-key draft typing.
 
-## Workspace Multi-Framework Packages
+## npm Packages
 
-- `packages/core` (`@blueheartsworkshop/date-time-core`) — Zero-dependency pure domain engine (15 calendar systems, DST wall-clock, constraints, `DateTimeController`).
-- `packages/wc` (`@blueheartsworkshop/date-time-picker-wc`) — SSR-safe Web Components (`<dtp-date-time-picker>`, `<dtp-time-picker>`, `defineDateTimePickerElements()`).
-- `packages/vue` (`@blueheartsworkshop/date-time-picker-vue`) — Vue 3 `useDateTimePicker` composable and `DateTimePicker` / `TimePicker` components.
-- `packages/svelte` (`@blueheartsworkshop/date-time-picker-svelte`) — Svelte 4/5 `createDateTimePickerStore` and `dateTimePicker` action.
+- [@blueheartsworkshop/date-time-picker](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker) (v1.8.1): React 18 and 19 components built with shadcn/ui, Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.
+- [@blueheartsworkshop/date-time-core](https://www.npmjs.com/package/@blueheartsworkshop/date-time-core) (v0.1.0): Zero-dependency headless engine with 15 calendar systems, DST wall-clock utilities, constraints, and `DateTimeController`.
+- [@blueheartsworkshop/date-time-picker-wc](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker-wc) (v0.1.0): Web Components with SSR-safe imports. Call `defineDateTimePickerElements()` to register `<dtp-date-time-picker>` and `<dtp-time-picker>` in the browser.
+- [@blueheartsworkshop/date-time-picker-vue](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker-vue) (v0.1.0): Vue 3 `DateTimePicker` and `TimePicker` components and the `useDateTimePicker` composable.
+- [@blueheartsworkshop/date-time-picker-svelte](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker-svelte) (v0.1.0): Headless Svelte 4 and 5 adapter with `createDateTimePickerStore` and the `dateTimePicker` action.
 
 ## Key Capabilities
 

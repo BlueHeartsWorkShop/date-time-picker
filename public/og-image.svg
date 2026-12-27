@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">@blueheartsworkshop/date-time-picker</title>
+  <desc id="description">Accessible date and time pickers for React, Vue, Svelte and Web Components, with 15 calendars, RTL, time zones, shadcn/ui and Tailwind CSS v4.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#172b4b"/>
+    </linearGradient>
+    <linearGradient id="selection" x2="1" y2="1">
+      <stop stop-color="#93c5fd"/>
+      <stop offset="1" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <g fill="none" stroke="#60a5fa" stroke-opacity=".14">
+    <circle cx="1095" cy="82" r="175"/>
+    <circle cx="1095" cy="82" r="216"/>
+    <circle cx="1095" cy="82" r="257"/>
+    <circle cx="1095" cy="82" r="298"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(72 96)">
+      <rect width="48" height="48" rx="12" fill="#2563eb"/>
+      <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="13" y="14" width="22" height="22" rx="3"/>
+        <path d="M19 11v6m10-6v6m-16 4h22m-15 8 3 3 6-6"/>
+      </g>
+      <text x="64" y="32" fill="#bfdbfe" font-size="23" font-weight="700">@blueheartsworkshop/</text>
+    </g>
+    <text x="68" y="241" fill="#f8fafc" font-size="73" font-weight="700" letter-spacing="-3">date-time-picker</text>
+    <text x="72" y="300" fill="#dbeafe" font-size="33">Accessible date &amp; time pickers</text>
+    <path d="M72 341h560" stroke="#3b5377"/>
+    <text x="72" y="394" fill="#f8fafc" font-size="24" font-weight="700">React · Vue · Svelte · Web Components</text>
+    <text x="72" y="455" fill="#bfdbfe" font-size="24">15 Calendars · RTL · Time Zones</text>
+    <text x="72" y="503" fill="#bfdbfe" font-size="24">shadcn/ui · Tailwind CSS v4</text>
+
+    <g transform="translate(714 94)">
+      <rect x="8" y="12" width="416" height="442" rx="26" fill="#091224" opacity=".6"/>
+      <rect width="416" height="442" rx="26" fill="#111e35" stroke="#43618a" stroke-width="1.5"/>
+      <text x="28" y="53" fill="#f8fafc" font-size="25" font-weight="700">December 2026</text>
+      <g fill="none" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m338 37-7 7 7 7m30-14 7 7-7 7"/>
+      </g>
+      <path d="M28 74h360" stroke="#314865"/>
+      <g text-anchor="middle" font-size="17" fill="#a8bbd6">
+        <text x="52" y="109">Mo</text><text x="104" y="109">Tu</text><text x="156" y="109">We</text>
+        <text x="208" y="109">Th</text><text x="260" y="109">Fr</text><text x="312" y="109">Sa</text><text x="364" y="109">Su</text>
+      </g>
+      <rect x="290" y="226" width="44" height="40" rx="11" fill="url(#selection)"/>
+      <g text-anchor="middle" font-size="21" fill="#e2e8f0">
+        <text y="151"><tspan x="52" fill="#8ba4c7">30</tspan><tspan x="104">1</tspan><tspan x="156">2</tspan><tspan x="208">3</tspan><tspan x="260">4</tspan><tspan x="312">5</tspan><tspan x="364">6</tspan></text>
+        <text y="202"><tspan x="52">7</tspan><tspan x="104">8</tspan><tspan x="156">9</tspan><tspan x="208">10</tspan><tspan x="260">11</tspan><tspan x="312">12</tspan><tspan x="364">13</tspan></text>
+        <text y="253"><tspan x="52">14</tspan><tspan x="104">15</tspan><tspan x="156">16</tspan><tspan x="208">17</tspan><tspan x="260">18</tspan><tspan x="312" fill="#0f172a" font-weight="700">19</tspan><tspan x="364">20</tspan></text>
+        <text y="304"><tspan x="52">21</tspan><tspan x="104">22</tspan><tspan x="156">23</tspan><tspan x="208">24</tspan><tspan x="260">25</tspan><tspan x="312">26</tspan><tspan x="364">27</tspan></text>
+        <text y="355"><tspan x="52">28</tspan><tspan x="104">29</tspan><tspan x="156">30</tspan><tspan x="208">31</tspan><tspan x="260" fill="#8ba4c7">1</tspan><tspan x="312" fill="#8ba4c7">2</tspan><tspan x="364" fill="#8ba4c7">3</tspan></text>
+      </g>
+      <path d="M28 374h360" stroke="#314865"/>
+      <g fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round">
+        <circle cx="40" cy="405" r="11"/><path d="M40 399v6l4 2"/>
+      </g>
+      <text x="62" y="412" fill="#f8fafc" font-size="22" font-weight="700">14:30</text>
+      <text x="388" y="411" text-anchor="end" fill="#bfdbfe" font-size="18">UTC+09:00</text>
+    </g>
+  </g>
+</svg>
