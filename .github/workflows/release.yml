@@ -1,8 +1,9 @@
-# Publishes @blueheartsworkshop/date-time-picker to npm.
+# Publishes @blueheartsworkshop/date-time-picker and workspace packages
+# (@blueheartsworkshop/date-time-core, -wc, -vue, -svelte) to npm.
 #
 # Never runs on its own: trigger manually from Actions → Release → Run workflow.
 # "publish" is off by default (dry run): runs all checks and `pnpm publish --dry-run`.
-# With "publish" on, publishes to npm with provenance, pushes tag v<version>, and creates a GitHub release.
+# With "publish" on, publishes unpublished versions to npm with provenance, pushes tag v<version>, and creates a GitHub release.
 name: Release
 
 on:
@@ -100,9 +101,15 @@ jobs:
             echo "npm user for NPM_TOKEN: $(npm whoami)"
           fi
           if [ "$PUBLISH" = "true" ]; then
-            pnpm publish $flags --provenance
+            if curl -sfI "https://registry.npmjs.org/@blueheartsworkshop/date-time-picker/-/date-time-picker-$VERSION.tgz" >/dev/null; then
+              echo "Root package @blueheartsworkshop/date-time-picker@$VERSION already published, skipping."
+            else
+              pnpm publish $flags --provenance
+            fi
+            pnpm publish --recursive $flags --provenance
           else
             pnpm publish $flags --dry-run
+            pnpm publish --recursive $flags --dry-run
           fi
 
       - name: Tag and GitHub release
@@ -110,8 +117,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
-          prerelease=""
-          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "v$VERSION" --title "v$VERSION" --generate-notes $prerelease
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists, skipping tag and GitHub release."
+          else
+            git tag "v$VERSION"
+            git push origin "v$VERSION"
+            prerelease=""
+            case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+            gh release create "v$VERSION" --title "v$VERSION" --generate-notes $prerelease
+          fi
