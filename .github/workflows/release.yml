@@ -93,15 +93,15 @@ jobs:
           flags="--access public --no-git-checks"
           case "$VERSION" in *-*) flags="$flags --tag next" ;; esac
           if [ "$PUBLISH" = "true" ]; then
-            if curl -sfI "https://registry.npmjs.org/@blueheartsworkshop/date-time-picker/-/date-time-picker-$VERSION.tgz" >/dev/null; then
+            if npm view "@blueheartsworkshop/date-time-picker@$VERSION" version >/dev/null 2>&1; then
               echo "Root package @blueheartsworkshop/date-time-picker@$VERSION already published, skipping."
             else
               pnpm publish $flags --provenance
             fi
-            pnpm publish --filter './packages/*' $flags --provenance
+            pnpm -r --filter './packages/*' publish $flags --provenance
           else
             pnpm publish $flags --dry-run
-            pnpm publish --filter './packages/*' $flags --dry-run
+            pnpm -r --filter './packages/*' publish $flags --dry-run
           fi
 
       - name: Tag and GitHub release
