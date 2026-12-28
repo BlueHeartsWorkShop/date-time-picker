@@ -692,7 +692,9 @@ function WheelColumn({
   };
 
   const optionCount = React.Children.count(children);
-  React.useLayoutEffect(() => {
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+  useIsomorphicLayoutEffect(() => {
     const column = columnRef.current;
     const option = column?.querySelectorAll("button")[anchorIndex];
     if (column && option) center(column, option);

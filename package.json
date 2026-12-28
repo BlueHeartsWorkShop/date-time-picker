@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-picker",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -184,7 +184,7 @@
     "test:mutation:ui:range": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-range-picker.tsx",
     "test:mutation:ui": "pnpm run test:mutation:ui:time && pnpm run test:mutation:ui:panel && pnpm run test:mutation:ui:picker && pnpm run test:mutation:ui:field && pnpm run test:mutation:ui:range",
     "test:mutation": "pnpm run test:mutation:domain && pnpm run test:mutation:ui",
-    "check:packages": "publint --strict && attw --pack . --exclude-entrypoints ./styles.css",
+    "check:packages": "publint --strict && attw --pack . --exclude-entrypoints ./styles.css && pnpm --filter './packages/*' exec publint --strict",
     "pack:check": "npm pack --dry-run",
     "check:release": "pnpm run lint && pnpm run typecheck && pnpm run test:coverage && pnpm run build && pnpm run check:registry && pnpm run check:packages && pnpm run size && pnpm run pack:check"
   }

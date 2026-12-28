@@ -1,5 +1,4 @@
 import {
-  type CalendarSystem,
   DateTimeController,
   type DateTimeControllerOptions,
   generateHourOptions,
@@ -8,6 +7,7 @@ import {
   getMeridiem,
   type HourCycle,
   type Meridiem,
+  normalizeCalendarSystem,
   padTwoDigits
 } from "@blueheartsworkshop/date-time-core";
 
@@ -81,7 +81,8 @@ export class DtpTimePickerElement extends BaseElement {
     }
     const options: Partial<DateTimeControllerOptions> = {};
     if (name === "locale") options.locale = next ?? undefined;
-    else if (name === "calendar") options.calendar = (next as CalendarSystem | null) ?? undefined;
+    else if (name === "calendar")
+      options.calendar = next === null ? undefined : normalizeCalendarSystem(next);
     else if (name === "hour-cycle") options.hourCycle = (next === "24" ? 24 : 12) as HourCycle;
     else if (name === "time-zone") options.timeZone = next ?? undefined;
     else options.disabled = next !== null;

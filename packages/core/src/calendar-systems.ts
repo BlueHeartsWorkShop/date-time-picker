@@ -340,16 +340,49 @@ const HEBREW_MONTHS = [
 ];
 const isAdar = (monthKey: string) => /^Adar(?: I{1,2})?$/.test(monthKey);
 
+export const SUPPORTED_CALENDAR_SYSTEMS: ReadonlySet<string> = new Set<CalendarSystem>([
+  "gregory",
+  "buddhist",
+  "japanese",
+  "roc",
+  "persian",
+  "islamic-umalqura",
+  "islamic-civil",
+  "islamic-tbla",
+  "islamic-rgsa",
+  "hebrew",
+  "chinese",
+  "dangi",
+  "indian",
+  "ethiopic",
+  "coptic"
+]);
+
+export function normalizeCalendarSystem(calendar?: string | null): CalendarSystem {
+  return calendar && SUPPORTED_CALENDAR_SYSTEMS.has(calendar)
+    ? (calendar as CalendarSystem)
+    : "gregory";
+}
+
 export function getCalendarDateParts(
   date: Date,
   calendar: CalendarSystem,
   localeCode?: string
 ): CalendarDateParts {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+    return Object.freeze({
+      year: Number.NaN,
+      monthKey: "",
+      monthNumber: 0,
+      day: Number.NaN
+    });
+  }
+  const safeCalendar = normalizeCalendarSystem(calendar);
   const year = date.getFullYear();
   const month = date.getMonth();
   const day = date.getDate();
 
-  return remember(partsCache, `${calendar}|${localeCode ?? ""}|${year}|${month}|${day}`, () => {
+  return remember(partsCache, `${safeCalendar}|${localeCode ?? ""}|${year}|${month}|${day}`, () => {
     // Format the wall-clock day at UTC noon so DST and historical offsets
     // can never shift it to a neighbouring day.
     const utc = createUtcDate(year, month, day, 12);
@@ -362,26 +395,27 @@ export function getCalendarDateParts(
     };
     // Numbers are always read from en-US; `localeCode` only localizes the era.
     const parts = getFormatter(
-      buildCalendarLocaleTag("en-US", calendar, "latn"),
+      buildCalendarLocaleTag("en-US", safeCalendar, "latn"),
       options
     ).formatToParts(utc);
     const read = (list: Intl.DateTimeFormatPart[], type: string) =>
       list.find((part) => (part.type as string) === type)?.value;
     const localizedParts = localeCode
-      ? getFormatter(buildCalendarLocaleTag(localeCode, calendar, "latn"), options).formatToParts(
-          utc
-        )
+      ? getFormatter(
+          buildCalendarLocaleTag(localeCode, safeCalendar, "latn"),
+          options
+        ).formatToParts(utc)
       : parts;
     const era = read(localizedParts, "era");
     const monthKey = read(parts, "month") ?? "";
-    const lunar = calendar === "chinese" || calendar === "dangi";
+    const lunar = safeCalendar === "chinese" || safeCalendar === "dangi";
 
     return Object.freeze({
       ...(era ? { era } : {}),
       year: Number.parseInt(read(parts, "relatedYear") ?? read(parts, "year") ?? "0", 10),
       monthKey,
       monthNumber:
-        calendar === "hebrew"
+        safeCalendar === "hebrew"
           ? HEBREW_MONTHS.indexOf(isAdar(monthKey) ? "Adar" : monthKey) + 1
           : Number.parseInt(monthKey.match(/\d+/)?.[0] ?? "", 10) || 0,
       ...(lunar
@@ -428,6 +462,8 @@ export interface CalendarMath {
 
 const overridesCache = new Map<NonGregorianCalendar, CalendarMath>();
 
+const MAX_MONTH_STEPS = 24000;
+
 function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
   const yearMonthsCache = new Map<string, number[]>();
   const monthLengthCache = new Map<string, number>();
@@ -454,6 +490,7 @@ function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
     isSameYear(left, right) && parts(left).monthKey === parts(right).monthKey;
 
   const startOfMonth = (date: Date): Date => {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return new Date(NaN);
     let cursor = addDays(midnight(date), 1 - parts(date).day);
     // Guard against calendars with skipped or repeated day numbers.
     for (let i = 0; i < 40 && !isSameMonth(cursor, date); i += 1) {
@@ -527,8 +564,12 @@ function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
   };
 
   const addMonths = (date: Date, amount: number): Date => {
-    let cursor = startOfMonth(date);
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime()) || !Number.isFinite(amount)) {
+      return new Date(NaN);
+    }
     const steps = Math.abs(Math.trunc(amount));
+    if (steps > MAX_MONTH_STEPS) return new Date(NaN);
+    let cursor = startOfMonth(date);
     for (let i = 0; i < steps && Number.isFinite(cursor.getTime()); i += 1) {
       cursor = amount > 0 ? nextMonthStart(cursor) : previousMonthStart(cursor);
     }
@@ -548,6 +589,9 @@ function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
   };
 
   const setYear = (date: Date, year: number): Date => {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime()) || !Number.isFinite(year)) {
+      return new Date(NaN);
+    }
     const current = parts(date);
     if (current.year === year) return constructFrom(date, date.getTime());
     const yearLength = calendar.startsWith("islamic") ? 354.367 : 365.2425;
@@ -637,7 +681,10 @@ function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
     startOfMonth,
     endOfMonth,
     addMonths,
-    addYears: (date: Date, amount: number) => setYear(date, parts(date).year + amount),
+    addYears: (date: Date, amount: number) =>
+      !(date instanceof Date) || !Number.isFinite(date.getTime()) || !Number.isFinite(amount)
+        ? new Date(NaN)
+        : setYear(date, parts(date).year + amount),
     isSameMonth,
     isSameYear,
     getYear: (date: Date) => parts(date).year,
@@ -653,7 +700,11 @@ function buildOverrides(calendar: NonGregorianCalendar): CalendarMath {
 }
 
 function getNonGregorianMath(calendar: CalendarSystem): CalendarMath {
-  const key = calendar as NonGregorianCalendar;
+  const safeCalendar = normalizeCalendarSystem(calendar);
+  if (GREGORIAN_ALIGNED.has(safeCalendar)) {
+    return gregorianMath;
+  }
+  const key = safeCalendar as NonGregorianCalendar;
   let overrides = overridesCache.get(key);
   if (!overrides) {
     overrides = buildOverrides(key);
@@ -679,6 +730,9 @@ function buildGregorianMath(): CalendarMath {
     return next;
   };
   const addMonths = (date: Date, amount: number) => {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime()) || !Number.isFinite(amount)) {
+      return new Date(NaN);
+    }
     const total = date.getFullYear() * 12 + date.getMonth() + Math.trunc(amount);
     const year = Math.floor(total / 12);
     const month = total - year * 12;
@@ -731,7 +785,8 @@ const gregorianMath = buildGregorianMath();
  * japanese, roc) share Gregorian month boundaries and Gregorian year numbers.
  */
 export function getCalendarMath(calendar: CalendarSystem = "gregory"): CalendarMath {
-  return GREGORIAN_ALIGNED.has(calendar) ? gregorianMath : getNonGregorianMath(calendar);
+  const safeCalendar = normalizeCalendarSystem(calendar);
+  return GREGORIAN_ALIGNED.has(safeCalendar) ? gregorianMath : getNonGregorianMath(safeCalendar);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -800,16 +855,20 @@ export function setCalendarDatePart(
   part: "year" | "month" | "day",
   value: number
 ): Date {
-  if (!GREGORIAN_ALIGNED.has(calendar)) {
-    const overrides = getNonGregorianMath(calendar);
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime()) || !Number.isFinite(value)) {
+    return constructFrom(date, date.getTime());
+  }
+  const safeCalendar = normalizeCalendarSystem(calendar);
+  if (!GREGORIAN_ALIGNED.has(safeCalendar)) {
+    const overrides = getNonGregorianMath(safeCalendar);
     if (part === "year") {
       return overrides.setYear!(date, Math.min(9999, Math.max(1, value)));
     }
     if (part === "month") {
-      const clamped = clampNumber(value, 1, getCalendarMonthsInYear(date, calendar));
+      const clamped = clampNumber(value, 1, getCalendarMonthsInYear(date, safeCalendar));
       return overrides.setMonth!(date, clamped - 1);
     }
-    const clamped = clampNumber(value, 1, getCalendarDaysInMonth(date, calendar));
+    const clamped = clampNumber(value, 1, getCalendarDaysInMonth(date, safeCalendar));
     const next = addDays(overrides.startOfMonth!(date), clamped - 1);
     next.setHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
     return next;
@@ -819,14 +878,14 @@ export function setCalendarDatePart(
   if (part === "year") {
     const originalYear = date.getFullYear();
     let gregorianYear = value;
-    if (calendar === "buddhist") {
+    if (safeCalendar === "buddhist") {
       gregorianYear = value - 543;
-    } else if (calendar === "roc") {
+    } else if (safeCalendar === "roc") {
       if (!(value >= 1)) return next;
       gregorianYear = originalYear < 1912 ? 1912 - value : 1911 + value;
-    } else if (calendar === "japanese") {
+    } else if (safeCalendar === "japanese") {
       if (!(value >= 1)) return next;
-      const { year, era } = getCalendarDateParts(date, calendar);
+      const { year, era } = getCalendarDateParts(date, safeCalendar);
       gregorianYear = originalYear - year + value;
       const start = JAPANESE_ERA_STARTS.find((entry) => entry.era === era);
       const end = start && JAPANESE_ERA_STARTS[JAPANESE_ERA_STARTS.indexOf(start) + 1];
@@ -836,7 +895,9 @@ export function setCalendarDatePart(
         const [year, month, day] = end.date;
         next.setFullYear(year, month, day - 1);
       }
-      return getCalendarDateParts(next, calendar).era === era ? next : constructFrom(date, date);
+      return getCalendarDateParts(next, safeCalendar).era === era
+        ? next
+        : constructFrom(date, date);
     }
     setGregorianYear(next, clampNumber(gregorianYear, -9999, 9999));
     return next;

@@ -264,11 +264,12 @@ export function DateTimeRangePickerPanel({
     if (from > to) return true;
 
     if (excludeDisabled && disabledDate) {
-      for (
-        let day = addDays(startOfDay(toWall(from)), 1), end = startOfDay(toWall(to));
-        day < end;
-        day = addDays(day, 1)
-      ) {
+      const start = addDays(startOfDay(toWall(from)), 1);
+      const end = startOfDay(toWall(to));
+      const maxSpanDays = 3660;
+      const spanDays = Math.floor((end.getTime() - start.getTime()) / 86_400_000);
+      if (spanDays > maxSpanDays) return true;
+      for (let day = start; day < end; day = addDays(day, 1)) {
         if (isDayDisabled(day)) return true;
       }
     }
@@ -710,6 +711,20 @@ export function DateTimeRangePicker({
     normalizeDateTimeRange(defaultValue)
   );
   const currentValue = normalizeDateTimeRange(isValueControlled ? value : uncontrolledValue);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const defaultRangeRef = React.useRef(defaultValue);
+  defaultRangeRef.current = defaultValue;
+
+  React.useEffect(() => {
+    if (isValueControlled) return;
+    const form = rootRef.current?.closest("form");
+    if (!form) return;
+    const handleReset = () => {
+      setUncontrolledValue(normalizeDateTimeRange(defaultRangeRef.current));
+    };
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
+  }, [isValueControlled]);
 
   const isOpenControlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(defaultOpen);
@@ -855,6 +870,7 @@ export function DateTimeRangePicker({
 
   const triggerWrapper = (Trigger: typeof PopoverTrigger) => (
     <div
+      ref={rootRef}
       data-slot="date-time-range-picker"
       dir={resolvedDir}
       {...designAttrs}

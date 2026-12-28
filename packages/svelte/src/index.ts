@@ -2,9 +2,12 @@ import {
   DateTimeController,
   type DateTimeControllerOptions,
   type DateTimeControllerState,
+  fromZonedWallDate,
   type Meridiem,
+  normalizeToGranularity,
   parseDateTimeInput,
-  toDateTimeInputValue
+  toDateTimeInputValue,
+  toZonedWallDate
 } from "@blueheartsworkshop/date-time-core";
 
 export interface DateTimePickerStore {
@@ -109,7 +112,7 @@ export function dateTimePicker(
   const onInput = () => {
     if (!input) return;
     const { controller } = store;
-    const { disabled, timeZone } = controller.getOptions();
+    const { disabled, timeZone, granularity } = controller.getOptions();
     const { value } = controller.getState();
     if (!disabled && input.value.trim() === "") {
       controller.setValue(null);
@@ -118,7 +121,16 @@ export function dateTimePicker(
       const time = toDateTimeInputValue(value, timeZone, true).slice(10) || "T00:00";
       const text = input.type === "date" ? `${input.value}${time}` : input.value;
       const parsed = parseDateTimeInput(text, timeZone, value);
-      if (parsed && !controller.isTimeDisabled(parsed)) controller.setValue(parsed);
+      if (parsed) {
+        const normalized = timeZone
+          ? fromZonedWallDate(
+              normalizeToGranularity(toZonedWallDate(parsed, timeZone), granularity),
+              timeZone,
+              parsed
+            )
+          : normalizeToGranularity(parsed, granularity);
+        if (!controller.isTimeDisabled(normalized)) controller.setValue(normalized);
+      }
     }
     write();
   };

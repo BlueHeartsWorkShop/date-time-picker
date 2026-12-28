@@ -133,6 +133,9 @@ export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   classNames?: DateTimePickerClassNames;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 /**
  * Alternates `"0"` / `"1"` whenever the summary text changes, so CSS can replay
  * the update cue without remounting. `undefined` until the first change.
@@ -141,7 +144,7 @@ export function useSummaryTick(summary: string): "0" | "1" | undefined {
   const previousRef = React.useRef(summary);
   const [tick, setTick] = React.useState<"0" | "1">();
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (previousRef.current === summary) {
       return;
     }

@@ -142,7 +142,9 @@ function Calendar({
 
   // Controlled: follow `month`, so a change the parent rejects never animates.
   const controlledMonthTime = props.month?.getTime();
-  React.useLayoutEffect(() => {
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+  useIsomorphicLayoutEffect(() => {
     if (controlledMonthTime !== undefined) {
       trackMonth(usesWallDates ? new WallDate(controlledMonthTime) : new Date(controlledMonthTime));
     }

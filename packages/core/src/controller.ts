@@ -6,7 +6,8 @@ import {
   getCalendarMath,
   getLocaleWeekendDays,
   getLocaleWeekStartDay,
-  type LocaleInput
+  type LocaleInput,
+  normalizeCalendarSystem
 } from "./calendar-systems.js";
 import { addDays, constructFrom, startOfDay, WallDate } from "./date-construction.js";
 import {
@@ -91,7 +92,12 @@ export class DateTimeController {
   private readonly listeners = new Set<Listener>();
 
   constructor(options: DateTimeControllerOptions = {}) {
-    this.options = { ...options };
+    this.options = {
+      ...options,
+      ...(options.calendar !== undefined
+        ? { calendar: normalizeCalendarSystem(options.calendar) }
+        : {})
+    };
     const value = this.sanitize(options.value);
     this.state = { value, draft: copy(value), month: this.monthOf(value) };
   }
@@ -114,7 +120,11 @@ export class DateTimeController {
     const previous = this.options;
     const keys = Object.keys(options) as (keyof DateTimeControllerOptions)[];
     if (!keys.some((key) => !Object.is(previous[key], options[key]))) return;
-    this.options = { ...previous, ...options };
+    const nextOptions: DateTimeControllerOptions = { ...previous, ...options };
+    if (options.calendar !== undefined) {
+      nextOptions.calendar = normalizeCalendarSystem(options.calendar);
+    }
+    this.options = nextOptions;
     const viewChanged =
       previous.calendar !== this.options.calendar || previous.timeZone !== this.options.timeZone;
     this.publish({
@@ -181,6 +191,7 @@ export class DateTimeController {
   }
 
   stepMonth(delta: number): void {
+    if (!Number.isFinite(delta)) return;
     this.setMonth(getCalendarMath(this.options.calendar).addMonths(this.state.month, delta));
   }
 
@@ -286,7 +297,7 @@ export class DateTimeController {
   }
 
   private now(): Date {
-    return this.options.now ?? new Date();
+    return isValidDate(this.options.now) ? this.options.now : new Date();
   }
 
   private toWall(date: Date): Date {

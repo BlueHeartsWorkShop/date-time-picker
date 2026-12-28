@@ -54,12 +54,12 @@ export function useDateTimePicker(
     version.value = ++revision;
   });
 
-  watch(
+  const stopWatch = watch(
     () => ({ ...resolveOptions() }),
     (next) => {
       const { value, onChange: _onChange, ...rest } = next;
       controller.setOptions(rest);
-      if ("value" in next && value?.getTime() !== hostValue) {
+      if ("value" in next && !Object.is(value?.getTime(), hostValue)) {
         hostValue = value?.getTime();
         controller.setValue(value ?? null);
       }
@@ -67,7 +67,12 @@ export function useDateTimePicker(
     { flush: "sync" }
   );
 
-  if (getCurrentScope()) onScopeDispose(unsubscribe);
+  const dispose = () => {
+    stopWatch();
+    unsubscribe();
+  };
+
+  if (getCurrentScope()) onScopeDispose(dispose);
 
   const track = <T>(read: () => T) =>
     computed(() => {
@@ -92,7 +97,7 @@ export function useDateTimePicker(
     clear: () => controller.clear(),
     confirm: () => controller.confirm(),
     reset: () => controller.reset(),
-    dispose: unsubscribe
+    dispose
   };
 }
 

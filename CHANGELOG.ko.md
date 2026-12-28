@@ -2,6 +2,24 @@
 
 `@blueheartsworkshop/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## [1.8.3] - 2026-12-28
+
+### 수정
+
+- 루트 및 `@blueheartsworkshop/date-time-core`(`0.1.2`)의 `getDateTimeBounds`에서 무효한 `minDate`/`maxDate`/`now`를 정리하고, `isTimeDisabled`/`isDateDisabled` 초입에 `Invalid Date` 가드 및 무효 경계 무시를 적용했습니다.
+- `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `setCalendarDatePart`, `getCalendarDateParts` 및 비그레고리력 `addMonths`/`addYears`/`setYear`에 비유한 숫자 가드(`MAX_MONTH_STEPS = 24000` 상한 포함)를 추가했습니다.
+- `formatDateTimeDisplay`에서 잘못된 `date-fns` 토큰이 포함된 `formatStr` 전달 시 `getDefaultFormatString`으로 안전 폴백하도록 수정했습니다.
+- 15종 `SUPPORTED_CALENDAR_SYSTEMS` 화이트리스트(`normalizeCalendarSystem` → `"gregory"` 폴백)를 도입하고 `DateTimeController.now()`/`stepMonth()` 및 `@blueheartsworkshop/date-time-picker-wc`(`0.1.2`) `calendar` 속성을 보호했습니다.
+- `@blueheartsworkshop/date-time-picker-vue`(`0.1.2`)의 `useDateTimePicker`에서 `watch` stop 핸들 정리 누수 수정 및 `Object.is` 기반 값 비교를 적용했습니다.
+- `DateTimePickerPanel`, `TimePickerPanel`, `Calendar`에 SSR 안전한 `useIsomorphicLayoutEffect`를 적용했습니다.
+- `@blueheartsworkshop/date-time-picker-svelte`(`0.1.2`) 액션 `onInput`에서 설정된 `timeZone` 벽시계 기준으로 `granularity` 정규화를 수행하도록 수정했습니다.
+- `DateTimePicker`와 `DateTimeRangePicker`에 uncontrolled 네이티브 `<form>` `reset` 리스너를 추가하고, `excludeDisabled` 루프에 `maxSpanDays = 3660` 안전 가드를 추가했습니다.
+
+### 변경
+
+- `check:packages`에 4개 워크스페이스 패키지 `publint --strict` 검증을 포함하고, CI/Release 워크플로에서 `build:packages`를 `check:packages`보다 먼저 실행하도록 정렬했습니다.
+- `public/r/*.json` shadcn 레지스트리를 재동기화하고 `tests/specs/audit-regressions.spec.tsx` 회귀 테스트를 추가했습니다.
+
 ## [1.8.2] - 2026-12-28
 
 ### 변경

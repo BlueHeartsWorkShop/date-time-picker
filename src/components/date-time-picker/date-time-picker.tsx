@@ -224,6 +224,19 @@ export function DateTimePicker({
   const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(safeDefaultValue);
   const rawCurrentValue = isValueControlled ? value : uncontrolledValue;
   const currentValue = isValidDate(rawCurrentValue) ? rawCurrentValue : null;
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const defaultValueTime = safeDefaultValue?.getTime() ?? null;
+
+  React.useEffect(() => {
+    if (isValueControlled) return;
+    const form = rootRef.current?.closest("form");
+    if (!form) return;
+    const handleReset = () => {
+      setUncontrolledValue(defaultValueTime === null ? null : new Date(defaultValueTime));
+    };
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
+  }, [isValueControlled, defaultValueTime]);
 
   const isOpenControlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(defaultOpen);
@@ -420,6 +433,7 @@ export function DateTimePicker({
     if (editableTrigger) {
       return (
         <div
+          ref={rootRef}
           data-slot="date-time-picker"
           dir={resolvedDir}
           {...designAttrs}
@@ -489,6 +503,7 @@ export function DateTimePicker({
 
     return (
       <div
+        ref={rootRef}
         data-slot="date-time-picker"
         dir={resolvedDir}
         {...designAttrs}

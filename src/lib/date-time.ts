@@ -59,6 +59,9 @@ export function setHourInCycle(
   preserveSeconds = false
 ): Date {
   const next = preserveSeconds ? normalizeToGranularity(date, "second") : normalizeToMinute(date);
+  if (!Number.isFinite(displayHour)) {
+    return next;
+  }
 
   if (hourCycle === 24) {
     const clamped = Math.min(23, Math.max(0, Math.trunc(displayHour)));
@@ -83,6 +86,9 @@ export function setHourInCycle(
 
 export function setMinutesValue(date: Date, minutes: number, preserveSeconds = false): Date {
   const next = preserveSeconds ? normalizeToGranularity(date, "second") : normalizeToMinute(date);
+  if (!Number.isFinite(minutes)) {
+    return next;
+  }
   const clamped = Math.min(59, Math.max(0, Math.trunc(minutes)));
   next.setMinutes(clamped);
   return next;
@@ -90,6 +96,9 @@ export function setMinutesValue(date: Date, minutes: number, preserveSeconds = f
 
 export function setSecondsValue(date: Date, seconds: number): Date {
   const next = normalizeToGranularity(date, "second");
+  if (!Number.isFinite(seconds)) {
+    return next;
+  }
   const clamped = Math.min(59, Math.max(0, Math.trunc(seconds)));
   next.setSeconds(clamped);
   return next;
@@ -259,22 +268,27 @@ export function getDateTimeBounds({
   disableFuture,
   now
 }: DateTimeConstraintOptions) {
-  if (!disablePast && !disableFuture) return { minDate, maxDate };
-  const reference = now ?? new Date();
+  const validMin = isValidDate(minDate) ? minDate : undefined;
+  const validMax = isValidDate(maxDate) ? maxDate : undefined;
+  if (!disablePast && !disableFuture) return { minDate: validMin, maxDate: validMax };
+  const reference = isValidDate(now) ? now : new Date();
   return {
-    minDate: disablePast && (!minDate || reference > minDate) ? reference : minDate,
-    maxDate: disableFuture && (!maxDate || reference < maxDate) ? reference : maxDate
+    minDate: disablePast && (!validMin || reference > validMin) ? reference : validMin,
+    maxDate: disableFuture && (!validMax || reference < validMax) ? reference : validMax
   };
 }
 
 export function isTimeDisabled(candidate: Date, options?: TimeConstraintOptions): boolean {
+  if (!isValidDate(candidate)) return true;
   const granularity = options?.granularity;
   const normalized = normalizeToGranularity(candidate, granularity);
   const { minDate, maxDate, disabledTime } = options ?? {};
+  const validMin = isValidDate(minDate) ? minDate : undefined;
+  const validMax = isValidDate(maxDate) ? maxDate : undefined;
 
   return (
-    (minDate !== undefined && normalized < normalizeToGranularity(minDate, granularity)) ||
-    (maxDate !== undefined && normalized > normalizeToGranularity(maxDate, granularity)) ||
+    (validMin !== undefined && normalized < normalizeToGranularity(validMin, granularity)) ||
+    (validMax !== undefined && normalized > normalizeToGranularity(validMax, granularity)) ||
     (disabledTime?.(normalized) ?? false)
   );
 }
@@ -351,13 +365,16 @@ export function isDateDisabled(
   maxDate?: Date,
   disabledDate?: (date: Date) => boolean
 ): boolean {
+  if (!isValidDate(day)) {
+    return true;
+  }
   const dayStart = startOfDay(day).getTime();
 
-  if (minDate && dayStart < startOfDay(minDate).getTime()) {
+  if (isValidDate(minDate) && dayStart < startOfDay(minDate).getTime()) {
     return true;
   }
 
-  if (maxDate && dayStart > startOfDay(maxDate).getTime()) {
+  if (isValidDate(maxDate) && dayStart > startOfDay(maxDate).getTime()) {
     return true;
   }
 
@@ -569,8 +586,13 @@ export function formatDateTimeDisplay(
     );
   } else {
     const displayDate = options?.timeZone ? toZonedWallDate(date, options.timeZone) : date;
-    const formatStr = options?.formatStr ?? getDefaultFormatString(locale, hourCycle, granularity);
-    formatted = format(displayDate, formatStr, { locale });
+    const defaultFormat = getDefaultFormatString(locale, hourCycle, granularity);
+    const formatStr = options?.formatStr ?? defaultFormat;
+    try {
+      formatted = format(displayDate, formatStr, { locale });
+    } catch {
+      formatted = format(displayDate, defaultFormat, { locale });
+    }
   }
 
   if (options?.timeZone && options.showTimeZone) {
