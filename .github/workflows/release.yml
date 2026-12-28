@@ -45,7 +45,6 @@ jobs:
         with:
           node-version: 22
           cache: "pnpm"
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -86,20 +85,10 @@ jobs:
 
       - name: ${{ inputs.publish && 'Publish to npm' || 'Publish to npm (dry run)' }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PUBLISH: ${{ inputs.publish }}
         run: |
           flags="--access public --no-git-checks"
           case "$VERSION" in *-*) flags="$flags --tag next" ;; esac
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            if [ "$PUBLISH" = "true" ]; then
-              echo "::error::The NPM_TOKEN secret is not set (Settings → Environments → npm → secrets)."
-              exit 1
-            fi
-            echo "::warning::Dry run: the NPM_TOKEN secret is not set, so the token was not checked."
-          else
-            echo "npm user for NPM_TOKEN: $(npm whoami)"
-          fi
           if [ "$PUBLISH" = "true" ]; then
             if curl -sfI "https://registry.npmjs.org/@blueheartsworkshop/date-time-picker/-/date-time-picker-$VERSION.tgz" >/dev/null; then
               echo "Root package @blueheartsworkshop/date-time-picker@$VERSION already published, skipping."
