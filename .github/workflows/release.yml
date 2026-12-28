@@ -98,10 +98,10 @@ jobs:
             else
               pnpm publish $flags --provenance
             fi
-            pnpm publish --recursive $flags --provenance
+            pnpm publish --filter './packages/*' $flags --provenance
           else
             pnpm publish $flags --dry-run
-            pnpm publish --recursive $flags --dry-run
+            pnpm publish --filter './packages/*' $flags --dry-run
           fi
 
       - name: Tag and GitHub release
