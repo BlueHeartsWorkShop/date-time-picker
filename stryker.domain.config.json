@@ -10,6 +10,7 @@
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
   "mutate": ["src/lib/date-time.ts", "src/lib/calendar-systems.ts"],
+  "ignorePatterns": [".codegraph/**"],
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutation/domain/mutation.html"
