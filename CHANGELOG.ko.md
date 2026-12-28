@@ -2,6 +2,13 @@
 
 `@blueheartsworkshop/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## [1.8.2] - 2026-12-28
+
+### 변경
+
+- 루트 패키지(`@blueheartsworkshop/date-time-picker`) 및 4개 워크스페이스 패키지(`@blueheartsworkshop/date-time-core`, `-wc`, `-vue`, `-svelte`, `0.1.1`)에 대한 레드팀·EGM 검증을 완료했습니다.
+- 린트, 타입체크, 831개 테스트, 라이브러리·데모·Storybook 빌드, shadcn 레지스트리, `publint --strict`, `attw`, 번들 크기 예산을 모두 통과했습니다.
+
 ## [1.8.1] - 2026-12-27
 
 ### 변경

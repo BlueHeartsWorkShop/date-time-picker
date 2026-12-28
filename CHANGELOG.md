@@ -2,6 +2,13 @@
 
 All notable changes to `@blueheartsworkshop/date-time-picker` are documented in this file.
 
+## [1.8.2] - 2026-12-28
+
+### Changed
+
+- Completed red-team & EGM verification across root (`@blueheartsworkshop/date-time-picker`) and all four workspace packages (`@blueheartsworkshop/date-time-core`, `-wc`, `-vue`, `-svelte` bumped to `0.1.1`).
+- Verified lint, typecheck, 831 tests, library/demo/Storybook builds, shadcn registry, `publint --strict`, `attw`, and bundle size budgets.
+
 ## [1.8.1] - 2026-12-27
 
 ### Changed

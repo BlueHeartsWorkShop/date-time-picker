@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-picker-svelte",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Svelte store and action for date-time picking.",
   "type": "module",
   "engines": {

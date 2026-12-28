@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency date-time picker core: 15 calendar systems, time zone utilities and a framework-agnostic controller.",
   "type": "module",
   "engines": {
