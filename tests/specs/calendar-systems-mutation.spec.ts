@@ -498,3 +498,132 @@ describe("formatter output", () => {
     expect(formatters.formatWeekdayName!(late)).toBe("Sun");
   });
 });
+
+describe("additional calendar-systems edge cases", () => {
+  // ---- Part 1: locale subtag parsing edge cases via public helpers ----
+  it("treats 2-digit, 4-digit, and 3-letter non-region tags as non-matching regions", () => {
+    breakLocale();
+    // ar without a matching region uses the non-SAT_SUN Arabic fallback [5, 6]
+    expect(getLocaleWeekendDays("ar-12")).toEqual([5, 6]);
+    expect(getLocaleWeekendDays("ar-1234")).toEqual([5, 6]);
+    expect(getLocaleWeekendDays("ar-abc")).toEqual([5, 6]);
+    // 3-digit UN M.49 region is parsed as region, not matching SAT_SUN_ARABIC_REGIONS
+    expect(getLocaleWeekendDays("ar-001")).toEqual([5, 6]);
+    expect(getLocaleDefaultNumerals("ar-001")).toBe("latn");
+    expect(getLocaleDefaultNumerals("ar-12")).toBe("latn");
+    // 4-letter language tag alone is not treated as a script subtag
+    expect(getLocaleDirection("arab")).toBe("ltr");
+    expect(getLocaleDirection("en-arab")).toBe("rtl");
+  });
+
+  // ---- Part 2: getWeekInfo / getNumberingSystems returning undefined ----
+  it("falls back to weekInfo when getWeekInfo returns undefined", () => {
+    mockLocale({
+      getWeekInfo: () => undefined,
+      weekInfo: { weekend: [5, 6] }
+    });
+    expect(getLocaleWeekendDays("en-US")).toEqual([5, 6]);
+  });
+
+  it("falls back to static table when getWeekInfo returns undefined and weekInfo is absent", () => {
+    mockLocale({ getWeekInfo: () => undefined });
+    expect(getLocaleWeekendDays("fa")).toEqual([5]);
+  });
+
+  it("falls back to numberingSystems when getNumberingSystems returns undefined", () => {
+    mockLocale({
+      getNumberingSystems: () => undefined,
+      numberingSystems: ["arab"]
+    });
+    expect(getLocaleDefaultNumerals("fa_IR")).toBe("arab");
+  });
+
+  it("falls back to static table when getNumberingSystems returns undefined and numberingSystems is absent", () => {
+    mockLocale({ getNumberingSystems: () => undefined });
+    expect(getLocaleDefaultNumerals("fa_IR")).toBe("arabext");
+  });
+
+  // ---- Part 3: ethiopic & coptic 13th month (Pagumen / Nasie) ----
+  it.each(["ethiopic", "coptic"] as const)(
+    "handles the 13th month in %s common and leap years",
+    (calendar) => {
+      const lib = createCalendarDateLibOverrides(calendar)!;
+      // Sept 8, 2026 is inside the 5-day 13th month (common year)
+      const common = at(2026, 9, 8);
+      expect(getCalendarDateParts(common, calendar).monthNumber).toBe(13);
+      expect(getCalendarDaysInMonth(common, calendar)).toBe(5);
+      expect(getCalendarDateParts(lib.startOfMonth!(common), calendar)).toMatchObject({
+        monthNumber: 13,
+        day: 1
+      });
+      expect(getCalendarDateParts(lib.endOfMonth!(common), calendar)).toMatchObject({
+        monthNumber: 13,
+        day: 5
+      });
+
+      // Sept 8, 2023 is inside the 6-day 13th month (leap year)
+      const leap = at(2023, 9, 8);
+      expect(getCalendarDateParts(leap, calendar).monthNumber).toBe(13);
+      expect(getCalendarDaysInMonth(leap, calendar)).toBe(6);
+      expect(getCalendarDateParts(lib.endOfMonth!(leap), calendar)).toMatchObject({
+        monthNumber: 13,
+        day: 6
+      });
+
+      // Advancing from the 12th month enters the 13th month
+      const twelfth = at(2026, 8, 15);
+      expect(getCalendarDateParts(twelfth, calendar).monthNumber).toBe(12);
+      expect(getCalendarDateParts(lib.addMonths!(twelfth, 1), calendar).monthNumber).toBe(13);
+    }
+  );
+
+  // ---- Part 4: setYear in non-Gregorian calendars ----
+  it.each(["persian", "hebrew", "islamic-umalqura", "chinese"] as const)(
+    "setYear handles same year and +/-5 years for %s",
+    (calendar) => {
+      const lib = createCalendarDateLibOverrides(calendar)!;
+      const sample = at(2026, 5, 15);
+      const currentYear = lib.getYear!(sample);
+
+      const same = lib.setYear!(sample, currentYear);
+      expect(same).not.toBe(sample);
+      expect(same.getTime()).toBe(sample.getTime());
+
+      const plus5 = lib.setYear!(sample, currentYear + 5);
+      expect(lib.getYear!(plus5)).toBe(currentYear + 5);
+
+      const minus5 = lib.setYear!(sample, currentYear - 5);
+      expect(lib.getYear!(minus5)).toBe(currentYear - 5);
+    }
+  );
+
+  // ---- Part 5: eachMonthOfInterval / eachYearOfInterval start === end ----
+  it("eachMonthOfInterval and eachYearOfInterval return 1 item when start equals end", () => {
+    const lib = createCalendarDateLibOverrides("persian")!;
+    const sample = at(2026, 5, 15);
+    const months = lib.eachMonthOfInterval!({ start: sample, end: sample });
+    expect(months).toHaveLength(1);
+    expect(months[0]).toEqual(lib.startOfMonth!(sample));
+
+    const years = lib.eachYearOfInterval!({ start: sample, end: sample });
+    expect(years).toHaveLength(1);
+    expect(years[0]).toEqual(lib.startOfYear!(sample));
+  });
+
+  // ---- Part 6: createCalendarFormatters for japanese vs gregory ----
+  it("adds long era to japanese caption and year dropdown, and omits year dropdown for gregory", () => {
+    const japanese = createCalendarFormatters("japanese", "en-US");
+    const reiwa = new Date(2026, 4, 15);
+    expect(japanese.formatCaption!(reiwa)).toContain("Reiwa");
+    expect(japanese.formatYearDropdown!(reiwa)).toContain("Reiwa");
+
+    const heisei = new Date(2019, 0, 1);
+    expect(japanese.formatYearDropdown!(heisei)).toContain("Heisei");
+
+    const buddhist = createCalendarFormatters("buddhist", "en-US");
+    expect(buddhist.formatCaption!(reiwa)).not.toContain("Reiwa");
+    expect(buddhist.formatYearDropdown!(reiwa)).not.toContain("Reiwa");
+    const gregory = createCalendarFormatters("gregory", "en-US");
+    expect(gregory.formatYearDropdown).toBeUndefined();
+  });
+});

@@ -1,7 +1,7 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { enUS, ko } from "date-fns/locale";
 import { expect, it } from "vitest";
-import { createLocalDate, createUtcDate } from "@/lib/date-construction";
+import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import {
   clampDateTime,
   formatDateTimeDisplay,
@@ -9,6 +9,7 @@ import {
   generateHourOptions,
   generateMinuteOptions,
   generateSecondOptions,
+  getDateTimeBounds,
   getDisplayHour,
   getMeridiem,
   getTimeZoneShortName,
@@ -719,4 +720,420 @@ it("compares time constraints by instant across a fall-back fold", () => {
   expect(isDateTimeDisabled(new Date("2026-11-01T05:50:00Z"), options)).toBe(false);
   expect(isDateTimeDisabled(new Date("2026-11-01T05:30:00Z"), options)).toBe(true);
   expect(isDateTimeDisabled(new Date("2026-11-01T06:20:00Z"), options)).toBe(true);
+});
+
+// ---- Part 1: normalizeDateTime / normalizeToGranularity hour preservation ----
+it("normalizeToGranularity with 'hour' preserves the hour component", () => {
+  const date = new Date(2026, 4, 15, 14, 35, 20, 500);
+  const result = normalizeToGranularity(date, "hour");
+  // Hours should be preserved (14:35:20 -> 14:00:00, NOT 00:00:00)
+  expect(result.getHours()).toBe(14);
+  expect(result.getMinutes()).toBe(0);
+  expect(result.getSeconds()).toBe(0);
+});
+
+it("normalizeToGranularity with 'day' zeroes hours/minutes/seconds", () => {
+  const date = new Date(2026, 4, 15, 14, 35, 20, 500);
+  const result = normalizeToGranularity(date, "day");
+  expect(result.getHours()).toBe(0);
+  expect(result.getMinutes()).toBe(0);
+  expect(result.getSeconds()).toBe(0);
+});
+
+it("normalizeToGranularity with 'second' zeroes milliseconds", () => {
+  const date = new Date(2026, 4, 15, 14, 35, 20, 500);
+  const result = normalizeToGranularity(date, "second");
+  expect(result.getMilliseconds()).toBe(0);
+});
+
+// ---- Part 2: mergeDateAndTime all 4 WallDate/plain Date combinations ----
+it("mergeDatePreserveTime (WallDate, Date) returns WallDate", () => {
+  const targetDay = new WallDate(Date.UTC(2025, 2, 15, 0, 0));
+  const timeSource = new Date(2025, 2, 15, 14, 35, 59);
+  const merged = mergeDatePreserveTime(targetDay, timeSource);
+  expect(merged).toBeInstanceOf(WallDate);
+});
+
+it("mergeDatePreserveTime (Date, WallDate) returns WallDate", () => {
+  const targetDay = new Date(2025, 2, 15, 0, 0);
+  const timeSource = new WallDate(Date.UTC(2025, 2, 15, 14, 35, 59));
+  const merged = mergeDatePreserveTime(targetDay, timeSource);
+  expect(merged).toBeInstanceOf(WallDate);
+});
+
+it("mergeDatePreserveTime (Date, Date) returns plain Date, not WallDate", () => {
+  const targetDay = new Date(2025, 2, 15, 0, 0);
+  const timeSource = new Date(2025, 2, 15, 14, 35, 59);
+  const merged = mergeDatePreserveTime(targetDay, timeSource);
+  expect(merged).not.toBeInstanceOf(WallDate);
+  expect(merged).toBeInstanceOf(Date);
+});
+
+it("mergeDatePreserveTime (WallDate, WallDate) returns WallDate", () => {
+  const targetDay = new WallDate(Date.UTC(2025, 2, 15, 0, 0));
+  const timeSource = new WallDate(Date.UTC(2025, 2, 15, 14, 35, 59));
+  const merged = mergeDatePreserveTime(targetDay, timeSource);
+  expect(merged).toBeInstanceOf(WallDate);
+});
+
+// ---- Part 3: parseTimeSegmentInput negative numbers ----
+it("parseTimeSegmentInput returns null for negative numbers", () => {
+  expect(parseTimeSegmentInput("-1", "hour", 24)).toBeNull();
+  expect(parseTimeSegmentInput("-5", "minute", 12)).toBeNull();
+  expect(parseTimeSegmentInput("-1", "second", 24)).toBeNull();
+});
+
+it("parseTimeSegmentInput returns number for '0', '23', '59'", () => {
+  expect(parseTimeSegmentInput("0", "hour", 24)).toBe(0);
+  expect(parseTimeSegmentInput("23", "hour", 24)).toBe(23);
+  expect(parseTimeSegmentInput("0", "minute", 12)).toBe(0);
+  expect(parseTimeSegmentInput("59", "minute", 12)).toBe(59);
+  expect(parseTimeSegmentInput("0", "second", 24)).toBe(0);
+  expect(parseTimeSegmentInput("59", "second", 24)).toBe(59);
+});
+
+// ---- Part 4: clampDateTime exact equality ----
+it("clampDateTime returns date unchanged when date.getTime() === minDate.getTime()", () => {
+  const minDate = new Date(2026, 4, 10, 9, 0, 0, 0);
+  const date = new Date(2026, 4, 10, 9, 0, 0, 0);
+  const result = clampDateTime(date, minDate);
+  expect(result.getTime()).toBe(minDate.getTime());
+});
+
+it("clampDateTime returns date unchanged when date.getTime() === maxDate.getTime()", () => {
+  const maxDate = new Date(2026, 4, 20, 18, 0, 0, 0);
+  const date = new Date(2026, 4, 20, 18, 0, 0, 0);
+  const result = clampDateTime(date, undefined, maxDate);
+  expect(result.getTime()).toBe(maxDate.getTime());
+});
+
+// ---- Part 5: resolveEffectiveDateBounds (getDateTimeBounds) all branches ----
+it("getDateTimeBounds disablePast:false, disableFuture:false returns unchanged", () => {
+  const result = getDateTimeBounds({
+    minDate: new Date(2026, 4, 1),
+    maxDate: new Date(2026, 5, 1),
+    disablePast: false,
+    disableFuture: false
+  });
+  expect(result.minDate).toBeDefined();
+  expect(result.maxDate).toBeDefined();
+  expect(result.minDate?.getTime()).toBe(new Date(2026, 4, 1).getTime());
+  expect(result.maxDate?.getTime()).toBe(new Date(2026, 5, 1).getTime());
+});
+
+it("getDateTimeBounds disablePast:true with no minDate makes minDate become reference", () => {
+  const result = getDateTimeBounds({ disablePast: true, disableFuture: false });
+  expect(result.minDate).toBeInstanceOf(Date);
+  expect(result.minDate?.getTime()).toBeGreaterThanOrEqual(Date.now() - 86400000); // reference ~ now
+});
+
+it("getDateTimeBounds disablePast:true with minDate < reference makes minDate become reference", () => {
+  const reference = new Date(2026, 5, 1); // May 1
+  const minDate = new Date(2026, 4, 10); // April 10, before reference
+  const result = getDateTimeBounds({
+    minDate,
+    maxDate: new Date(2026, 5, 20),
+    disablePast: true,
+    disableFuture: false,
+    now: reference
+  });
+  expect(result.minDate).toBe(reference);
+});
+
+it("getDateTimeBounds disablePast:true with minDate > reference keeps minDate", () => {
+  const reference = new Date(2026, 4, 1); // April 1
+  const minDate = new Date(2026, 5, 1); // May 1, after reference
+  const result = getDateTimeBounds({
+    minDate,
+    maxDate: new Date(2026, 5, 20),
+    disablePast: true,
+    disableFuture: false,
+    now: reference
+  });
+  expect(result.minDate).toBe(minDate);
+});
+
+it("getDateTimeBounds disablePast:true with minDate === reference returns minDate", () => {
+  const reference = new Date(2026, 4, 15); // same as minDate
+  const result = getDateTimeBounds({
+    minDate: reference,
+    maxDate: new Date(2026, 5, 20),
+    disablePast: true,
+    disableFuture: false,
+    now: reference
+  });
+  expect(result.minDate).toBe(reference);
+});
+
+it("getDateTimeBounds disableFuture:true with no maxDate makes maxDate become reference", () => {
+  const result = getDateTimeBounds({ disablePast: false, disableFuture: true });
+  expect(result.maxDate).toBeInstanceOf(Date);
+  expect(result.maxDate?.getTime()).toBeGreaterThanOrEqual(Date.now() - 86400000); // reference ~ now
+});
+
+it("getDateTimeBounds disableFuture:true with maxDate > reference makes maxDate become reference", () => {
+  const reference = new Date(2026, 4, 1); // April 1
+  const maxDate = new Date(2026, 5, 1); // May 1, after reference
+  const result = getDateTimeBounds({
+    minDate: new Date(2026, 4, 10),
+    maxDate,
+    disablePast: false,
+    disableFuture: true,
+    now: reference
+  });
+  expect(result.maxDate).toBe(reference);
+});
+
+it("getDateTimeBounds disableFuture:true with maxDate < reference keeps maxDate", () => {
+  const reference = new Date(2026, 5, 1); // May 1
+  const maxDate = new Date(2026, 4, 10); // April 10, before reference
+  const result = getDateTimeBounds({
+    minDate: new Date(2026, 4, 1),
+    maxDate,
+    disablePast: false,
+    disableFuture: true,
+    now: reference
+  });
+  expect(result.maxDate).toBe(maxDate);
+});
+
+it("getDateTimeBounds disableFuture:true with maxDate === reference returns maxDate", () => {
+  const reference = new Date(2026, 4, 15); // same as maxDate
+  const result = getDateTimeBounds({
+    minDate: new Date(2026, 4, 1),
+    maxDate: reference,
+    disablePast: false,
+    disableFuture: true,
+    now: reference
+  });
+  expect(result.maxDate).toBe(reference);
+});
+
+it("getDateTimeBounds both disablePast:true and disableFuture:true together", () => {
+  const reference = new Date(2026, 4, 15);
+  const result = getDateTimeBounds({
+    minDate: new Date(2026, 4, 1),
+    maxDate: new Date(2026, 5, 1),
+    disablePast: true,
+    disableFuture: true,
+    now: reference
+  });
+  expect(result.minDate).toBe(reference);
+  expect(result.maxDate).toBe(reference);
+});
+
+// ---- Part 6: isTimeDisabled various constraints ----
+it("isDateTimeDisabled with invalid candidate new Date(NaN) returns true", () => {
+  expect(isDateTimeDisabled(new Date(NaN))).toBe(true);
+});
+
+it("isTimeDisabled with no constraints ({}) returns false", () => {
+  expect(isTimeDisabled(new Date())).toBe(false);
+});
+
+it("isDateDisabled with minDate: before returns true, equal returns false, after returns false", () => {
+  const minDate = new Date(2026, 4, 15);
+  expect(isDateDisabled(new Date(2026, 4, 14), minDate)).toBe(true);
+  expect(isDateDisabled(new Date(2026, 4, 15), minDate)).toBe(false);
+  expect(isDateDisabled(new Date(2026, 4, 16), minDate)).toBe(false);
+});
+
+it("isDateDisabled with maxDate: after returns true, equal returns false, before returns false", () => {
+  const maxDate = new Date(2026, 4, 15);
+  expect(isDateDisabled(new Date(2026, 4, 16), undefined, maxDate)).toBe(true);
+  expect(isDateDisabled(new Date(2026, 4, 15), undefined, maxDate)).toBe(false);
+  expect(isDateDisabled(new Date(2026, 4, 14), undefined, maxDate)).toBe(false);
+});
+
+it("isTimeDisabled only disabledTime returns true when disabled, false when allowed", () => {
+  const disabledTime = (d: Date) => d.getHours() === 13;
+  expect(isTimeDisabled(new Date(2026, 4, 15, 13, 0), { disabledTime })).toBe(true);
+  expect(isTimeDisabled(new Date(2026, 4, 15, 12, 0), { disabledTime })).toBe(false);
+});
+
+it("isDateTimeDisabled handles invalid dates, empty options, disabledDate, and timeZone bounds", () => {
+  expect(isDateTimeDisabled(new Date(NaN))).toBe(true);
+  expect(isDateTimeDisabled(new Date(2026, 4, 15, 14, 30), {})).toBe(false);
+  expect(
+    isDateTimeDisabled(new Date(2026, 4, 15, 14, 30), {
+      disabledDate: (d) => d.getDate() === 15
+    })
+  ).toBe(true);
+  expect(
+    isDateTimeDisabled(new Date(2026, 4, 15, 14, 30), {
+      disabledDate: (d) => d.getDate() === 16
+    })
+  ).toBe(false);
+
+  const exactMin = new Date("2026-05-15T05:30:00Z");
+  const exactMax = new Date("2026-05-15T05:30:00Z");
+  expect(
+    isDateTimeDisabled(exactMin, {
+      minDate: exactMin,
+      timeZone: "Asia/Seoul",
+      granularity: "minute"
+    })
+  ).toBe(false);
+  expect(
+    isDateTimeDisabled(new Date("2026-05-15T05:29:00Z"), {
+      minDate: exactMin,
+      timeZone: "Asia/Seoul",
+      granularity: "minute"
+    })
+  ).toBe(true);
+  expect(
+    isDateTimeDisabled(exactMax, {
+      maxDate: exactMax,
+      timeZone: "Asia/Seoul",
+      granularity: "minute"
+    })
+  ).toBe(false);
+  expect(
+    isDateTimeDisabled(new Date("2026-05-15T05:31:00Z"), {
+      maxDate: exactMax,
+      timeZone: "Asia/Seoul",
+      granularity: "minute"
+    })
+  ).toBe(true);
+  // Same calendar day in Asia/Seoul (14:00 vs 14:30 KST) with granularity: "day" is allowed
+  expect(
+    isDateTimeDisabled(new Date("2026-05-15T05:00:00Z"), {
+      minDate: exactMin,
+      timeZone: "Asia/Seoul",
+      granularity: "day"
+    })
+  ).toBe(false);
+});
+
+// ---- Part 7: isMinuteDisabled, isHourDisabled with granularity "second" ----
+it("isMinuteDisabled preserves seconds only when granularity === 'second'", () => {
+  const date = new Date(2026, 4, 15, 14, 10, 45, 0);
+  const blockSec45 = (d: Date) => d.getSeconds() === 45;
+  expect(isMinuteDisabled(date, 30, { granularity: "second", disabledTime: blockSec45 })).toBe(
+    true
+  );
+  expect(isMinuteDisabled(date, 30, { granularity: "minute", disabledTime: blockSec45 })).toBe(
+    false
+  );
+});
+
+it("isHourDisabled preserves seconds only when granularity === 'second'", () => {
+  const date = new Date(2026, 4, 15, 14, 0, 45, 0);
+  const blockSec45 = (d: Date) => d.getSeconds() === 45;
+  expect(
+    isHourDisabled(date, 2, 12, "PM", {
+      granularity: "second",
+      minuteStep: 15,
+      disabledTime: blockSec45
+    })
+  ).toBe(true);
+  expect(
+    isHourDisabled(date, 2, 12, "PM", {
+      granularity: "minute",
+      minuteStep: 15,
+      disabledTime: blockSec45
+    })
+  ).toBe(false);
+});
+
+// ---- Part 8: getTimeZoneShortName with non-English locale ----
+it("getTimeZoneShortName uses locale code when provided", () => {
+  const date = new Date("2026-05-15T15:30:00Z");
+  const enName = getTimeZoneShortName(date, "America/New_York", enUS);
+  const koName = getTimeZoneShortName(date, "America/New_York", ko);
+  expect(enName).not.toBe("");
+  expect(koName).not.toBe("");
+});
+
+// ---- Part 9: fromZonedWallDate DST fall-back and spring-forward ----
+it("fromZonedWallDate DST fall-back ambiguous time distinguishes early vs late reference", () => {
+  const zone = "America/New_York";
+  // 2026-11-01 01:30 occurs twice: 05:30Z (EDT, UTC-4) and 06:30Z (EST, UTC-5)
+  const early = new Date("2026-11-01T05:30:00Z");
+  const late = new Date("2026-11-01T06:30:00Z");
+  const wall = toZonedWallDate(late, zone);
+  expect(fromZonedWallDate(wall, zone, early).getTime()).toBe(early.getTime());
+  expect(fromZonedWallDate(wall, zone, late).getTime()).toBe(late.getTime());
+});
+
+it("fromZonedWallDate DST spring-forward gap resolves cleanly to post-gap instant", () => {
+  // 2026-03-08 02:30 doesn't exist in America/New_York (jumps 01:59 -> 03:00)
+  const wallDate = new Date(2026, 2, 8, 2, 30, 0, 0);
+  const result = fromZonedWallDate(wallDate, "America/New_York");
+  const roundTripped = toZonedWallDate(result, "America/New_York");
+  expect(roundTripped.getHours()).toBe(3);
+  expect(roundTripped.getMinutes()).toBe(30);
+});
+
+// ---- Part 10: formatDateTimeDisplay Intl branch (non-en/non-ko & non-Gregorian) ----
+it("formatDateTimeDisplay Intl branch handles day, hour, minute, second and 12h/24h", () => {
+  const date = new Date(2026, 4, 15, 14, 5, 45, 0);
+  const frLocale = { ...enUS, code: "fr-FR" };
+
+  const dayOnly = formatDateTimeDisplay(date, { locale: frLocale, granularity: "day" });
+  expect(dayOnly).not.toMatch(/14|:|05|45/);
+
+  const hour24 = formatDateTimeDisplay(date, {
+    locale: frLocale,
+    granularity: "hour",
+    hourCycle: 24
+  });
+  expect(hour24).toContain("14");
+  expect(hour24).not.toContain("05");
+
+  const hour12 = formatDateTimeDisplay(date, {
+    locale: frLocale,
+    granularity: "hour",
+    hourCycle: 12
+  });
+  expect(hour12).not.toContain("14");
+
+  const minute24 = formatDateTimeDisplay(date, {
+    locale: frLocale,
+    granularity: "minute",
+    hourCycle: 24
+  });
+  expect(minute24).toContain("14");
+  expect(minute24).toContain("05");
+  expect(minute24).not.toContain("45");
+
+  const second24 = formatDateTimeDisplay(date, {
+    locale: frLocale,
+    granularity: "second",
+    hourCycle: 24
+  });
+  expect(second24).toContain("14");
+  expect(second24).toContain("05");
+  expect(second24).toContain("45");
+});
+
+it("formatDateTimeDisplay falls back cleanly on invalid timeZone in Intl branch", () => {
+  const date = new Date(2026, 4, 15, 14, 30, 45, 0);
+  const formatted = formatDateTimeDisplay(date, {
+    locale: { ...enUS, code: "fr-FR" },
+    timeZone: "Invalid/Zone",
+    granularity: "minute",
+    hourCycle: 24
+  });
+  expect(formatted).toContain("2026");
+  expect(formatted).toContain("14");
+});
+
+it("formatDateTimeDisplay treats non-leading 'en' locale code (e.g. 'de-en') as non-English", () => {
+  const date = new Date(2026, 4, 15, 14, 30, 45, 0);
+  const enFormatted = formatDateTimeDisplay(date, { locale: enUS, granularity: "day" });
+  const deEnFormatted = formatDateTimeDisplay(date, {
+    locale: { ...enUS, code: "de-en" },
+    granularity: "day"
+  });
+  expect(deEnFormatted).not.toBe(enFormatted);
+});
+
+it("formatDateTimeDisplay handles locale with undefined code via fallback", () => {
+  const date = new Date(2026, 4, 15, 14, 30, 45, 0);
+  const formatted = formatDateTimeDisplay(date, {
+    locale: { ...enUS, code: undefined as unknown as string },
+    granularity: "day"
+  });
+  expect(formatted).toContain("2026");
 });
