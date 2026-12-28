@@ -1,3 +1,5 @@
+**English** | [한국어](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/packages/wc/README.ko.md)
+
 # @blueheartsworkshop/date-time-picker-wc
 
 Light DOM custom elements for a date-and-time picker and a time-only picker.

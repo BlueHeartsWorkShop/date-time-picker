@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheartsworkshop/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![npm downloads](https://img.shields.io/npm/dm/@blueheartsworkshop/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/LICENSE)
 
 Accessible date and time picker component library for **React 18 / 19**, built with **shadcn/ui** (`new-york`), **Tailwind CSS v4**, **Radix UI**, **react-day-picker v10**, and **date-fns v4**.
 

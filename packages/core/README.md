@@ -1,3 +1,5 @@
+**English** | [한국어](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/packages/core/README.ko.md)
+
 # @blueheartsworkshop/date-time-core
 
 A zero-dependency ESM package for building date and time pickers. It provides calendar math, time-zone conversions and a headless `DateTimeController`. Your application renders the controls and handles keyboard navigation, focus and announcements.

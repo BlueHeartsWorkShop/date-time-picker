@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@blueheartsworkshop/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![npm downloads](https://img.shields.io/npm/dm/@blueheartsworkshop/date-time-picker?label=downloads)](https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker)
 [![CI](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/date-time-picker/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/LICENSE)
 
 **shadcn/ui** (`new-york`) · **Tailwind CSS v4** · **Radix UI** · **react-day-picker v10** · **date-fns v4** 기반의 접근성 높은 **React 18 / 19** 날짜·시간 선택 컴포넌트 라이브러리입니다.
 
