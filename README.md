@@ -267,7 +267,6 @@ pnpm run preview:pages
 pnpm run test:mutation
 ```
 
-
 ## Engineering Note
 
 Read the full architecture deep dive and design trade-offs on the engineering blog:

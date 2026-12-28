@@ -100,16 +100,16 @@ const { formatted, grid, selectDate, stepMonth } = useDateTimePicker(() => ({
 </template>
 ```
 
-| Returned member                                                                                                    | Contract                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `controller`                                                                                                       | Underlying [DateTimeController](../core/README.md).                                                        |
-| `state`                                                                                                            | Shallow ref of the current snapshot with `value`, `draft`, and `month`.                                    |
-| `value`, `formatted`, `grid`                                                                                       | Computed committed instant, formatted string, and calendar grid. Access with `.value` in script.           |
-| `setValue(value)`                                                                                                  | Silent host write accepting a `Date` or `null`.                                                            |
-| `selectDate(day)`, `setHour(hour, meridiem?)`, `setMinute(minute)`, `setSecond(second)`, `toggleMeridiem(target?)` | Wall-clock edit methods returning whether the edit was accepted.                                           |
-| `setMonth(date)`, `stepMonth(delta)`                                                                               | Calendar view navigation.                                                                                  |
-| `clear()`, `confirm()`, `reset()`                                                                                  | Clear, commit or discard a draft according to the controller's `autoConfirm` setting.                      |
-| `dispose()`                                                                                                        | Unsubscribes the composable's controller listener. A Vue setup scope calls this automatically on disposal. |
+| Returned member                                                                                                    | Contract                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `controller`                                                                                                       | Underlying [DateTimeController](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/packages/core/README.md). |
+| `state`                                                                                                            | Shallow ref of the current snapshot with `value`, `draft`, and `month`.                                                    |
+| `value`, `formatted`, `grid`                                                                                       | Computed committed instant, formatted string, and calendar grid. Access with `.value` in script.                           |
+| `setValue(value)`                                                                                                  | Silent host write accepting a `Date` or `null`.                                                                            |
+| `selectDate(day)`, `setHour(hour, meridiem?)`, `setMinute(minute)`, `setSecond(second)`, `toggleMeridiem(target?)` | Wall-clock edit methods returning whether the edit was accepted.                                                           |
+| `setMonth(date)`, `stepMonth(delta)`                                                                               | Calendar view navigation.                                                                                                  |
+| `clear()`, `confirm()`, `reset()`                                                                                  | Clear, commit or discard a draft according to the controller's `autoConfirm` setting.                                      |
+| `dispose()`                                                                                                        | Unsubscribes the composable's controller listener. A Vue setup scope calls this automatically on disposal.                 |
 
 ## SSR
 

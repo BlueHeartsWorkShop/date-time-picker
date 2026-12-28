@@ -40,7 +40,7 @@ This example uses Svelte's legacy event syntax, supported in Svelte 4 and Svelte
 
 ### Store contract
 
-`createDateTimePickerStore(options?)` takes [core controller options](../core/README.md). The store calls each subscriber immediately with the current snapshot and again on every publication. Svelte's `$picker` syntax subscribes and cleans up automatically. Read `$picker.value`, `$picker.draft`, and `$picker.month` and write through the methods.
+`createDateTimePickerStore(options?)` takes [core controller options](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/packages/core/README.md). The store calls each subscriber immediately with the current snapshot and again on every publication. Svelte's `$picker` syntax subscribes and cleans up automatically. Read `$picker.value`, `$picker.draft`, and `$picker.month` and write through the methods.
 
 | API                                                                                                                | Effect                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
