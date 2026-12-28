@@ -55,7 +55,10 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "README.ko.md",
+    "CHANGELOG.md",
+    "CHANGELOG.ko.md"
   ],
   "sideEffects": [
     "**/*.css"

@@ -11,7 +11,7 @@
 [문서](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/api/) ·
 [테마 가이드](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/theming/) ·
 [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/README.md)
 
 ## 빠른 시작
 
@@ -226,7 +226,7 @@ v1.6.0 마감 효과:
 - [테스트와 품질 검증](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(15건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
 - [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [shadcn 레지스트리](https://blueheartsworkshop.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
-- [변경 이력](./CHANGELOG.ko.md)
+- [변경 이력](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/CHANGELOG.ko.md)
 
 ## 개발 및 검증 스크립트
 
@@ -257,6 +257,13 @@ pnpm run preview:pages
 pnpm run test:mutation
 ```
 
+
+## 엔지니어링 노트
+
+설계 배경과 핵심 아키텍처 트레이드오프는 기술 블로그에서 자세히 다룹니다:
+
+- [단순한 달력 하나 만들려다 15개 역법과 타임존을 만나기까지](https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html)
+
 ## 라이선스
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/LICENSE)

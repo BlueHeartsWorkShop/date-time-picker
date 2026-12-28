@@ -11,7 +11,7 @@ Accessible date and time picker component library for **React 18 / 19**, built w
 [Docs](https://blueheartsworkshop.github.io/date-time-picker/docs/api/) ·
 [Theming](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/) ·
 [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
-[한국어](./README.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/README.ko.md)
 
 ## Why date-time-picker?
 
@@ -236,7 +236,7 @@ v1.6.0 polish:
 - [Testing & Architecture](https://blueheartsworkshop.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (15 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
 - [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [shadcn Registry](https://blueheartsworkshop.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
-- [Changelog](./CHANGELOG.md)
+- [Changelog](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/CHANGELOG.md)
 
 ## Development
 
@@ -267,6 +267,13 @@ pnpm run preview:pages
 pnpm run test:mutation
 ```
 
+
+## Engineering Note
+
+Read the full architecture deep dive and design trade-offs on the engineering blog:
+
+- [How Building a Simple Date Picker Led to 15 Calendar Systems and Time Zones](https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html)
+
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/LICENSE)
