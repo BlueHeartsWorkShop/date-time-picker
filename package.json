@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-picker",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "private": false,
   "publishConfig": {
     "access": "public"

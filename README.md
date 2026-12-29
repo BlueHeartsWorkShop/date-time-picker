@@ -102,6 +102,52 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 />;
 ```
 
+## YAML and JSON configuration
+
+Use a declarative spec for design options, localized labels, and relative presets. For editor
+validation, use the [JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)
+at `packages/core/schema/date-time-picker-spec.schema.json`.
+
+```yaml
+version: 1
+mode: popover
+design:
+  theme: ocean
+  density: compact
+labels:
+  confirm: Apply
+presets:
+  - id: tomorrow-morning
+    label: Tomorrow morning
+    offsetDays: 1
+    time: "09:00"
+```
+
+Parse YAML with your application's parser, or use `JSON.parse` for JSON. Both packages export
+`validateDateTimePickerSpec` and `resolveDateTimePickerSpec`. The core package also exposes them
+at `@blueheartsworkshop/date-time-core/spec`. Invalid input throws `DateTimePickerSpecError`
+with field paths in `issues`.
+
+```tsx
+import { DateTimePicker, resolveDateTimePickerSpec } from "@blueheartsworkshop/date-time-picker";
+
+function ConfiguredPicker({ config }: { config: unknown }) {
+  const { mode, design, labels, presets } = resolveDateTimePickerSpec(config);
+  return (
+    <DateTimePicker
+      mode={mode}
+      {...design}
+      labels={labels}
+      presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
+    />
+  );
+}
+```
+
+Presets use the supplied reference date or capture the current time when resolved. They apply
+whole local calendar days (truncating fractions), then the optional local time, then elapsed
+minutes. Quote times in YAML to preserve their string type.
+
 ## Internationalization (v1.4.0)
 
 ```tsx

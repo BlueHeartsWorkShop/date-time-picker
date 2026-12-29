@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-core",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Zero-dependency date-time picker core: 15 calendar systems, time zone utilities and a framework-agnostic controller.",
   "type": "module",
   "engines": {
@@ -46,10 +46,15 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./spec": {
+      "types": "./dist/spec/index.d.ts",
+      "default": "./dist/spec/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "schema",
     "README.md",
     "README.ko.md"
   ],

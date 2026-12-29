@@ -15,6 +15,38 @@ All notable changes to `@blueheartsworkshop/date-time-picker` are documented in 
 - Normalized `@blueheartsworkshop/date-time-picker-svelte` (`0.1.2`) action input to `granularity` in the configured `timeZone` wall clock.
 - Added uncontrolled native `<form>` `reset` listeners to `DateTimePicker` and `DateTimeRangePicker`, plus a `maxSpanDays = 3660` guard on `DateTimeRangePicker`'s `excludeDisabled` loop.
 
+### Added
+
+- `@blueheartsworkshop/date-time-core` `0.2.0` declarative YAML/JSON spec (`DateTimePickerSpec`, `validateDateTimePickerSpec`, `resolveDateTimePickerSpec`, `DateTimePickerSpecError`).
+- JSON Schema Draft 2020-12 (`packages/core/schema/date-time-picker-spec.schema.json`).
+- `./spec` export and root re-exports for framework-agnostic usage.
+
+## [1.9.0] - 2026-12-29
+
+### Added
+
+- `@blueheartsworkshop/date-time-core` `0.2.0` declarative YAML/JSON spec (`DateTimePickerSpec`, `validateDateTimePickerSpec`, `resolveDateTimePickerSpec`, `DateTimePickerSpecError`).
+- JSON Schema Draft 2020-12 (`packages/core/schema/date-time-picker-spec.schema.json`).
+- `./spec` export and root re-exports for framework-agnostic usage.
+
+### Changed
+
+- Bumped workspace packages to `0.2.0` and root to `1.9.0`.
+- Updated `check:packages` to reflect new workspace versions.
+
+### Fixed
+
+- None.
+
+- Sanitized invalid `minDate`/`maxDate`/`now` in `getDateTimeBounds` and guarded `isTimeDisabled`/`isDateDisabled` against `Invalid Date` inputs in both root and `@blueheartsworkshop/date-time-core` (`0.1.2`).
+- Added finite guards for `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `setCalendarDatePart`, `getCalendarDateParts`, and non-Gregorian `addMonths`/`addYears`/`setYear` (with `MAX_MONTH_STEPS = 24000` upper bound).
+- Added a `try/catch` fallback to `getDefaultFormatString` in `formatDateTimeDisplay` when `formatStr` contains invalid `date-fns` tokens.
+- Added a 15-calendar `SUPPORTED_CALENDAR_SYSTEMS` whitelist (`normalizeCalendarSystem` falling back to `"gregory"`), guarded `DateTimeController.now()` and `stepMonth()`, and normalized the `calendar` attribute in `@blueheartsworkshop/date-time-picker-wc` (`0.1.2`).
+- Fixed `useDateTimePicker` watch cleanup and `Object.is` comparison in `@blueheartsworkshop/date-time-picker-vue` (`0.1.2`).
+- Applied SSR-safe `useIsomorphicLayoutEffect` in `DateTimePickerPanel`, `TimePickerPanel`, and `Calendar`.
+- Normalized `@blueheartsworkshop/date-time-picker-svelte` (`0.1.2`) action input to `granularity` in the configured `timeZone` wall clock.
+- Added uncontrolled native `<form>` `reset` listeners to `DateTimePicker` and `DateTimeRangePicker`, plus a `maxSpanDays = 3660` guard on `DateTimeRangePicker`'s `excludeDisabled` loop.
+
 ### Changed
 
 - Extended `check:packages` to run `publint --strict` across all four workspace packages and ensured workspace packages build before `check:packages` in CI and Release workflows.

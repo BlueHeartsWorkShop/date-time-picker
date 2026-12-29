@@ -124,3 +124,28 @@ unsubscribe();
 ## SSR
 
 코어는 브라우저 전역 객체 없이 import할 수 있습니다. 요청마다, 또는 컴포넌트 인스턴스마다 컨트롤러를 생성하세요. 서버 렌더링 결과를 일관되게 유지하려면 서버와 클라이언트에서 동일한 `value`, `now`, `locale`, `timeZone`을 지정하고, `Intl` 데이터가 호환되는 런타임을 사용하세요.
+
+## YAML 및 JSON 설정
+
+YAML이나 JSON을 객체로 파싱한 뒤 `@blueheartsworkshop/date-time-core/spec`의
+`validateDateTimePickerSpec` 또는 `resolveDateTimePickerSpec`에 전달하세요.
+편집기 검증에는 패키지에 포함된 [JSON Schema](schema/date-time-picker-spec.schema.json)를 사용하세요.
+
+```yaml
+version: 1
+mode: popover
+design:
+  theme: ocean
+labels:
+  confirm: 적용
+presets:
+  - id: tomorrow
+    label: 내일 아침
+    offsetDays: 1
+    time: "09:00"
+```
+
+`resolveDateTimePickerSpec`은 기준 날짜 또는 설정을 해석할 때의 현재 시각을 사용하며,
+`getValue()`로 날짜를 반환하는 프리셋을 생성합니다. 로컬 달력의 날짜 오프셋(소수부 버림),
+지정한 로컬 시간, 경과 분을 순서대로 적용합니다. 설정이 잘못되면
+`DateTimePickerSpecError`의 `issues`에서 필드 경로를 확인할 수 있습니다.

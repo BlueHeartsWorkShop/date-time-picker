@@ -5,15 +5,22 @@
     "emitDeclarationOnly": true,
     "noEmit": false,
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "types": []
   },
-  "include": ["src/index.ts", "src/utils.ts", "src/lib/**/*", "src/components/**/*"],
+  "include": [
+    "src/index.ts",
+    "src/utils.ts",
+    "src/lib/**/*",
+    "src/components/**/*",
+    "packages/core/src/spec/*.ts"
+  ],
   "exclude": [
     "src/demo/**/*",
     "src/stories/**/*",
     "src/test/**/*",
     "tests/**/*",
+    "**/*.test.ts",
     "**/*.spec.ts",
     "**/*.spec.tsx",
     "**/*.stories.ts",

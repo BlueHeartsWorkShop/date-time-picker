@@ -2,6 +2,8 @@
 
 import "./styles/lib.css";
 
+export * from "../packages/core/src/spec/index.js";
+
 export {
   createDefaultDateTimePresets,
   DateTimeField,

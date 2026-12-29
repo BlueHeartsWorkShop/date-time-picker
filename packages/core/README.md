@@ -124,3 +124,29 @@ Persist an instant with `date.toISOString()`. Persist the IANA zone separately w
 ## SSR
 
 The core imports without browser globals. Create a controller per request or component instance. For consistent server-rendered output, supply the same seeded `value`, `now`, `locale`, and `timeZone` on the server and client and use runtimes with compatible `Intl` data.
+
+## YAML and JSON configuration
+
+Parse a YAML or JSON configuration into a plain object, then pass it to
+`validateDateTimePickerSpec` or `resolveDateTimePickerSpec` from
+`@blueheartsworkshop/date-time-core/spec`. Use the shipped
+[JSON Schema](schema/date-time-picker-spec.schema.json) for editor validation.
+
+```yaml
+version: 1
+mode: popover
+design:
+  theme: ocean
+labels:
+  confirm: Apply
+presets:
+  - id: tomorrow
+    label: Tomorrow morning
+    offsetDays: 1
+    time: "09:00"
+```
+
+The resolver captures the optional reference date or the current time and returns presets
+with a `getValue()` method. It applies whole local calendar days, the optional local time,
+and elapsed minutes in that order. Invalid input throws `DateTimePickerSpecError` with
+field paths in `issues`.

@@ -26,7 +26,7 @@ export default defineConfig({
       }
     },
     setupFiles: ["./src/test/setup.ts"],
-    include: ["tests/**/*.spec.{ts,tsx}"],
+    include: ["tests/**/*.spec.{ts,tsx}", "packages/core/src/spec/spec.test.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "text-summary", "lcov"],

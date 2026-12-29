@@ -92,6 +92,53 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 />;
 ```
 
+## YAML 및 JSON 설정
+
+선언형 설정으로 디자인 옵션, 번역 라벨, 상대 날짜 프리셋을 지정할 수 있습니다.
+편집기에서 설정을 검증하려면
+`packages/core/schema/date-time-picker-spec.schema.json`의
+[JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)를 사용하세요.
+
+```yaml
+version: 1
+mode: popover
+design:
+  theme: ocean
+  density: compact
+labels:
+  confirm: 적용
+presets:
+  - id: tomorrow-morning
+    label: 내일 아침
+    offsetDays: 1
+    time: "09:00"
+```
+
+YAML은 애플리케이션의 파서로, JSON은 `JSON.parse`로 파싱하세요. 두 패키지에서
+`validateDateTimePickerSpec`과 `resolveDateTimePickerSpec`을 가져올 수 있으며,
+core는 `@blueheartsworkshop/date-time-core/spec` 경로도 제공합니다.
+설정이 잘못되면 `DateTimePickerSpecError`의 `issues`에서 필드 경로를 확인할 수 있습니다.
+
+```tsx
+import { DateTimePicker, resolveDateTimePickerSpec } from "@blueheartsworkshop/date-time-picker";
+
+function ConfiguredPicker({ config }: { config: unknown }) {
+  const { mode, design, labels, presets } = resolveDateTimePickerSpec(config);
+  return (
+    <DateTimePicker
+      mode={mode}
+      {...design}
+      labels={labels}
+      presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
+    />
+  );
+}
+```
+
+프리셋은 전달한 기준 날짜 또는 설정을 해석할 때의 현재 시각을 사용합니다.
+로컬 달력의 날짜 오프셋(소수부 버림), 지정한 로컬 시간, 경과 분을 순서대로 적용합니다.
+YAML의 시간은 따옴표로 감싸 문자열로 유지하세요.
+
 ## 국제화 (v1.4.0)
 
 ```tsx
