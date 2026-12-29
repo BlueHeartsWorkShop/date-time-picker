@@ -1,5 +1,5 @@
 export type Lang = "en" | "ko";
-export type DocSlug = "api" | "theming" | "customizing" | "testing";
+export type DocSlug = "api" | "yaml-spec" | "theming" | "customizing" | "testing";
 
 export type Route =
   | { page: "home"; lang: Lang }
@@ -16,7 +16,13 @@ export const STORYBOOK_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_STORYBOOK_URL ?? "http://localhost:6006")
   : `${BASE}storybook/`;
 
-export const DOC_SLUGS: readonly DocSlug[] = ["api", "theming", "customizing", "testing"];
+export const DOC_SLUGS: readonly DocSlug[] = [
+  "api",
+  "yaml-spec",
+  "theming",
+  "customizing",
+  "testing"
+];
 
 function stripBase(pathname: string): string {
   const normalizedBase = BASE === "./" ? "/" : BASE;

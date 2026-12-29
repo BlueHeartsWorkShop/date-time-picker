@@ -51,7 +51,7 @@ import { getPageSeo } from "./seo";
 
 type Scheme = "light" | "system" | "dark";
 type DemoMode = "popover" | "dialog" | "external" | "inline" | "range";
-type SnippetTab = "popover" | "dialog" | "inline";
+type SnippetTab = "popover" | "dialog" | "inline" | "yaml";
 
 const THEME_OPTIONS: readonly {
   id: DateTimePickerTheme;
@@ -145,6 +145,26 @@ export function InlineSchedulePanel() {
     />
   );
 }`
+  },
+  yaml: {
+    title: "picker-spec.yaml",
+    code: `# yaml-language-server: $schema=./node_modules/@blueheartsworkshop/date-time-core/schema/date-time-picker-spec.schema.json
+version: 1
+mode: popover
+design:
+  theme: ocean
+  density: compact
+  motion: spring
+labels:
+  confirm: Apply
+presets:
+  - id: tomorrow-morning
+    label: Tomorrow morning
+    offsetDays: 1
+    time: "09:00"
+  - id: plus-30m
+    label: In 30 minutes
+    offsetMinutes: 30`
   }
 };
 
@@ -834,7 +854,8 @@ function HomePage({ lang, onNavigate }: { lang: Lang; onNavigate: (to: string) =
               [
                 ["popover", t.quick.tabPopover],
                 ["dialog", t.quick.tabDialog],
-                ["inline", t.quick.tabInline]
+                ["inline", t.quick.tabInline],
+                ["yaml", t.quick.tabYaml]
               ] as const
             ).map(([key, label]) => (
               <button
@@ -850,6 +871,13 @@ function HomePage({ lang, onNavigate }: { lang: Lang; onNavigate: (to: string) =
           </div>
 
           <div className="quick-links">
+            <NavLink
+              to={href(lang, "docs/yaml-spec/")}
+              onNavigate={onNavigate}
+              className="inline-link"
+            >
+              {t.quick.yamlLink}
+            </NavLink>
             <NavLink to={href(lang, "docs/api/")} onNavigate={onNavigate} className="inline-link">
               {t.quick.docsLink}
             </NavLink>

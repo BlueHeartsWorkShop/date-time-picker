@@ -9,6 +9,7 @@ Accessible date and time picker component library for **React 18 / 19**, built w
 
 **[Website & Live Demo](https://blueheartsworkshop.github.io/date-time-picker/)** ·
 [Docs](https://blueheartsworkshop.github.io/date-time-picker/docs/api/) ·
+[YAML Spec](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/docs/yaml-spec.md) ·
 [Theming](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/) ·
 [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
 [한국어](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/README.ko.md)
@@ -104,8 +105,9 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 
 ## YAML and JSON configuration
 
-Use a declarative spec for design options, localized labels, and relative presets. For editor
-validation, use the [JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)
+Use a declarative spec for design options, localized labels, and relative presets. See the full
+[YAML Spec guide](docs/yaml-spec.md) ([한국어](docs/yaml-spec.ko.md)) and the
+[JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)
 at `packages/core/schema/date-time-picker-spec.schema.json`.
 
 ```yaml
@@ -277,6 +279,7 @@ v1.6.0 polish:
 ## Documentation
 
 - [Component API](https://blueheartsworkshop.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
+- [YAML / JSON Spec](https://blueheartsworkshop.github.io/date-time-picker/docs/yaml-spec/) — Declarative config schema, runtime validation, and relative presets ([Markdown](docs/yaml-spec.md))
 - [Theming & Dark mode](https://blueheartsworkshop.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
 - [Customizing styles](https://blueheartsworkshop.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
 - [Testing & Architecture](https://blueheartsworkshop.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (15 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline

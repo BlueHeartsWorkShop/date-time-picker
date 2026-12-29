@@ -9,6 +9,7 @@
 
 **[웹사이트와 라이브 데모](https://blueheartsworkshop.github.io/date-time-picker/ko/)** ·
 [문서](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/api/) ·
+[YAML 스펙](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/docs/yaml-spec.ko.md) ·
 [테마 가이드](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/theming/) ·
 [Storybook](https://blueheartsworkshop.github.io/date-time-picker/storybook/) ·
 [English](https://github.com/BlueHeartsWorkShop/date-time-picker/blob/main/README.md)
@@ -95,9 +96,9 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 ## YAML 및 JSON 설정
 
 선언형 설정으로 디자인 옵션, 번역 라벨, 상대 날짜 프리셋을 지정할 수 있습니다.
-편집기에서 설정을 검증하려면
+자세한 내용은 [YAML 스펙 가이드](docs/yaml-spec.ko.md) ([English](docs/yaml-spec.md))와
 `packages/core/schema/date-time-picker-spec.schema.json`의
-[JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)를 사용하세요.
+[JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)를 참고하세요.
 
 ```yaml
 version: 1
@@ -268,6 +269,7 @@ v1.6.0 마감 효과:
 ## 문서
 
 - [컴포넌트 API](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
+- [YAML / JSON 스펙](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/yaml-spec/) — 선언형 설정 스키마, 런타임 검증, 상대 프리셋 ([Markdown](docs/yaml-spec.ko.md))
 - [테마와 다크 모드](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
 - [테스트와 품질 검증](https://blueheartsworkshop.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(15건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인

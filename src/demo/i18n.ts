@@ -72,6 +72,8 @@ export interface SiteStrings {
     tabPopover: string;
     tabDialog: string;
     tabInline: string;
+    tabYaml: string;
+    yamlLink: string;
     docsLink: string;
     storybookLink: string;
     copy: string;
@@ -185,6 +187,8 @@ const en: SiteStrings = {
     tabPopover: "Popover",
     tabDialog: "Controlled Dialog",
     tabInline: "Inline Panel",
+    tabYaml: "YAML Spec",
+    yamlLink: "YAML Spec guide →",
     docsLink: "Full Component API →",
     storybookLink: "Browse Storybook →",
     copy: "Copy",
@@ -236,12 +240,14 @@ const en: SiteStrings = {
     edit: "Edit this repository on GitHub",
     navTitle: {
       api: "Component API",
+      "yaml-spec": "YAML / JSON Spec",
       theming: "Theming & dark mode",
       customizing: "Customizing styles",
       testing: "Testing & architecture"
     },
     desc: {
       api: "Props for DateTimePicker and panels, keyboard UX, and pure date helpers.",
+      "yaml-spec": "Declarative config schema, runtime validation, and relative presets.",
       theming: "All --dtp-* CSS variables, 10 built-in presets, 5 variants, and dark mode.",
       customizing: "classNames prop, public [data-slot] selectors, and DayButton recipes.",
       testing: "Gherkin BDD specs, StrykerJS mutation results, and release pipeline."
@@ -339,6 +345,8 @@ const ko: SiteStrings = {
     tabPopover: "Popover",
     tabDialog: "외부 제어 모달",
     tabInline: "인라인 패널",
+    tabYaml: "YAML 스펙",
+    yamlLink: "YAML 스펙 가이드 →",
     docsLink: "전체 컴포넌트 API →",
     storybookLink: "Storybook 보기 →",
     copy: "복사",
@@ -390,12 +398,14 @@ const ko: SiteStrings = {
     edit: "GitHub에서 저장소 보기",
     navTitle: {
       api: "컴포넌트 API",
+      "yaml-spec": "YAML / JSON 스펙",
       theming: "테마와 다크 모드",
       customizing: "스타일 커스터마이징",
       testing: "테스트와 품질 검증"
     },
     desc: {
       api: "DateTimePicker 및 패널 Props, 키보드 동작, 순수 도메인 함수 명세.",
+      "yaml-spec": "선언형 설정 스키마, 런타임 검증, 상대 프리셋 가이드.",
       theming: "전체 --dtp-* CSS 변수, 10종 내장 프리셋, 5종 variant, 다크 모드.",
       customizing: "classNames prop, 공개 [data-slot] 선택자, DayButton 레시피.",
       testing: "Gherkin BDD 명세, StrykerJS 뮤테이션 결과, 릴리스 파이프라인."

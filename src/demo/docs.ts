@@ -950,6 +950,144 @@ const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: local
       }
     ]
   },
+  "yaml-spec": {
+    title: "Declarative YAML / JSON Spec",
+    summary:
+      "Define overlay mode, design tokens, label overrides, and relative presets as validated YAML or JSON using @blueheartsworkshop/date-time-core/spec (re-exported by @blueheartsworkshop/date-time-picker).",
+    sections: [
+      {
+        id: "overview",
+        heading: "Overview",
+        blocks: [
+          {
+            kind: "p",
+            text: "Both packages stay free of bundled YAML parsers. Parse YAML with your own parser (for example `yaml` or `js-yaml`) or use `JSON.parse`, then pass the result to `validateDateTimePickerSpec` or `resolveDateTimePickerSpec`."
+          },
+          {
+            kind: "code",
+            title: "picker-spec.yaml",
+            code: `# yaml-language-server: $schema=./node_modules/@blueheartsworkshop/date-time-core/schema/date-time-picker-spec.schema.json
+version: 1
+mode: popover
+design:
+  variant: soft
+  size: md
+  radius: lg
+  density: compact
+  theme: ocean
+  headerVariant: subtle
+  dayShape: rounded
+  motion: spring
+  orientation: horizontal
+labels:
+  confirm: Apply
+  cancel: Dismiss
+presets:
+  - id: tomorrow-morning
+    label: Tomorrow morning
+    offsetDays: 1
+    time: "09:00"
+  - id: plus-30m
+    label: In 30 minutes
+    offsetMinutes: 30`
+          }
+        ]
+      },
+      {
+        id: "api",
+        heading: "Exports & usage",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["Export", "Signature", "Purpose"],
+            rows: [
+              [
+                "`validateDateTimePickerSpec`",
+                "`(input: unknown) => DateTimePickerSpec`",
+                "Validates input and returns a normalized copy, or throws `DateTimePickerSpecError`."
+              ],
+              [
+                "`resolveDateTimePickerSpec`",
+                "`(input: unknown, referenceDate?: Date)`",
+                "Validates the spec and compiles relative `presets` into `{ id, label, getValue: () => Date }[]`."
+              ],
+              [
+                "`DateTimePickerSpecError`",
+                "`class extends Error { readonly issues }`",
+                "Reports all validation issues with `path`, `code`, and `message`."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "ConfiguredPicker.tsx",
+            code: `import {
+  DateTimePicker,
+  DateTimePickerSpecError,
+  resolveDateTimePickerSpec
+} from "@blueheartsworkshop/date-time-picker";
+import { parse } from "yaml"; // BYO YAML parser
+
+export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
+  try {
+    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
+    return (
+      <DateTimePicker
+        mode={mode}
+        {...design}
+        labels={labels}
+        presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
+      />
+    );
+  } catch (error) {
+    if (error instanceof DateTimePickerSpecError) {
+      console.error(error.issues);
+    }
+    throw error;
+  }
+}`
+          }
+        ]
+      },
+      {
+        id: "schema",
+        heading: "Top-level schema fields",
+        blocks: [
+          {
+            kind: "p",
+            text: "All top-level fields are optional (`additionalProperties: false`). The JSON Schema (Draft 2020-12) is shipped at `packages/core/schema/date-time-picker-spec.schema.json`."
+          },
+          {
+            kind: "table",
+            headers: ["Key", "Type / Values", "Notes"],
+            rows: [
+              ["`version`", "`1`", "Optional schema version literal."],
+              ["`mode`", "`popover` | `dialog` | `auto`", "Overlay display mode."],
+              [
+                "`design`",
+                "`DateTimeDesignSpec`",
+                "`variant`, `size`, `radius`, `density`, `theme`, `headerVariant`, `dayShape`, `motion`, `orientation`."
+              ],
+              [
+                "`labels`",
+                "`Record<string, string>`",
+                "Rejects `__proto__`, `constructor`, and `prototype`."
+              ],
+              [
+                "`presets`",
+                "`DateTimePresetSpec[]`",
+                "Unique non-empty `id`, non-empty `label`, optional `offsetDays`, `time` (`HH:mm`/`HH:mm:ss`), and `offsetMinutes`."
+              ]
+            ]
+          },
+          {
+            kind: "p",
+            text: "Relative presets capture `referenceDate ?? new Date()` once at resolution time, apply `Math.trunc(offsetDays)`, then local `time`, then elapsed `offsetMinutes`. Quote `time` values in YAML to keep them as strings."
+          }
+        ]
+      }
+    ]
+  },
   theming: {
     title: "Theming & dark mode",
     summary:
@@ -2260,6 +2398,144 @@ const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: local
 />
 <button type="button" on:click={() => picker.setMinute(30)}>:30</button>
 <p>{$picker.value?.toISOString()}</p>`
+          }
+        ]
+      }
+    ]
+  },
+  "yaml-spec": {
+    title: "선언형 YAML / JSON 스펙",
+    summary:
+      "@blueheartsworkshop/date-time-core/spec(@blueheartsworkshop/date-time-picker에서도 재노출)으로 오버레이 모드, 디자인 토큰, 라벨 오버라이드, 상대 프리셋을 검증된 YAML 또는 JSON으로 정의하세요.",
+    sections: [
+      {
+        id: "overview",
+        heading: "개요",
+        blocks: [
+          {
+            kind: "p",
+            text: "두 패키지 모두 내장 YAML 파서를 포함하지 않습니다. `yaml`이나 `js-yaml` 같은 별도 파서 또는 `JSON.parse`로 파싱한 뒤 `validateDateTimePickerSpec`이나 `resolveDateTimePickerSpec`에 전달하세요."
+          },
+          {
+            kind: "code",
+            title: "picker-spec.yaml",
+            code: `# yaml-language-server: $schema=./node_modules/@blueheartsworkshop/date-time-core/schema/date-time-picker-spec.schema.json
+version: 1
+mode: popover
+design:
+  variant: soft
+  size: md
+  radius: lg
+  density: compact
+  theme: ocean
+  headerVariant: subtle
+  dayShape: rounded
+  motion: spring
+  orientation: horizontal
+labels:
+  confirm: 적용
+  cancel: 닫기
+presets:
+  - id: tomorrow-morning
+    label: 내일 아침
+    offsetDays: 1
+    time: "09:00"
+  - id: plus-30m
+    label: 30분 뒤
+    offsetMinutes: 30`
+          }
+        ]
+      },
+      {
+        id: "api",
+        heading: "내보내기 및 사용법",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["내보내기", "시그니처", "설명"],
+            rows: [
+              [
+                "`validateDateTimePickerSpec`",
+                "`(input: unknown) => DateTimePickerSpec`",
+                "입력을 검증해 정규화된 복사본을 반환하며 실패 시 `DateTimePickerSpecError`를 던집니다."
+              ],
+              [
+                "`resolveDateTimePickerSpec`",
+                "`(input: unknown, referenceDate?: Date)`",
+                "스펙을 검증하고 상대 `presets`를 `{ id, label, getValue: () => Date }[]`로 컴파일합니다."
+              ],
+              [
+                "`DateTimePickerSpecError`",
+                "`class extends Error { readonly issues }`",
+                "모든 검증 오류를 `path`, `code`, `message`와 함께 `issues`에 담습니다."
+              ]
+            ]
+          },
+          {
+            kind: "code",
+            title: "ConfiguredPicker.tsx",
+            code: `import {
+  DateTimePicker,
+  DateTimePickerSpecError,
+  resolveDateTimePickerSpec
+} from "@blueheartsworkshop/date-time-picker";
+import { parse } from "yaml"; // 별도 설치한 YAML 파서
+
+export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
+  try {
+    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
+    return (
+      <DateTimePicker
+        mode={mode}
+        {...design}
+        labels={labels}
+        presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
+      />
+    );
+  } catch (error) {
+    if (error instanceof DateTimePickerSpecError) {
+      console.error(error.issues);
+    }
+    throw error;
+  }
+}`
+          }
+        ]
+      },
+      {
+        id: "schema",
+        heading: "최상위 스키마 필드",
+        blocks: [
+          {
+            kind: "p",
+            text: "모든 최상위 필드는 선택 사항(`additionalProperties: false`)입니다. JSON Schema(Draft 2020-12)는 `packages/core/schema/date-time-picker-spec.schema.json`에 포함되어 있습니다."
+          },
+          {
+            kind: "table",
+            headers: ["키", "타입 / 허용 값", "비고"],
+            rows: [
+              ["`version`", "`1`", "선택적 스키마 버전 리터럴."],
+              ["`mode`", "`popover` | `dialog` | `auto`", "오버레이 표시 모드."],
+              [
+                "`design`",
+                "`DateTimeDesignSpec`",
+                "`variant`, `size`, `radius`, `density`, `theme`, `headerVariant`, `dayShape`, `motion`, `orientation`."
+              ],
+              [
+                "`labels`",
+                "`Record<string, string>`",
+                "`__proto__`, `constructor`, `prototype` 키를 거부합니다."
+              ],
+              [
+                "`presets`",
+                "`DateTimePresetSpec[]`",
+                "고유한 비어 있지 않은 `id`, `label`, 선택적 `offsetDays`, `time`(`HH:mm`/`HH:mm:ss`), `offsetMinutes`."
+              ]
+            ]
+          },
+          {
+            kind: "p",
+            text: "상대 프리셋은 해석 시점에 `referenceDate ?? new Date()`를 한 번 캡처하고 `Math.trunc(offsetDays)`, 로컬 `time`, 경과 `offsetMinutes` 순으로 적용합니다. YAML의 `time` 값은 문자열로 유지되도록 따옴표로 감싸세요."
           }
         ]
       }

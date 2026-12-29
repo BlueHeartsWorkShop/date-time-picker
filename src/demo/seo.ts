@@ -27,6 +27,18 @@ export const docsSeo = {
         "DateTimePicker, DateTimeRangePicker, DateTimeMultiplePicker, TimePicker, DateTimeField의 React props, TypeScript 타입과 사용 예제를 확인하세요."
     }
   },
+  "yaml-spec": {
+    en: {
+      title: "Declarative YAML & JSON Spec | date-time-picker",
+      description:
+        "Define overlay mode, design tokens, labels, and relative presets with validated YAML/JSON specs and JSON Schema autocomplete."
+    },
+    ko: {
+      title: "선언형 YAML 및 JSON 스펙 | date-time-picker",
+      description:
+        "오버레이 모드, 디자인 토큰, 라벨, 상대 프리셋을 검증된 YAML/JSON 스펙과 JSON Schema 자동완성으로 정의하세요."
+    }
+  },
   theming: {
     en: {
       title: "Themes, CSS Variables & Dark Mode | date-time-picker",
