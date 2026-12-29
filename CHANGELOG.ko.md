@@ -35,6 +35,7 @@
 - `check:packages`를 새로운 워크스페이스 버전에 맞게 업데이트되었습니다.
 
 ### 수정
+
 - none.
 
 - 루트 및 `@blueheartsworkshop/date-time-core`(`0.1.2`)의 `getDateTimeBounds`에서 무효한 `minDate`/`maxDate`/`now`를 정리하고, `isTimeDisabled`/`isDateDisabled` 초입에 `Invalid Date` 가드 및 무효 경계 무시를 적용했습니다.
