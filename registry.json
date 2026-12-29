@@ -37,6 +37,26 @@
           "type": "registry:lib"
         },
         {
+          "path": "packages/core/src/spec/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/yaml.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/validator.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/compiler.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/index.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/components/ui/calendar.tsx",
           "type": "registry:ui"
         },
@@ -178,6 +198,26 @@
         },
         {
           "path": "src/lib/calendar-systems.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/yaml.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/validator.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/compiler.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "packages/core/src/spec/index.ts",
           "type": "registry:lib"
         },
         {

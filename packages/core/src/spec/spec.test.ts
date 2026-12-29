@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   type DateTimePickerDesignProps,
   type DateTimePickerMode,
+  parseDateTimePickerYaml as parseFromPicker,
   resolveDateTimePickerSpec as resolveFromPicker
 } from "../../../../src/index.js";
 import schema from "../../schema/date-time-picker-spec.schema.json";
@@ -9,6 +10,7 @@ import {
   type DateTimeDesignSpec,
   type DateTimePickerSpec,
   DateTimePickerSpecError,
+  parseDateTimePickerYaml,
   resolveDateTimePickerSpec,
   validateDateTimePickerSpec
 } from "../index.js";
@@ -166,5 +168,105 @@ describe("declarative picker specs", () => {
     Object.create({ mode: "dialog" })
   ])("rejects invalid spec values and unknown keys %j", (input) => {
     expect(() => validateDateTimePickerSpec(input)).toThrow(DateTimePickerSpecError);
+  });
+});
+
+describe("built-in zero-dependency YAML parser", () => {
+  const pickerYaml = `# yaml-language-server: $schema=./node_modules/@blueheartsworkshop/date-time-core/schema/date-time-picker-spec.schema.json
+---
+version: 1
+mode: dialog # inline comment
+design:
+  variant: "soft"
+  size: 'md'
+  radius: xl
+  density: compact
+  theme: ocean
+  headerVariant: subtle
+  dayShape: circle
+  motion: spring
+  orientation: vertical
+labels:
+  confirm: "Apply\\nNow"
+  cancel: 'Don''t save'
+presets:
+  - id: tomorrow
+    label: Tomorrow
+    offsetDays: 1
+    time: "09:30"
+  - id: plus-30m
+    label: In 30m
+    offsetMinutes: 30
+...
+`;
+
+  it("parses YAML strings and re-exports parseDateTimePickerYaml from root", () => {
+    expect(parseFromPicker).toBe(parseDateTimePickerYaml);
+    const parsed = parseDateTimePickerYaml(pickerYaml);
+    expect(parsed).toMatchObject({
+      version: 1,
+      mode: "dialog",
+      design: spec.design,
+      labels: { confirm: "Apply\nNow", cancel: "Don't save" },
+      presets: [
+        { id: "tomorrow", label: "Tomorrow", offsetDays: 1, time: "09:30" },
+        { id: "plus-30m", label: "In 30m", offsetMinutes: 30 }
+      ]
+    });
+  });
+
+  it("supports raw YAML strings directly in validateDateTimePickerSpec and resolveDateTimePickerSpec", () => {
+    const reference = new Date(2026, 11, 31, 18, 45);
+    expect(validateDateTimePickerSpec(pickerYaml).mode).toBe("dialog");
+
+    const resolved = resolveDateTimePickerSpec(pickerYaml, reference);
+    expect(resolved.mode).toBe("dialog");
+    expect(resolved.design).toEqual(spec.design);
+    expect(resolved.presets.map(({ getValue }) => getValue())).toEqual([
+      new Date(2027, 0, 1, 9, 30),
+      new Date(2026, 11, 31, 19, 15)
+    ]);
+  });
+
+  it("supports inline flow objects and arrays as well as CRLF line endings", () => {
+    const crlf =
+      'version: 1\r\nmode: popover\r\ndesign: { theme: "emerald", density: compact }\r\npresets: [{ id: "now", label: "Now" }]\r\n';
+    const resolved = resolveDateTimePickerSpec(crlf);
+    expect(resolved.mode).toBe("popover");
+    expect(resolved.design).toEqual({ theme: "emerald", density: "compact" });
+    expect(resolved.presets).toHaveLength(1);
+  });
+
+  it.each([
+    ["__proto__", "__proto__:\n  polluted: true"],
+    ["constructor", "design:\n  constructor: bad"],
+    ["prototype", "labels:\n  prototype: bad"],
+    ["inline __proto__", 'design: { "__proto__": { polluted: true } }']
+  ])("rejects prototype pollution key (%s) in YAML", (_label, yaml) => {
+    expect(() => parseDateTimePickerYaml(yaml)).toThrow(
+      expect.objectContaining({
+        issues: [expect.objectContaining({ code: "unsafe_key" })]
+      })
+    );
+  });
+
+  it.each([
+    ["empty document", "   \n# comment only\n"],
+    ["tab indentation", "design:\n\ttheme: ocean"],
+    ["duplicate key", "mode: popover\nmode: dialog"],
+    ["unterminated quote", 'mode: "popover'],
+    ["unterminated inline object", "design: { theme: ocean"],
+    ["unexpected indentation", "mode: popover\n  theme: ocean"],
+    ["missing colon", "mode popover"]
+  ])("rejects invalid YAML syntax (%s)", (_label, yaml) => {
+    expect(() => parseDateTimePickerYaml(yaml)).toThrow(DateTimePickerSpecError);
+  });
+
+  it("rejects non-string input in parseDateTimePickerYaml", () => {
+    expect(() => parseDateTimePickerYaml({} as unknown as string)).toThrow(
+      expect.objectContaining({
+        issues: [expect.objectContaining({ code: "invalid_type" })]
+      })
+    );
   });
 });

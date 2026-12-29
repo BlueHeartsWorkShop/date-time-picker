@@ -2,10 +2,12 @@ import {
   DateTimeController,
   type DateTimeControllerOptions,
   type DateTimeControllerState,
+  type DateTimePickerSpec,
   fromZonedWallDate,
   type Meridiem,
   normalizeToGranularity,
   parseDateTimeInput,
+  resolveDateTimePickerSpec,
   toDateTimeInputValue,
   toZonedWallDate
 } from "@blueheartsworkshop/date-time-core";
@@ -57,6 +59,36 @@ export function createDateTimePickerStore(
 export interface DateTimePickerActionParams extends DateTimeControllerOptions {
   /** Share state with a store; other options are then applied to that store. */
   store?: DateTimePickerStore;
+  /** Declarative YAML string or spec object (zero extra deps). */
+  spec?: string | DateTimePickerSpec;
+}
+
+const SPEC_DATA_ATTRS = [
+  "data-dtp-mode",
+  "data-dtp-variant",
+  "data-dtp-size",
+  "data-dtp-radius",
+  "data-dtp-density",
+  "data-dtp-theme",
+  "data-dtp-header-variant",
+  "data-dtp-day-shape",
+  "data-dtp-motion",
+  "data-dtp-orientation"
+] as const;
+
+function applySpecAttrs(node: HTMLElement, spec: string | DateTimePickerSpec | undefined): void {
+  for (const attr of SPEC_DATA_ATTRS) node.removeAttribute(attr);
+  if (spec === undefined) return;
+  const resolved = resolveDateTimePickerSpec(spec);
+  if (resolved.mode) node.setAttribute("data-dtp-mode", resolved.mode);
+  if (resolved.design) {
+    for (const [key, value] of Object.entries(resolved.design)) {
+      if (value !== undefined) {
+        const kebab = key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+        node.setAttribute(`data-dtp-${kebab}`, value);
+      }
+    }
+  }
 }
 
 export interface DateTimePickerActionReturn {
@@ -136,7 +168,8 @@ export function dateTimePicker(
   };
 
   const connect = () => {
-    const { store: shared, value, onChange: _onChange, ...options } = current;
+    const { store: shared, spec, value, onChange: _onChange, ...options } = current;
+    applySpecAttrs(node, spec);
     store = shared ?? createDateTimePickerStore({ ...options, value });
     if (shared) {
       shared.setOptions(options);
@@ -161,7 +194,8 @@ export function dateTimePicker(
         connect();
         return;
       }
-      const { store: _store, value, onChange: _onChange, ...options } = next;
+      const { store: _store, spec, value, onChange: _onChange, ...options } = next;
+      applySpecAttrs(node, spec);
       silent = true;
       try {
         store.setOptions(options);

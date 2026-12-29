@@ -90,10 +90,13 @@ for (const item of manifest.items) {
         : path.dirname(path.join(rootDir, file.path));
       const relSpec = spec.startsWith("@/") ? spec.slice(2) : spec;
       const resolvedBase = path.relative(rootDir, path.resolve(baseDir, relSpec));
+      const noJsExt = resolvedBase.replace(/\.js$/, "");
       const candidates = [
         resolvedBase,
         `${resolvedBase}.ts`,
         `${resolvedBase}.tsx`,
+        `${noJsExt}.ts`,
+        `${noJsExt}.tsx`,
         path.join(resolvedBase, "index.ts"),
         path.join(resolvedBase, "index.tsx")
       ];

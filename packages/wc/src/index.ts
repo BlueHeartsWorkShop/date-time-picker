@@ -1,6 +1,7 @@
 import {
   DateTimeController,
   type DateTimeControllerOptions,
+  type DateTimePickerSpec,
   generateHourOptions,
   generateMinuteOptions,
   getDisplayHour,
@@ -8,7 +9,8 @@ import {
   type HourCycle,
   type Meridiem,
   normalizeCalendarSystem,
-  padTwoDigits
+  padTwoDigits,
+  resolveDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-core";
 
 export interface DtpChangeDetail {
@@ -31,7 +33,7 @@ function withCurrent(values: number[], current: number): number[] {
 
 export class DtpTimePickerElement extends BaseElement {
   static get observedAttributes(): string[] {
-    return ["value", "locale", "calendar", "hour-cycle", "time-zone", "disabled"];
+    return ["value", "locale", "calendar", "hour-cycle", "time-zone", "disabled", "spec"];
   }
 
   /** Use `controller.setOptions()` for constraints such as `minDate` or `disabledTime`. */
@@ -47,7 +49,19 @@ export class DtpTimePickerElement extends BaseElement {
     }
   });
   private unsubscribe: (() => void) | undefined;
+  private rawSpec: string | DateTimePickerSpec | undefined;
+  private resolvedSpec: ReturnType<typeof resolveDateTimePickerSpec> | undefined;
   protected readonly withCalendar: boolean = false;
+
+  get spec(): string | DateTimePickerSpec | undefined {
+    return this.rawSpec;
+  }
+
+  set spec(value: string | DateTimePickerSpec | undefined) {
+    this.rawSpec = value;
+    this.resolvedSpec = value !== undefined ? resolveDateTimePickerSpec(value) : undefined;
+    if (this.isConnected) this.render();
+  }
 
   get value(): Date | null {
     const { value } = this.controller.getState();
@@ -59,11 +73,16 @@ export class DtpTimePickerElement extends BaseElement {
   }
 
   connectedCallback(): void {
-    // A `value` assigned before the element was upgraded shadows the accessor.
+    // Properties assigned before the element was upgraded shadow the accessors.
     if (Object.hasOwn(this, "value")) {
       const pending = (this as { value: Date | string | null }).value;
       delete (this as { value?: unknown }).value;
       this.value = pending;
+    }
+    if (Object.hasOwn(this, "spec")) {
+      const pending = (this as { spec: string | DateTimePickerSpec | undefined }).spec;
+      delete (this as { spec?: unknown }).spec;
+      this.spec = pending;
     }
     this.unsubscribe ??= this.controller.subscribe(() => this.render());
     this.render();
@@ -77,6 +96,10 @@ export class DtpTimePickerElement extends BaseElement {
   attributeChangedCallback(name: string, _previous: string | null, next: string | null): void {
     if (name === "value") {
       this.controller.setValue(parseValue(next));
+      return;
+    }
+    if (name === "spec") {
+      this.spec = next ?? undefined;
       return;
     }
     const options: Partial<DateTimeControllerOptions> = {};
@@ -94,9 +117,32 @@ export class DtpTimePickerElement extends BaseElement {
     const focused = this.contains(active) ? active?.getAttribute("data-dtp-key") : null;
 
     const root = this.el("div", { "data-dtp-root": "", role: "group" });
-    root.setAttribute("aria-label", this.withCalendar ? "Date and time" : "Time");
+    root.setAttribute(
+      "aria-label",
+      this.resolvedSpec?.labels?.dialogTitle ?? (this.withCalendar ? "Date and time" : "Time")
+    );
+    if (this.resolvedSpec?.mode) root.setAttribute("data-dtp-mode", this.resolvedSpec.mode);
+    if (this.resolvedSpec?.design) {
+      for (const [key, value] of Object.entries(this.resolvedSpec.design)) {
+        if (value !== undefined) {
+          const kebab = key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+          root.setAttribute(`data-dtp-${kebab}`, value);
+        }
+      }
+    }
     if (this.withCalendar) root.append(...this.renderCalendar());
     root.append(this.renderTime());
+    if (this.resolvedSpec && this.resolvedSpec.presets.length > 0) {
+      const presetBar = this.el("div", { "data-dtp-part": "presets" });
+      for (const preset of this.resolvedSpec.presets) {
+        const btn = this.button(`preset-${preset.id}`, preset.label, preset.label, () =>
+          this.controller.setValue(preset.getValue())
+        );
+        btn.setAttribute("data-preset-id", preset.id);
+        presetBar.append(btn);
+      }
+      root.append(presetBar);
+    }
     this.replaceChildren(root);
 
     if (focused) {
@@ -249,7 +295,11 @@ export class DtpTimePickerElement extends BaseElement {
         )
       );
     }
-    row.append(this.button("clear", "×", "Clear", () => this.controller.clear()));
+    row.append(
+      this.button("clear", "×", this.resolvedSpec?.labels?.clear ?? "Clear", () =>
+        this.controller.clear()
+      )
+    );
     return row;
   }
 }

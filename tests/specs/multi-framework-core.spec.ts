@@ -470,3 +470,76 @@ describe("Svelte adapter", () => {
     action.destroy();
   });
 });
+
+describe("multi-framework 1-prop YAML spec support", () => {
+  const pickerYaml = `
+version: 1
+mode: dialog
+design:
+  theme: ocean
+  density: compact
+presets:
+  - id: plus-30m
+    label: In 30m
+    offsetMinutes: 30
+`;
+
+  it("applies YAML spec in Vue DateTimePicker", async () => {
+    const value = ref<Date | null>(at(15));
+    const host = document.body.appendChild(document.createElement("div"));
+    const app = createApp({
+      render: () =>
+        h(DateTimePicker, {
+          spec: pickerYaml,
+          modelValue: value.value,
+          "onUpdate:modelValue": (next: Date | null) => {
+            value.value = next;
+          }
+        })
+    });
+    app.mount(host);
+
+    const root = host.querySelector("[data-dtp-root]");
+    expect(root?.getAttribute("data-dtp-mode")).toBe("dialog");
+    expect(root?.getAttribute("data-dtp-theme")).toBe("ocean");
+    expect(root?.getAttribute("data-dtp-density")).toBe("compact");
+
+    const preset = host.querySelector<HTMLButtonElement>('[data-preset-id="plus-30m"]');
+    expect(preset?.textContent).toBe("In 30m");
+    preset?.click();
+    await nextTick();
+    expect(value.value).toBeInstanceOf(Date);
+    app.unmount();
+  });
+
+  it("applies and clears YAML spec data attributes in Svelte action", () => {
+    const node = document.body.appendChild(document.createElement("div"));
+    const action = dateTimePicker(node, { spec: pickerYaml, now: NOW });
+
+    expect(node.getAttribute("data-dtp-mode")).toBe("dialog");
+    expect(node.getAttribute("data-dtp-theme")).toBe("ocean");
+    expect(node.getAttribute("data-dtp-density")).toBe("compact");
+
+    action.update({ now: NOW });
+    expect(node.getAttribute("data-dtp-mode")).toBeNull();
+    expect(node.getAttribute("data-dtp-theme")).toBeNull();
+    action.destroy();
+  });
+
+  it("applies YAML spec property and attribute in Web Component", () => {
+    defineDateTimePickerElements();
+    const element = document.createElement("dtp-date-time-picker");
+    element.setAttribute("spec", pickerYaml);
+    document.body.append(element);
+
+    const root = element.querySelector("[data-dtp-root]");
+    expect(root?.getAttribute("data-dtp-mode")).toBe("dialog");
+    expect(root?.getAttribute("data-dtp-theme")).toBe("ocean");
+    expect(root?.getAttribute("data-dtp-density")).toBe("compact");
+
+    const preset = element.querySelector<HTMLButtonElement>('[data-preset-id="plus-30m"]');
+    expect(preset?.textContent).toBe("In 30m");
+    preset?.click();
+    expect(element.value).toBeInstanceOf(Date);
+  });
+});

@@ -2,6 +2,18 @@
 
 `@blueheartsworkshop/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## [1.10.0] - 2026-12-29
+
+### 추가
+
+- `@blueheartsworkshop/date-time-core` (`0.3.0`)에 무의존성 내장 YAML 파서(`parseDateTimePickerYaml`)를 추가하고 `@blueheartsworkshop/date-time-core/spec` 및 `@blueheartsworkshop/date-time-picker`에서 재노출했습니다.
+- `validateDateTimePickerSpec`과 `resolveDateTimePickerSpec`에서 원본 YAML 문자열을 직접 파싱·검증할 수 있도록 지원했습니다.
+- React(`<DateTimePicker spec={pickerYaml} />`), Vue(`@blueheartsworkshop/date-time-picker-vue` `0.3.0`), Svelte(`@blueheartsworkshop/date-time-picker-svelte` `0.3.0`), Web Component(`@blueheartsworkshop/date-time-picker-wc` `0.3.0`) 어댑터에 1-prop `spec?: string | DateTimePickerSpec` 지원을 추가했습니다(명시적 prop이 `spec` 값을 덮어씁니다).
+
+### 변경
+
+- `docs/yaml-spec.md`, `docs/yaml-spec.ko.md`, `README.md`, `README.ko.md` 및 데모 문서/페이지를 추가 의존성 없는 1-prop YAML 워크플로 중심으로 개편했습니다.
+
 ## [1.8.3] - 2026-12-28
 
 ### 수정

@@ -961,7 +961,7 @@ const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: local
         blocks: [
           {
             kind: "p",
-            text: "Both packages stay free of bundled YAML parsers. Parse YAML with your own parser (for example `yaml` or `js-yaml`) or use `JSON.parse`, then pass the result to `validateDateTimePickerSpec` or `resolveDateTimePickerSpec`."
+            text: "1. Save `src/picker.yaml` next to your component → 2. `<DateTimePicker spec={pickerYaml} />` (zero extra deps). A built-in zero-dependency YAML parser handles raw YAML strings directly."
           },
           {
             kind: "code",
@@ -1002,49 +1002,35 @@ presets:
             headers: ["Export", "Signature", "Purpose"],
             rows: [
               [
+                "`parseDateTimePickerYaml`",
+                "`(yaml: string) => DateTimePickerSpec`",
+                "Parses and validates a raw YAML string using the built-in zero-dependency parser."
+              ],
+              [
                 "`validateDateTimePickerSpec`",
                 "`(input: unknown) => DateTimePickerSpec`",
-                "Validates input and returns a normalized copy, or throws `DateTimePickerSpecError`."
+                "Validates a raw YAML string or plain object and returns a normalized copy, or throws `DateTimePickerSpecError`."
               ],
               [
                 "`resolveDateTimePickerSpec`",
                 "`(input: unknown, referenceDate?: Date)`",
-                "Validates the spec and compiles relative `presets` into `{ id, label, getValue: () => Date }[]`."
+                "Parses (if string), validates the spec, and compiles relative `presets` into `{ id, label, getValue: () => Date }[]`."
               ],
               [
                 "`DateTimePickerSpecError`",
                 "`class extends Error { readonly issues }`",
-                "Reports all validation issues with `path`, `code`, and `message`."
+                "Reports all parse and validation issues with `path`, `code`, and `message`."
               ]
             ]
           },
           {
             kind: "code",
             title: "ConfiguredPicker.tsx",
-            code: `import {
-  DateTimePicker,
-  DateTimePickerSpecError,
-  resolveDateTimePickerSpec
-} from "@blueheartsworkshop/date-time-picker";
-import { parse } from "yaml"; // BYO YAML parser
+            code: `import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
 
-export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
-  try {
-    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
-    return (
-      <DateTimePicker
-        mode={mode}
-        {...design}
-        labels={labels}
-        presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
-      />
-    );
-  } catch (error) {
-    if (error instanceof DateTimePickerSpecError) {
-      console.error(error.issues);
-    }
-    throw error;
-  }
+export function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
 }`
           }
         ]
@@ -2414,7 +2400,7 @@ const { formatted, grid, selectDate } = useDateTimePicker(() => ({ locale: local
         blocks: [
           {
             kind: "p",
-            text: "두 패키지 모두 내장 YAML 파서를 포함하지 않습니다. `yaml`이나 `js-yaml` 같은 별도 파서 또는 `JSON.parse`로 파싱한 뒤 `validateDateTimePickerSpec`이나 `resolveDateTimePickerSpec`에 전달하세요."
+            text: "1. 컴포넌트 옆에 `src/picker.yaml` 저장 → 2. `<DateTimePicker spec={pickerYaml} />` (추가 의존성 0개). 내장 무의존성 YAML 파서가 원본 YAML 문자열을 직접 처리합니다."
           },
           {
             kind: "code",
@@ -2455,49 +2441,35 @@ presets:
             headers: ["내보내기", "시그니처", "설명"],
             rows: [
               [
+                "`parseDateTimePickerYaml`",
+                "`(yaml: string) => DateTimePickerSpec`",
+                "내장 무의존성 파서로 원본 YAML 문자열을 파싱·검증합니다."
+              ],
+              [
                 "`validateDateTimePickerSpec`",
                 "`(input: unknown) => DateTimePickerSpec`",
-                "입력을 검증해 정규화된 복사본을 반환하며 실패 시 `DateTimePickerSpecError`를 던집니다."
+                "원본 YAML 문자열 또는 일반 객체를 검증해 정규화된 복사본을 반환하며 실패 시 `DateTimePickerSpecError`를 던집니다."
               ],
               [
                 "`resolveDateTimePickerSpec`",
                 "`(input: unknown, referenceDate?: Date)`",
-                "스펙을 검증하고 상대 `presets`를 `{ id, label, getValue: () => Date }[]`로 컴파일합니다."
+                "문자열이면 파싱 후 스펙을 검증하고 상대 `presets`를 `{ id, label, getValue: () => Date }[]`로 컴파일합니다."
               ],
               [
                 "`DateTimePickerSpecError`",
                 "`class extends Error { readonly issues }`",
-                "모든 검증 오류를 `path`, `code`, `message`와 함께 `issues`에 담습니다."
+                "모든 파싱·검증 오류를 `path`, `code`, `message`와 함께 `issues`에 담습니다."
               ]
             ]
           },
           {
             kind: "code",
             title: "ConfiguredPicker.tsx",
-            code: `import {
-  DateTimePicker,
-  DateTimePickerSpecError,
-  resolveDateTimePickerSpec
-} from "@blueheartsworkshop/date-time-picker";
-import { parse } from "yaml"; // 별도 설치한 YAML 파서
+            code: `import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
 
-export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
-  try {
-    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
-    return (
-      <DateTimePicker
-        mode={mode}
-        {...design}
-        labels={labels}
-        presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
-      />
-    );
-  } catch (error) {
-    if (error instanceof DateTimePickerSpecError) {
-      console.error(error.issues);
-    }
-    throw error;
-  }
+export function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
 }`
           }
         ]

@@ -2,9 +2,18 @@
 
 # 선언형 YAML / JSON 스펙
 
-`@blueheartsworkshop/date-time-core/spec`(`@blueheartsworkshop/date-time-picker`에서도 재노출)을 사용하면 오버레이 모드, 디자인 토큰, 번역 라벨 오버라이드, 상대 날짜 프리셋을 검증된 YAML 또는 JSON으로 정의할 수 있습니다.
+**1. 컴포넌트 옆에 `src/picker.yaml` 저장 → 2. `<DateTimePicker spec={pickerYaml} />` (추가 의존성 0개)**
 
-> **내장 YAML 파서 없음.** 두 패키지 모두 YAML 런타임 의존성을 포함하지 않습니다. YAML은 `yaml`이나 `js-yaml` 같은 애플리케이션의 파서로, JSON은 `JSON.parse`로 파싱한 뒤 검증·해석 함수에 전달하세요.
+`@blueheartsworkshop/date-time-core/spec`(`@blueheartsworkshop/date-time-picker`에서도 재노출)을 사용하면 오버레이 모드, 디자인 토큰, 번역 라벨 오버라이드, 상대 날짜 프리셋을 YAML 파일 하나로 선언할 수 있습니다. 무의존성 YAML 파서가 내장되어 있으므로 원본 YAML 문자열을 `spec`, `parseDateTimePickerYaml`, `validateDateTimePickerSpec`, `resolveDateTimePickerSpec`에 바로 전달하세요.
+
+```tsx
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
+
+export function AppointmentPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
+}
+```
 
 ## 내보내기 (Exports)
 
@@ -17,6 +26,7 @@ import {
   type DateTimePickerSpec,
   DateTimePickerSpecError,
   type DateTimePresetSpec,
+  parseDateTimePickerYaml,
   type ResolvedDateTimePreset,
   resolveDateTimePickerSpec,
   type SpecValidationIssue,
@@ -27,6 +37,7 @@ import {
 import {
   DateTimePicker,
   DateTimePickerSpecError,
+  parseDateTimePickerYaml,
   resolveDateTimePickerSpec,
   validateDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-picker";
@@ -34,9 +45,10 @@ import {
 
 | 내보내기                     | 시그니처                                                                     | 설명                                                                                                                     |
 | ---------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `validateDateTimePickerSpec` | `(input: unknown) => DateTimePickerSpec`                                     | 알 수 없는 입력을 검증해 정규화된 복사본을 반환하며, 실패 시 `DateTimePickerSpecError`를 던집니다.                       |
-| `resolveDateTimePickerSpec`  | `(input: unknown, referenceDate?: Date) => { ...spec, mode?, presets }`      | 스펙을 검증하고 상대 `presets`를 `{ id, label, getValue: () => Date }[]`로 컴파일합니다.                                 |
-| `DateTimePickerSpecError`    | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`    | 검증 실패 시 모든 문제를 `issues`에 담아 던지는 오류 클래스입니다.                                                       |
+| `parseDateTimePickerYaml`    | `(yaml: string) => DateTimePickerSpec`                                       | 내장 무의존성 파서로 YAML 문자열을 파싱·검증하며, 실패 시 `DateTimePickerSpecError`를 던집니다.                          |
+| `validateDateTimePickerSpec` | `(input: unknown) => DateTimePickerSpec`                                     | 원본 YAML 문자열 또는 일반 객체를 검증해 정규화된 복사본을 반환하며, 실패 시 `DateTimePickerSpecError`를 던집니다.       |
+| `resolveDateTimePickerSpec`  | `(input: unknown, referenceDate?: Date) => { ...spec, mode?, presets }`      | 문자열이면 파싱 후 검증하고 상대 `presets`를 `{ id, label, getValue: () => Date }[]`로 컴파일합니다.                     |
+| `DateTimePickerSpecError`    | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`    | 파싱·검증 실패 시 모든 문제를 `issues`에 담아 던지는 오류 클래스입니다.                                                  |
 | `DateTimePickerSpec`         | `interface`                                                                  | 최상위 직렬화 가능 스펙 타입.                                                                                            |
 | `DateTimeDesignSpec`         | `type`                                                                       | 디자인 옵션 타입(`variant`, `size`, `radius`, `density`, `theme`, `headerVariant`, `dayShape`, `motion`, `orientation`). |
 | `DateTimePresetSpec`         | `interface`                                                                  | 원본 상대 프리셋 항목(`id`, `label`, `offsetDays?`, `offsetMinutes?`, `time?`).                                          |
@@ -76,17 +88,31 @@ YAML에서 `time` 값(`"09:00"` 등)은 파서가 60진수 숫자로 해석하�
 
 ## 로드, 검증, 해석
 
+### 1-prop 사용법 (권장)
+
+원본 YAML 문자열(또는 스펙 객체)을 `spec` prop에 바로 전달하세요. 명시적으로 지정한 prop이 `spec` 값을 덮어씁니다:
+
+```tsx
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
+
+export function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} theme="rose" />;
+}
+```
+
+### 수동 해석 및 오류 처리
+
 ```tsx
 import {
   DateTimePicker,
   DateTimePickerSpecError,
   resolveDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-picker";
-import { parse } from "yaml"; // 별도 설치한 YAML 파서
 
 export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
   try {
-    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
+    const { mode, design, labels, presets } = resolveDateTimePickerSpec(yamlText);
 
     return (
       <DateTimePicker

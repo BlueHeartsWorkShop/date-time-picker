@@ -6,6 +6,8 @@ import {
   type SpecValidationIssue
 } from "./types.js";
 
+import { parseYamlDocument } from "./yaml.js";
+
 type ReportIssue = (path: string, code: string, message: string) => void;
 
 const unsafeKeys = new Set(["__proto__", "constructor", "prototype"]);
@@ -123,11 +125,12 @@ function validatePresets(input: unknown, report: ReportIssue) {
 }
 
 export function validateDateTimePickerSpec(input: unknown): DateTimePickerSpec {
+  const candidate = typeof input === "string" ? parseYamlDocument(input) : input;
   const issues: SpecValidationIssue[] = [];
   const report: ReportIssue = (path, code, message) => {
     issues.push({ path, code, message });
   };
-  const spec = readRecord(input, "$", report, specKeys);
+  const spec = readRecord(candidate, "$", report, specKeys);
   if (!spec) throw new DateTimePickerSpecError(issues);
 
   if (Object.hasOwn(spec, "version") && spec.version !== 1) {

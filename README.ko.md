@@ -95,7 +95,8 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 
 ## YAML 및 JSON 설정
 
-선언형 설정으로 디자인 옵션, 번역 라벨, 상대 날짜 프리셋을 지정할 수 있습니다.
+**1. 컴포넌트 옆에 `src/picker.yaml` 저장 → 2. `<DateTimePicker spec={pickerYaml} />` (추가 의존성 0개)**
+
 자세한 내용은 [YAML 스펙 가이드](docs/yaml-spec.ko.md) ([English](docs/yaml-spec.md))와
 `packages/core/schema/date-time-picker-spec.schema.json`의
 [JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)를 참고하세요.
@@ -115,24 +116,14 @@ presets:
     time: "09:00"
 ```
 
-YAML은 애플리케이션의 파서로, JSON은 `JSON.parse`로 파싱하세요. 두 패키지에서
-`validateDateTimePickerSpec`과 `resolveDateTimePickerSpec`을 가져올 수 있으며,
-core는 `@blueheartsworkshop/date-time-core/spec` 경로도 제공합니다.
-설정이 잘못되면 `DateTimePickerSpecError`의 `issues`에서 필드 경로를 확인할 수 있습니다.
+무의존성 YAML 파서가 내장되어 있으므로 원본 YAML 문자열을 `spec` prop에 바로 전달하거나(명시적 prop이 스펙 값을 덮어씁니다), `@blueheartsworkshop/date-time-core/spec`에서 `parseDateTimePickerYaml`, `validateDateTimePickerSpec`, `resolveDateTimePickerSpec`을 호출하세요. 설정이 잘못되면 `DateTimePickerSpecError`의 `issues`에서 필드 경로를 확인할 수 있습니다.
 
 ```tsx
-import { DateTimePicker, resolveDateTimePickerSpec } from "@blueheartsworkshop/date-time-picker";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
 
-function ConfiguredPicker({ config }: { config: unknown }) {
-  const { mode, design, labels, presets } = resolveDateTimePickerSpec(config);
-  return (
-    <DateTimePicker
-      mode={mode}
-      {...design}
-      labels={labels}
-      presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
-    />
-  );
+function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
 }
 ```
 

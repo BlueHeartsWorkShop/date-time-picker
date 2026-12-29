@@ -5,6 +5,7 @@ import {
   type DateTimeControllerOptions,
   type DateTimeControllerState,
   type DateTimeGranularity,
+  type DateTimePickerSpec,
   generateHourOptions,
   generateMinuteOptions,
   getDisplayHour,
@@ -12,7 +13,8 @@ import {
   type HourCycle,
   type LocaleInput,
   type Meridiem,
-  padTwoDigits
+  padTwoDigits,
+  resolveDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-core";
 import {
   computed,
@@ -103,6 +105,7 @@ export function useDateTimePicker(
 
 const pickerProps = {
   modelValue: { type: null as unknown as PropType<Date | null>, default: null },
+  spec: { type: [String, Object] as PropType<string | DateTimePickerSpec> },
   locale: { type: [String, Object] as PropType<LocaleInput> },
   calendar: { type: String as PropType<CalendarSystem> },
   numerals: { type: String as PropType<CalendarNumerals> },
@@ -133,8 +136,26 @@ function createPicker(name: string, withCalendar: boolean) {
         emit("update:modelValue", value);
         emit("change", value);
       };
+      const resolvedSpec = computed(() =>
+        props.spec !== undefined ? resolveDateTimePickerSpec(props.spec) : undefined
+      );
+      const specAttrs = computed(() => {
+        const current = resolvedSpec.value;
+        if (!current) return {};
+        const attrs: Record<string, string | undefined> = {};
+        if (current.mode) attrs["data-dtp-mode"] = current.mode;
+        if (current.design) {
+          for (const [key, value] of Object.entries(current.design)) {
+            if (value !== undefined) {
+              const kebab = key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+              attrs[`data-dtp-${kebab}`] = value;
+            }
+          }
+        }
+        return attrs;
+      });
       const picker = useDateTimePicker(() => {
-        const { modelValue, ...rest } = props;
+        const { modelValue, spec: _spec, ...rest } = props;
         const defined: Partial<DateTimeControllerOptions> = {};
         for (const [key, val] of Object.entries(rest)) {
           if (val !== undefined) (defined as Record<string, unknown>)[key] = val;
@@ -277,8 +298,22 @@ function createPicker(name: string, withCalendar: boolean) {
                 (value) => controller.toggleMeridiem(value as Meridiem)
               )
             : null,
-          button("Clear", "×", () => controller.clear())
+          button(resolvedSpec.value?.labels?.clear ?? "Clear", "×", () => controller.clear())
         ]);
+      };
+
+      const renderPresets = () => {
+        const presets = resolvedSpec.value?.presets;
+        if (!presets || presets.length === 0) return null;
+        return h(
+          "div",
+          { "data-dtp-part": "presets" },
+          presets.map((preset) =>
+            button(preset.label, preset.label, () => controller.setValue(preset.getValue()), {
+              "data-preset-id": preset.id
+            })
+          )
+        );
       };
 
       return () => {
@@ -289,11 +324,14 @@ function createPicker(name: string, withCalendar: boolean) {
           {
             "data-dtp-root": "",
             role: "group",
-            "aria-label": withCalendar ? "Date and time" : "Time"
+            "aria-label":
+              resolvedSpec.value?.labels?.dialogTitle ?? (withCalendar ? "Date and time" : "Time"),
+            ...specAttrs.value
           },
           [
             ...(withCalendar ? renderCalendar() : []),
-            withCalendar && props.granularity === "day" ? null : renderTime()
+            withCalendar && props.granularity === "day" ? null : renderTime(),
+            renderPresets()
           ]
         );
       };

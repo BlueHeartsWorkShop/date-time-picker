@@ -29,6 +29,10 @@ import {
   isValidDate
 } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
+import {
+  type DateTimePickerSpec,
+  resolveDateTimePickerSpec
+} from "../../../packages/core/src/spec/index.js";
 import { DateTimeField } from "./date-time-field";
 import {
   type DateTimePickerClassNames,
@@ -72,6 +76,8 @@ export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
 }
 
 export interface DateTimePickerProps extends DateTimePickerDesignProps {
+  /** Declarative YAML string or spec object (zero extra deps). Explicit props override spec fields. */
+  spec?: string | DateTimePickerSpec;
   id?: string;
   name?: string;
   required?: boolean;
@@ -132,6 +138,7 @@ export interface DateTimePickerProps extends DateTimePickerDesignProps {
 }
 
 export function DateTimePicker({
+  spec,
   id,
   name,
   required,
@@ -143,7 +150,7 @@ export function DateTimePicker({
   value,
   defaultValue = null,
   onChange,
-  mode = "popover",
+  mode,
   desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY,
   open,
   defaultOpen = false,
@@ -200,21 +207,35 @@ export function DateTimePicker({
   classNames
 }: DateTimePickerProps) {
   const defaults = resolveDefaultLabels(locale);
+  const resolvedSpec = React.useMemo(
+    () => (spec !== undefined ? resolveDateTimePickerSpec(spec, nowProvider()) : undefined),
+    [spec, nowProvider]
+  );
+  const effectiveMode = mode ?? resolvedSpec?.mode ?? "popover";
+  const effectiveLabels =
+    resolvedSpec?.labels || labels
+      ? ({ ...resolvedSpec?.labels, ...labels } as DateTimePickerLabels)
+      : undefined;
+  const effectivePresets =
+    presets ??
+    (resolvedSpec && resolvedSpec.presets.length > 0
+      ? resolvedSpec.presets.map(({ label, getValue }) => ({ label, value: getValue }))
+      : undefined);
   const resolvedDir = dir ?? getLocaleDirection(locale);
   const resolvedPlaceholder = placeholder ?? defaults.placeholder;
   const resolvedGranularity: DateTimeGranularity = showSeconds ? "second" : granularity;
   const needsPanelConfirmation = needConfirm ?? true;
   const isLocked = disabled || readOnly;
   const designProps: DateTimePickerDesignProps = {
-    theme,
-    density,
-    variant,
-    headerVariant,
-    dayShape,
-    size,
-    radius,
-    orientation,
-    motion
+    theme: theme ?? resolvedSpec?.design?.theme,
+    density: density ?? resolvedSpec?.design?.density,
+    variant: variant ?? resolvedSpec?.design?.variant,
+    headerVariant: headerVariant ?? resolvedSpec?.design?.headerVariant,
+    dayShape: dayShape ?? resolvedSpec?.design?.dayShape,
+    size: size ?? resolvedSpec?.design?.size,
+    radius: radius ?? resolvedSpec?.design?.radius,
+    orientation: orientation ?? resolvedSpec?.design?.orientation,
+    motion: motion ?? resolvedSpec?.design?.motion
   };
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
@@ -241,7 +262,7 @@ export function DateTimePicker({
   const isOpenControlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState<boolean>(defaultOpen);
   const isOpen = isOpenControlled ? open : uncontrolledOpen;
-  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery, isOpen);
+  const resolvedMode = useResolvedOverlayMode(effectiveMode, desktopModeMediaQuery, isOpen);
   useOnPickerClose(isOpen, onClose);
 
   const setOpenState = (nextOpen: boolean) => {
@@ -348,7 +369,7 @@ export function DateTimePicker({
       variant="ghost"
       size="icon"
       disabled={disabled}
-      aria-label={labels?.openPicker ?? defaults.openPicker}
+      aria-label={effectiveLabels?.openPicker ?? defaults.openPicker}
       data-slot="date-time-picker-trigger"
       className="size-7 shrink-0"
     >
@@ -409,16 +430,16 @@ export function DateTimePicker({
       quickJump={quickJump}
       disabledDate={disabledDate}
       disabledTime={disabledTime}
-      presets={presets}
+      presets={effectivePresets}
       presetLayout={presetLayout}
       showActions={needsPanelConfirmation}
       components={components}
-      labels={labels}
+      labels={effectiveLabels}
       nowProvider={nowProvider}
-      headerVariant={headerVariant}
-      dayShape={dayShape}
-      orientation={orientation}
-      motion={motion}
+      headerVariant={designProps.headerVariant}
+      dayShape={designProps.dayShape}
+      orientation={designProps.orientation}
+      motion={designProps.motion}
       classNames={classNames}
     />
   );
@@ -472,7 +493,7 @@ export function DateTimePicker({
             dir={resolvedDir}
             dateOrder={dateOrder}
             calendar={calendar}
-            labels={labels}
+            labels={effectiveLabels}
             timeZone={timeZone}
             showTimeZone={showTimeZone}
             disabled={disabled}
@@ -489,7 +510,7 @@ export function DateTimePicker({
             <button
               type="button"
               data-slot="date-time-picker-clear"
-              aria-label={labels?.clear ?? defaults.clear}
+              aria-label={effectiveLabels?.clear ?? defaults.clear}
               onClick={handleClear}
               className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] hover:bg-[var(--dtp-hover-bg,var(--accent))]"
             >
@@ -516,7 +537,7 @@ export function DateTimePicker({
           <button
             type="button"
             data-slot="date-time-picker-clear"
-            aria-label={labels?.clear ?? defaults.clear}
+            aria-label={effectiveLabels?.clear ?? defaults.clear}
             onClick={handleClear}
             className={cn(styles.clearButton, classNames?.clearButton)}
           >
@@ -536,16 +557,16 @@ export function DateTimePicker({
             onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
             dir={resolvedDir}
             showCloseButton={false}
-            closeLabel={labels?.close ?? defaults.close}
+            closeLabel={effectiveLabels?.close ?? defaults.close}
             {...designAttrs}
             style={style}
             className={cn(styles.dialogContent, designClasses, classNames?.content)}
           >
             <DialogTitle className="sr-only">
-              {labels?.dialogTitle ?? defaults.dialogTitle}
+              {effectiveLabels?.dialogTitle ?? defaults.dialogTitle}
             </DialogTitle>
             <DialogDescription className="sr-only">
-              {labels?.dialogDescription ?? defaults.dialogDescription}
+              {effectiveLabels?.dialogDescription ?? defaults.dialogDescription}
             </DialogDescription>
             <div data-slot="date-time-picker-content" className="contents">
               {panelElement}
@@ -563,7 +584,7 @@ export function DateTimePicker({
         <PopoverContent
           onEscapeKeyDown={quickJump ? keepOverlayOpenForQuickJump : undefined}
           dir={resolvedDir}
-          aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
+          aria-label={effectiveLabels?.dialogTitle ?? defaults.dialogTitle}
           {...designAttrs}
           style={style}
           className={cn(styles.popoverContent, designClasses, classNames?.content)}

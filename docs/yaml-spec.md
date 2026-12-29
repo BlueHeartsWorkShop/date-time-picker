@@ -2,9 +2,18 @@
 
 # Declarative YAML / JSON Spec
 
-Use `@blueheartsworkshop/date-time-core/spec` (also re-exported from `@blueheartsworkshop/date-time-picker`) to define overlay mode, design tokens, localized label overrides, and relative presets as validated YAML or JSON.
+**1. Save `src/picker.yaml` next to your component → 2. `<DateTimePicker spec={pickerYaml} />` (zero extra deps)**
 
-> **No bundled YAML parser.** Both packages stay free of YAML runtime dependencies. Parse YAML with your application's parser (for example `yaml` or `js-yaml`), or use `JSON.parse` for JSON, then pass the parsed object to the validation and resolution functions.
+Use `@blueheartsworkshop/date-time-core/spec` (also re-exported from `@blueheartsworkshop/date-time-picker`) to define overlay mode, design tokens, localized label overrides, and relative presets in a single YAML file. A zero-dependency YAML parser is built in — pass the raw YAML string straight to `spec`, `parseDateTimePickerYaml`, `validateDateTimePickerSpec`, or `resolveDateTimePickerSpec`.
+
+```tsx
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
+
+export function AppointmentPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
+}
+```
 
 ## Exports
 
@@ -17,6 +26,7 @@ import {
   type DateTimePickerSpec,
   DateTimePickerSpecError,
   type DateTimePresetSpec,
+  parseDateTimePickerYaml,
   type ResolvedDateTimePreset,
   resolveDateTimePickerSpec,
   type SpecValidationIssue,
@@ -27,6 +37,7 @@ import {
 import {
   DateTimePicker,
   DateTimePickerSpecError,
+  parseDateTimePickerYaml,
   resolveDateTimePickerSpec,
   validateDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-picker";
@@ -34,9 +45,10 @@ import {
 
 | Export                       | Signature                                                                    | Purpose                                                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `validateDateTimePickerSpec` | `(input: unknown) => DateTimePickerSpec`                                     | Validates untrusted input and returns a normalized copy, or throws `DateTimePickerSpecError`.                                 |
-| `resolveDateTimePickerSpec`  | `(input: unknown, referenceDate?: Date) => { ...spec, mode?, presets }`      | Validates the spec and compiles relative `presets` into `{ id, label, getValue: () => Date }[]`.                              |
-| `DateTimePickerSpecError`    | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`    | Thrown on validation failure with every problem recorded in `issues`.                                                         |
+| `parseDateTimePickerYaml`    | `(yaml: string) => DateTimePickerSpec`                                       | Parses and validates a raw YAML string with the built-in zero-dependency parser, or throws `DateTimePickerSpecError`.         |
+| `validateDateTimePickerSpec` | `(input: unknown) => DateTimePickerSpec`                                     | Validates a raw YAML string or plain object and returns a normalized copy, or throws `DateTimePickerSpecError`.               |
+| `resolveDateTimePickerSpec`  | `(input: unknown, referenceDate?: Date) => { ...spec, mode?, presets }`      | Parses (if string), validates, and compiles relative `presets` into `{ id, label, getValue: () => Date }[]`.                  |
+| `DateTimePickerSpecError`    | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`    | Thrown on parse or validation failure with every problem recorded in `issues`.                                                |
 | `DateTimePickerSpec`         | `interface`                                                                  | Top-level serializable spec type.                                                                                             |
 | `DateTimeDesignSpec`         | `type`                                                                       | Design token options (`variant`, `size`, `radius`, `density`, `theme`, `headerVariant`, `dayShape`, `motion`, `orientation`). |
 | `DateTimePresetSpec`         | `interface`                                                                  | Raw relative preset entry (`id`, `label`, `offsetDays?`, `offsetMinutes?`, `time?`).                                          |
@@ -76,17 +88,31 @@ Quote `time` values in YAML (such as `"09:00"`) so YAML parsers preserve them as
 
 ## Loading, Validating, and Resolving
 
+### 1-prop usage (recommended)
+
+Pass a raw YAML string (or spec object) directly to `spec`. Explicit props override matching fields from `spec`:
+
+```tsx
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
+
+export function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} theme="rose" />;
+}
+```
+
+### Manual resolution with error handling
+
 ```tsx
 import {
   DateTimePicker,
   DateTimePickerSpecError,
   resolveDateTimePickerSpec
 } from "@blueheartsworkshop/date-time-picker";
-import { parse } from "yaml"; // BYO YAML parser
 
 export function ConfiguredPicker({ yamlText }: { yamlText: string }) {
   try {
-    const { mode, design, labels, presets } = resolveDateTimePickerSpec(parse(yamlText));
+    const { mode, design, labels, presets } = resolveDateTimePickerSpec(yamlText);
 
     return (
       <DateTimePicker

@@ -105,8 +105,9 @@ import { isDateTimeDisabled, fromZonedWallDate } from "@blueheartsworkshop/date-
 
 ## YAML and JSON configuration
 
-Use a declarative spec for design options, localized labels, and relative presets. See the full
-[YAML Spec guide](docs/yaml-spec.md) ([한국어](docs/yaml-spec.ko.md)) and the
+**1. Save `src/picker.yaml` next to your component → 2. `<DateTimePicker spec={pickerYaml} />` (zero extra deps)**
+
+See the full [YAML Spec guide](docs/yaml-spec.md) ([한국어](docs/yaml-spec.ko.md)) and the
 [JSON Schema](packages/core/schema/date-time-picker-spec.schema.json)
 at `packages/core/schema/date-time-picker-spec.schema.json`.
 
@@ -125,24 +126,14 @@ presets:
     time: "09:00"
 ```
 
-Parse YAML with your application's parser, or use `JSON.parse` for JSON. Both packages export
-`validateDateTimePickerSpec` and `resolveDateTimePickerSpec`. The core package also exposes them
-at `@blueheartsworkshop/date-time-core/spec`. Invalid input throws `DateTimePickerSpecError`
-with field paths in `issues`.
+A zero-dependency YAML parser is built in — pass the raw YAML string directly to `spec` (explicit props override spec fields), or call `parseDateTimePickerYaml`, `validateDateTimePickerSpec`, or `resolveDateTimePickerSpec` from `@blueheartsworkshop/date-time-core/spec`. Invalid input throws `DateTimePickerSpecError` with field paths in `issues`.
 
 ```tsx
-import { DateTimePicker, resolveDateTimePickerSpec } from "@blueheartsworkshop/date-time-picker";
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
 
-function ConfiguredPicker({ config }: { config: unknown }) {
-  const { mode, design, labels, presets } = resolveDateTimePickerSpec(config);
-  return (
-    <DateTimePicker
-      mode={mode}
-      {...design}
-      labels={labels}
-      presets={presets.map(({ label, getValue }) => ({ label, value: getValue }))}
-    />
-  );
+function ConfiguredPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
 }
 ```
 

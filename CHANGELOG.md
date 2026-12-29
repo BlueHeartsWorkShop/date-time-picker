@@ -2,6 +2,18 @@
 
 All notable changes to `@blueheartsworkshop/date-time-picker` are documented in this file.
 
+## [1.10.0] - 2026-12-29
+
+### Added
+
+- Built-in zero-dependency YAML parser (`parseDateTimePickerYaml`) in `@blueheartsworkshop/date-time-core` (`0.3.0`), re-exported from `@blueheartsworkshop/date-time-core/spec` and `@blueheartsworkshop/date-time-picker`.
+- Direct raw YAML string support in `validateDateTimePickerSpec` and `resolveDateTimePickerSpec`.
+- 1-prop `spec?: string | DateTimePickerSpec` support across React (`<DateTimePicker spec={pickerYaml} />`), Vue (`@blueheartsworkshop/date-time-picker-vue` `0.3.0`), Svelte (`@blueheartsworkshop/date-time-picker-svelte` `0.3.0`), and Web Component (`@blueheartsworkshop/date-time-picker-wc` `0.3.0`) adapters, with explicit props overriding `spec` fields.
+
+### Changed
+
+- Updated `docs/yaml-spec.md`, `docs/yaml-spec.ko.md`, `README.md`, `README.ko.md`, and the demo docs/pages to lead with the zero-extra-deps 1-prop YAML workflow.
+
 ## [1.8.3] - 2026-12-28
 
 ### Fixed

@@ -147,24 +147,29 @@ export function InlineSchedulePanel() {
 }`
   },
   yaml: {
-    title: "picker-spec.yaml",
-    code: `# yaml-language-server: $schema=./node_modules/@blueheartsworkshop/date-time-core/schema/date-time-picker-spec.schema.json
-version: 1
-mode: popover
-design:
-  theme: ocean
-  density: compact
-  motion: spring
-labels:
-  confirm: Apply
-presets:
-  - id: tomorrow-morning
-    label: Tomorrow morning
-    offsetDays: 1
-    time: "09:00"
-  - id: plus-30m
-    label: In 30 minutes
-    offsetMinutes: 30`
+    title: "src/picker.yaml + App.tsx",
+    code: `// 1. Save src/picker.yaml next to your component (zero extra deps)
+// version: 1
+// mode: popover
+// design:
+//   theme: ocean
+//   density: compact
+//   motion: spring
+// labels:
+//   confirm: Apply
+// presets:
+//   - id: tomorrow-morning
+//     label: Tomorrow morning
+//     offsetDays: 1
+//     time: "09:00"
+
+// 2. Pass the raw YAML string straight to spec
+import { DateTimePicker } from "@blueheartsworkshop/date-time-picker";
+import pickerYaml from "./picker.yaml?raw";
+
+export function AppointmentPicker() {
+  return <DateTimePicker spec={pickerYaml} />;
+}`
   }
 };
 

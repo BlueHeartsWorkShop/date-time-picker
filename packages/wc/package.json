@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/date-time-picker-wc",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Web Components date-time and time pickers.",
   "type": "module",
   "engines": {
